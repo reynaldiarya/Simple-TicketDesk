@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <!-- Web adalah composition root: controller tipis, Razor view, konfigurasi DI, dan aset statis. -->
+  <!-- Web is the composition root: thin controllers, Razor views, DI configuration, and static assets. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Design hanya dibutuhkan tooling migration (dotnet ef), tidak ikut dipublikasikan ke runtime aplikasi. -->
+    <!-- Design is only needed by migration tooling (dotnet ef) and is not published to the application runtime. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentFiles; analyzers; buildtransitive</IncludeAssets>

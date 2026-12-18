@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets.Dtos;
 
-// Read model halaman detail tiket; dipakai juga sebagai model konfirmasi hapus supaya data tidak di-query ulang.
+// Read model for the ticket detail page; also used by the delete confirmation view to avoid re-querying.
 public sealed class TicketDetailsDto
 {
     public int Id { get; init; }

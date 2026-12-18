@@ -4,28 +4,28 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Web.ViewModels.Tickets;
 
-// Model form create/edit tiket; DataAnnotations divalidasi server (ModelState) dan client (jQuery Validation).
+// Create/edit ticket form model; DataAnnotations are validated on the server (ModelState) and client (jQuery Validation).
 public sealed class TicketFormViewModel
 {
-    // Id hanya terisi saat edit; dipakai untuk membentuk route form POST.
+    // Id is only populated on edit; it is used to build the POST form route.
     public int? Id { get; set; }
 
-    [Required(ErrorMessage = "Judul tiket wajib diisi.")]
-    [StringLength(200, ErrorMessage = "Judul tiket maksimal 200 karakter.")]
-    [Display(Name = "Judul")]
+    [Required(ErrorMessage = "Ticket title is required.")]
+    [StringLength(200, ErrorMessage = "Ticket title must not exceed 200 characters.")]
+    [Display(Name = "Title")]
     public string Title { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Deskripsi tiket wajib diisi.")]
-    [StringLength(4000, ErrorMessage = "Deskripsi tiket maksimal 4000 karakter.")]
-    [Display(Name = "Deskripsi")]
+    [Required(ErrorMessage = "Ticket description is required.")]
+    [StringLength(4000, ErrorMessage = "Ticket description must not exceed 4000 characters.")]
+    [Display(Name = "Description")]
     public string Description { get; set; } = string.Empty;
 
-    [Range(1, int.MaxValue, ErrorMessage = "Pilih kategori tiket.")]
-    [Display(Name = "Kategori")]
+    [Range(1, int.MaxValue, ErrorMessage = "Select a ticket category.")]
+    [Display(Name = "Category")]
     public int CategoryId { get; set; }
 
-    [EnumDataType(typeof(TicketPriority), ErrorMessage = "Prioritas tidak valid.")]
-    [Display(Name = "Prioritas")]
+    [EnumDataType(typeof(TicketPriority), ErrorMessage = "Priority is invalid.")]
+    [Display(Name = "Priority")]
     public TicketPriority Priority { get; set; } = TicketPriority.Medium;
 
     public string? TicketNumber { get; set; }

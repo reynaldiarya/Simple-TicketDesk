@@ -4,7 +4,7 @@ using SimpleTicketDesk.Web.ViewModels;
 
 namespace SimpleTicketDesk.Web.Controllers;
 
-// Controller halaman awal dan error; sengaja tipis karena tidak ada logika bisnis di sini.
+// Home and error pages controller; intentionally thin because no business logic belongs here.
 public class HomeController : Controller
 {
     public IActionResult Index()

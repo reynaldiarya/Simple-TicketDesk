@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Web.Helpers;
 
-// Helper label & tone badge agar view tidak dipenuhi percabangan enum; hanya presentasi, bukan aturan bisnis.
+// Badge label and tone helper so views avoid repeated enum branching; presentation only, not business rules.
 public static class DisplayText
 {
     public static string ToLabel(this TicketStatus status) => status switch

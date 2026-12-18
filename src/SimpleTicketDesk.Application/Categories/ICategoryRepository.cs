@@ -3,7 +3,7 @@ using SimpleTicketDesk.Domain.Entities;
 
 namespace SimpleTicketDesk.Application.Categories;
 
-// Kontrak data access kategori; method khusus dipakai untuk menjaga aturan unik nama dan larangan hapus.
+// Category data-access contract; dedicated methods support the unique-name and delete-guard rules.
 public interface ICategoryRepository
 {
     Task<IReadOnlyList<CategoryDto>> GetAllAsync(CancellationToken cancellationToken);

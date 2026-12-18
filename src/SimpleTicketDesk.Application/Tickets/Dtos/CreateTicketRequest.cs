@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets.Dtos;
 
-// Kontrak input pembuatan tiket dari Web menuju service; status awal selalu ditentukan service (Open).
+// Input contract for creating a ticket from Web to the service; the service always sets the initial Open status.
 public sealed class CreateTicketRequest
 {
     public string Title { get; init; } = string.Empty;

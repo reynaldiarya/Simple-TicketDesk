@@ -1,64 +1,95 @@
-@* Halaman detail tiket: read-only, menampilkan seluruh field yang dikelola pada Tahap 1. *@
+@* Ticket detail page: read-only view of every field managed in Stage 1. *@
 @model TicketDetailsDto
 @{
     ViewData["Title"] = Model.TicketNumber;
 }
 
-<div class="app-stack">
-    <div class="page__header">
-        <div class="page__headline">
-            <div class="app-inline">
-                <h1 class="page__title">@Model.TicketNumber</h1>
-                <span class="badge badge--soft @Model.Status.ToBadgeClass()">@Model.Status.ToLabel()</span>
-                <span class="badge badge--soft @Model.Priority.ToBadgeClass()">@Model.Priority.ToLabel()</span>
-            </div>
-            <p class="page__description">@Model.Title</p>
+<header class="page__header">
+    <div class="page__headline">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb__item"><a asp-action="Index">Tickets</a></li>
+                <li class="breadcrumb__item" aria-current="page">@Model.TicketNumber</li>
+            </ol>
+        </nav>
+        <div class="flex items-center flex-wrap gap-3">
+            <h1 class="page__title">@Model.TicketNumber</h1>
+            <partial name="_StatusBadge" model="Model.Status" />
+            <partial name="_PriorityBadge" model="Model.Priority" />
         </div>
-        <div class="page__action app-page-actions">
-            <a class="button button--neutral" asp-action="Index">Kembali</a>
-            <a class="button button--primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
-            <a class="button button--danger" asp-action="Delete" asp-route-id="@Model.Id">Hapus</a>
-        </div>
+        <p class="page__description">@Model.Title</p>
     </div>
+    <div class="page__action">
+        <a class="button button--ghost button--neutral" asp-action="Index">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 12H5m0 0l6 6m-6-6l6-6" />
+            </svg>
+            Back
+        </a>
+        <a class="button button--outline button--neutral" asp-action="Edit" asp-route-id="@Model.Id">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="1.5" d="m14.36 4.079l.927-.927a3.932 3.932 0 0 1 5.561 5.561l-.927.927m-5.56-5.561s.115 1.97 1.853 3.707C17.952 9.524 19.92 9.64 19.92 9.64m-5.56-5.561l-8.522 8.52c-.577.578-.866.867-1.114 1.185a6.6 6.6 0 0 0-.749 1.211c-.173.364-.302.752-.56 1.526l-1.094 3.281m17.6-10.162L11.4 18.16c-.577.577-.866.866-1.184 1.114a6.6 6.6 0 0 1-1.211.749c-.364.173-.751.302-1.526.56l-3.281 1.094m0 0l-.802.268a1.06 1.06 0 0 1-1.342-1.342l.268-.802m1.876 1.876l-1.876-1.876" />
+            </svg>
+            Edit
+        </a>
+        <a class="button button--outline button--danger" asp-action="Delete" asp-route-id="@Model.Id">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" d="M20.5 6h-17m15.333 2.5l-.46 6.9c-.177 2.654-.265 3.981-1.13 4.79s-2.196.81-4.856.81h-.774c-2.66 0-3.991 0-4.856-.81c-.865-.809-.954-2.136-1.13-4.79l-.46-6.9M9.5 11l.5 5m4.5-5l-.5 5" />
+                    <path d="M6.5 6h.11a2 2 0 0 0 1.83-1.32l.034-.103l.097-.291c.083-.249.125-.373.18-.479a1.5 1.5 0 0 1 1.094-.788C9.962 3 10.093 3 10.355 3h3.29c.262 0 .393 0 .51.019a1.5 1.5 0 0 1 1.094.788c.055.106.097.23.18.479l.097.291A2 2 0 0 0 17.5 6" />
+                </g>
+            </svg>
+            Delete
+        </a>
+    </div>
+</header>
 
-    <section class="card">
-        <div class="card__header">
-            <div class="card__heading">
-                <h2 class="card__title">Deskripsi</h2>
+<div class="page__body">
+    <section class="page__section">
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 lg:col-span-8">
+                <div class="flex flex-col gap-3">
+                    <div class="card">
+                        <div class="card__header">
+                            <span class="card__title">Description</span>
+                        </div>
+                        <div class="card__body">
+                            <p class="app-description">@Model.Description</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="card__body">
-            <p class="app-description">@Model.Description</p>
-        </div>
-    </section>
 
-    <section class="card">
-        <div class="card__header">
-            <div class="card__heading">
-                <h2 class="card__title">Informasi Tiket</h2>
-            </div>
-        </div>
-        <div class="card__body">
-            <div class="app-meta-grid">
-                <div>
-                    <span class="app-meta__label">Status</span>
-                    <span class="badge badge--soft @Model.Status.ToBadgeClass()">@Model.Status.ToLabel()</span>
-                </div>
-                <div>
-                    <span class="app-meta__label">Prioritas</span>
-                    <span class="badge badge--soft @Model.Priority.ToBadgeClass()">@Model.Priority.ToLabel()</span>
-                </div>
-                <div>
-                    <span class="app-meta__label">Kategori</span>
-                    <span>@Model.CategoryName</span>
-                </div>
-                <div>
-                    <span class="app-meta__label">Dibuat (UTC)</span>
-                    <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
-                </div>
-                <div>
-                    <span class="app-meta__label">Diperbarui (UTC)</span>
-                    <time datetime="@Model.UpdatedAt.ToString("O")">@Model.UpdatedAt.ToString("dd MMM yyyy HH:mm")</time>
+            <div class="col-span-12 lg:col-span-4">
+                <div class="flex flex-col gap-3">
+                    <div class="card">
+                        <div class="card__header">
+                            <span class="card__title">Ticket information</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">Status</span>
+                                <partial name="_StatusBadge" model="Model.Status" />
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">Priority</span>
+                                <partial name="_PriorityBadge" model="Model.Priority" />
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">Category</span>
+                                <span class="font-medium">@Model.CategoryName</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">Created (UTC)</span>
+                                <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">Updated (UTC)</span>
+                                <time datetime="@Model.UpdatedAt.ToString("O")">@Model.UpdatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

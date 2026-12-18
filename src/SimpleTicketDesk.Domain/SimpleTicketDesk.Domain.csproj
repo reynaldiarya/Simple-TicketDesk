@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Lapisan Domain sengaja tanpa referensi framework: entity & enum murni agar aturan bisnis tidak terikat EF/Identity. -->
+  <!-- Domain layer intentionally has no framework references: entities and enums stay independent of EF/Identity. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>

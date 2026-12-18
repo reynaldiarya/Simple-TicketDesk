@@ -4,7 +4,7 @@ using SimpleTicketDesk.Domain.Entities;
 
 namespace SimpleTicketDesk.Infrastructure.Persistence.Configurations;
 
-// Mapping tabel Tickets termasuk index untuk query daftar dan global query filter soft delete.
+// Tickets table mapping, including list-query indexes and the soft-delete global query filter.
 public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
 {
     public void Configure(EntityTypeBuilder<Ticket> builder)
@@ -27,7 +27,7 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.Property(ticket => ticket.Description)
             .IsRequired();
 
-        // Enum disimpan sebagai string agar nilai di database mudah dibaca saat belajar/inspeksi manual.
+        // Store enums as strings so values are easy to read during learning and manual database inspection.
         builder.Property(ticket => ticket.Status)
             .HasConversion<string>()
             .IsRequired()
@@ -49,10 +49,10 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
             .HasForeignKey(ticket => ticket.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Index komposit mengikuti urutan daftar: terbaru dulu, lalu id sebagai tie-breaker stabil.
+        // Composite index follows list ordering: newest first, then id as a stable tie-breaker.
         builder.HasIndex(ticket => new { ticket.CreatedAt, ticket.Id });
 
-        // Global query filter = padanan SoftDeletes global scope di Laravel; tiket terhapus tidak ikut query biasa.
+        // Global query filter = Laravel SoftDeletes global scope equivalent; deleted tickets are excluded from normal queries.
         builder.HasQueryFilter(ticket => !ticket.IsDeleted);
     }
 }

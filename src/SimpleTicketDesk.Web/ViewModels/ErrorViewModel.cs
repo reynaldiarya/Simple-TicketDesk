@@ -1,6 +1,6 @@
 namespace SimpleTicketDesk.Web.ViewModels;
 
-// ViewModel halaman error; RequestId membantu mencocokkan error dengan log server.
+// Error page ViewModel; RequestId helps correlate an error event with server logs.
 public sealed class ErrorViewModel
 {
     public string? RequestId { get; init; }

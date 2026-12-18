@@ -1,31 +1,55 @@
-@* Halaman edit tiket; status tidak diubah di sini karena transisi status baru ada di Tahap 3. *@
+@* Edit ticket page; status is not changed here because status transitions arrive in Stage 3. *@
 @model TicketFormViewModel
 @{
     ViewData["Title"] = $"Edit {Model.TicketNumber}";
 }
 
-<div class="app-stack">
-    <div class="page__header">
-        <div class="page__headline">
-            <h1 class="page__title">Edit Tiket</h1>
-            <p class="page__description">Perbarui judul, deskripsi, kategori, atau prioritas tiket.</p>
-        </div>
-        <div class="page__action app-page-actions">
-            <a class="button button--neutral" asp-action="Details" asp-route-id="@Model.Id">Kembali</a>
-        </div>
+<header class="page__header">
+    <div class="page__headline">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb__item"><a asp-action="Index">Tickets</a></li>
+                <li class="breadcrumb__item"><a asp-action="Details" asp-route-id="@Model.Id">@Model.TicketNumber</a></li>
+                <li class="breadcrumb__item" aria-current="page">Edit</li>
+            </ol>
+        </nav>
+        <h1 class="page__title">Edit ticket</h1>
+        <p class="page__description">Update the ticket title, description, category, or priority.</p>
     </div>
+</header>
 
-    <section class="card">
-        <div class="card__body">
-            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="app-form">
-                <partial name="_TicketForm" model="Model" />
-                <div class="app-form-actions">
-                    <button type="submit" class="button button--primary">Simpan Perubahan</button>
-                    <a class="button button--neutral" asp-action="Details" asp-route-id="@Model.Id">Batal</a>
-                </div>
-            </form>
+<div class="page__body">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="order-form">
+        <partial name="_TicketForm" model="Model" />
+
+        <div class="sticky-bar">
+            <div class="me-auto">
+                @if (!string.IsNullOrEmpty(Model.TicketNumber))
+                {
+                    <span class="badge badge--soft">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                            <g fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16v6l-2 2l2 2v6H4v-6l2-2l-2-2z" />
+                                <circle cx="12" cy="12" r="2" />
+                            </g>
+                        </svg>
+                        @Model.TicketNumber
+                    </span>
+                }
+            </div>
+            <a class="button button--ghost button--neutral" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            <button type="submit" class="button button--primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                    <g fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.5l2 2l5-5" />
+                    </g>
+                </svg>
+                Save changes
+            </button>
         </div>
-    </section>
+    </form>
 </div>
 
 @section Scripts {

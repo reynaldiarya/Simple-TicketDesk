@@ -3,7 +3,7 @@ using SimpleTicketDesk.Application.Common;
 
 namespace SimpleTicketDesk.Application.Categories;
 
-// Kontrak aturan bisnis kategori yang dipanggil controller.
+// Category business-rule contract called by controllers.
 public interface ICategoryService
 {
     Task<IReadOnlyList<CategoryDto>> GetAllAsync(CancellationToken cancellationToken = default);

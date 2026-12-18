@@ -4,7 +4,7 @@ using SimpleTicketDesk.Domain.Entities;
 
 namespace SimpleTicketDesk.Infrastructure.Persistence.Configurations;
 
-// Mapping tabel Categories; unique index nama menjaga konsistensi data di level database, bukan hanya UI.
+// Categories table mapping; the unique name index enforces consistency at the database level, not only in the UI.
 public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 {
     public void Configure(EntityTypeBuilder<Category> builder)

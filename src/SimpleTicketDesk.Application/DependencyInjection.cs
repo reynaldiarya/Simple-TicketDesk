@@ -4,7 +4,7 @@ using SimpleTicketDesk.Application.Tickets;
 
 namespace SimpleTicketDesk.Application;
 
-// Titik registrasi DI untuk service Application; padanan bind() service provider di Laravel.
+// DI registration entry point for Application services; the Laravel equivalent is binding services in a service provider.
 public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)

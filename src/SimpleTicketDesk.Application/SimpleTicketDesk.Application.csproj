@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Lapisan Application berisi service & kontrak data access; hanya bergantung pada Domain dan abstraksi DI. -->
+  <!-- Application layer holds services and data-access contracts; it depends only on Domain and DI abstractions. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>

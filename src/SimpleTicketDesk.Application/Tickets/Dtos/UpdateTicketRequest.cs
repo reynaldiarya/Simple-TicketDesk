@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets.Dtos;
 
-// Kontrak input edit tiket pada Tahap 1; status belum bisa diubah karena state machine baru ada di Tahap 3.
+// Ticket edit input contract for Stage 1; status cannot change here because the state machine arrives in Stage 3.
 public sealed class UpdateTicketRequest
 {
     public int Id { get; init; }

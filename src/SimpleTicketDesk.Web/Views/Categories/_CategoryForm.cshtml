@@ -1,4 +1,4 @@
-@* Field form kategori yang dipakai bersama oleh halaman Create dan Edit. *@
+@* Category form fields shared by the Create and Edit pages. *@
 @model CategoryFormViewModel
 
 @if (Model.Id.HasValue)
@@ -8,17 +8,41 @@
 
 <div asp-validation-summary="ModelOnly" class="app-validation-summary"></div>
 
-<div class="field">
-    <label asp-for="Name" class="field__label"></label>
-    <input asp-for="Name" class="input" autocomplete="off" placeholder="Contoh: Hardware" />
-    <span asp-validation-for="Name" class="field-validation-error"></span>
-</div>
+<div class="grid grid-cols-12 gap-4">
+    <div class="col-span-12 lg:col-span-8">
+        <div class="flex flex-col gap-3">
+            <div class="card">
+                <div class="card__header">
+                    <span class="card__title">Category details</span>
+                </div>
+                <div class="card__body">
+                    <div class="field">
+                        <label asp-for="Name" class="field__label"></label>
+                        <input asp-for="Name" class="input" autocomplete="off" placeholder="e.g. Hardware" />
+                        <span asp-validation-for="Name" class="field__error"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<div class="field">
-    <label class="field__item">
-        <input asp-for="IsActive" class="checkbox" />
-        <span class="field__label">Kategori aktif</span>
-    </label>
-    <span class="field__description">Kategori nonaktif tetap tersimpan untuk tiket lama, tetapi tidak muncul saat membuat tiket baru.</span>
-    <span asp-validation-for="IsActive" class="field-validation-error"></span>
+    <div class="col-span-12 lg:col-span-4">
+        <div class="flex flex-col gap-3">
+            <div class="card">
+                <div class="card__header">
+                    <span class="card__title">Status</span>
+                </div>
+                <div class="card__body">
+                    <div class="field">
+                        <div class="field__item">
+                            <input asp-for="IsActive" class="switch" role="switch" />
+                            <label asp-for="IsActive" class="field__label"></label>
+                        </div>
+                        <p class="field__description">Inactive categories remain stored for existing tickets but do not appear when creating a new ticket.</p>
+                        <span asp-validation-for="IsActive" class="field__error"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets.Dtos;
 
-// Read model ringan untuk tabel daftar tiket; hanya kolom yang ditampilkan agar query tidak menarik deskripsi.
+// Lightweight read model for the ticket list table; selects only displayed columns so queries skip descriptions.
 public sealed class TicketListItemDto
 {
     public int Id { get; init; }

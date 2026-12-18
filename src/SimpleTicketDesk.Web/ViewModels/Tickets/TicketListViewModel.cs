@@ -3,14 +3,14 @@ using SimpleTicketDesk.Application.Tickets.Dtos;
 
 namespace SimpleTicketDesk.Web.ViewModels.Tickets;
 
-// ViewModel daftar tiket: menyimpan hasil pagination + kata kunci agar form pencarian tetap terisi.
+// Ticket list ViewModel: holds the pagination result and keyword so the search form stays populated.
 public sealed class TicketListViewModel
 {
     public PagedResult<TicketListItemDto> Result { get; init; } = new();
 
     public string? Search { get; init; }
 
-    // Jendela nomor halaman di sekitar halaman aktif agar 10.000 tiket tidak menghasilkan 1.000 link pagination.
+    // Page-number window around the active page so 10,000 tickets do not produce 1,000 pagination links.
     public IEnumerable<int> VisiblePages
     {
         get

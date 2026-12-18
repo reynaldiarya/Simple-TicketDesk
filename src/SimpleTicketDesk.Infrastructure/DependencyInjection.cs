@@ -7,7 +7,7 @@ using SimpleTicketDesk.Infrastructure.Repositories;
 
 namespace SimpleTicketDesk.Infrastructure;
 
-// Titik registrasi DI untuk Infrastructure: DbContext PostgreSQL dan implementasi repository.
+// DI registration entry point for Infrastructure: PostgreSQL DbContext and repository implementations.
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)

@@ -7,7 +7,7 @@ using SimpleTicketDesk.Web.ViewModels.Tickets;
 
 namespace SimpleTicketDesk.Web.Controllers;
 
-// Controller tiket: hanya memetakan HTTP ke service dan view; aturan bisnis ada di ITicketService.
+// Tickets controller: only maps HTTP to services and views; business rules live in ITicketService.
 public class TicketsController : Controller
 {
     private const int DefaultPageSize = 10;
@@ -86,12 +86,12 @@ public class TicketsController : Controller
 
         if (!result.Succeeded)
         {
-            ModelState.AddModelError(string.Empty, result.Error ?? "Tiket gagal dibuat.");
+            ModelState.AddModelError(string.Empty, result.Error ?? "Ticket could not be created.");
             await PopulateCategoriesAsync(model, includeInactive: false, cancellationToken);
             return View(model);
         }
 
-        TempData["SuccessMessage"] = "Tiket berhasil dibuat.";
+        TempData["SuccessMessage"] = "Ticket created successfully.";
         return RedirectToAction(nameof(Details), new { id = result.Value });
     }
 
@@ -143,12 +143,12 @@ public class TicketsController : Controller
 
         if (!result.Succeeded)
         {
-            ModelState.AddModelError(string.Empty, result.Error ?? "Tiket gagal diperbarui.");
+            ModelState.AddModelError(string.Empty, result.Error ?? "Ticket could not be updated.");
             await PopulateCategoriesAsync(model, includeInactive: true, cancellationToken);
             return View(model);
         }
 
-        TempData["SuccessMessage"] = "Tiket berhasil diperbarui.";
+        TempData["SuccessMessage"] = "Ticket updated successfully.";
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -172,11 +172,11 @@ public class TicketsController : Controller
         var result = await _ticketService.DeleteAsync(id, cancellationToken);
         if (!result.Succeeded)
         {
-            TempData["ErrorMessage"] = result.Error ?? "Tiket gagal dihapus.";
+            TempData["ErrorMessage"] = result.Error ?? "Ticket could not be deleted.";
             return RedirectToAction(nameof(Index));
         }
 
-        TempData["SuccessMessage"] = "Tiket berhasil dihapus.";
+        TempData["SuccessMessage"] = "Ticket deleted successfully.";
         return RedirectToAction(nameof(Index));
     }
 

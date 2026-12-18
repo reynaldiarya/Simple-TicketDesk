@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Lapisan Infrastructure mengimplementasikan akses data EF Core + PostgreSQL untuk kontrak milik Application. -->
+  <!-- Infrastructure layer implements EF Core + PostgreSQL data access for contracts owned by Application. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>

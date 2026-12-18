@@ -6,7 +6,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets;
 
-// Pusat aturan bisnis tiket Tahap 1: validasi input, nomor tiket, soft delete, dan penjagaan kategori.
+// Stage 1 ticket business rules: input validation, ticket numbers, soft delete, and category guards.
 public sealed class TicketService : ITicketService
 {
     private const int DefaultPageSize = 10;
@@ -25,7 +25,7 @@ public sealed class TicketService : ITicketService
         TicketFilter filter,
         CancellationToken cancellationToken = default)
     {
-        // Normalisasi di service agar repository menerima batas halaman yang aman berapa pun pemanggilnya.
+        // Normalize in the service so the repository receives safe paging bounds regardless of the caller.
         var normalized = new TicketFilter
         {
             Search = filter.Search?.Trim(),
@@ -56,18 +56,18 @@ public sealed class TicketService : ITicketService
         var category = await _categoryRepository.GetByIdAsync(request.CategoryId, cancellationToken);
         if (category is null)
         {
-            return ServiceResult<int>.Failure("Kategori yang dipilih tidak ditemukan.");
+            return ServiceResult<int>.Failure("The selected category was not found.");
         }
 
         if (!category.IsActive)
         {
-            return ServiceResult<int>.Failure("Kategori nonaktif tidak dapat dipakai untuk tiket baru.");
+            return ServiceResult<int>.Failure("An inactive category cannot be used for a new ticket.");
         }
 
         var now = DateTime.UtcNow;
         var ticket = new Ticket
         {
-            // Placeholder unik sementara: kolom TicketNumber wajib + unique, jadi tidak boleh string kosong saat insert pertama.
+            // Unique temporary placeholder: TicketNumber is required and unique, so an empty string cannot be inserted first.
             TicketNumber = $"TMP-{Guid.NewGuid():N}"[..20],
             Title = request.Title.Trim(),
             Description = request.Description.Trim(),
@@ -81,7 +81,7 @@ public sealed class TicketService : ITicketService
         await _ticketRepository.AddAsync(ticket, cancellationToken);
         await _ticketRepository.SaveChangesAsync(cancellationToken);
 
-        // Nomor tiket memakai id database agar unik; perlu save kedua setelah id dihasilkan provider.
+        // The ticket number uses the database id for uniqueness; a second save is needed after the provider generates the id.
         ticket.TicketNumber = $"TKT-{ticket.Id:D6}";
         await _ticketRepository.SaveChangesAsync(cancellationToken);
 
@@ -94,7 +94,7 @@ public sealed class TicketService : ITicketService
     {
         if (request.Id <= 0)
         {
-            return ServiceResult.Failure("Tiket tidak ditemukan.");
+            return ServiceResult.Failure("Ticket not found.");
         }
 
         var validationError = ValidateFields(request.Title, request.Description, request.Priority);
@@ -106,19 +106,19 @@ public sealed class TicketService : ITicketService
         var ticket = await _ticketRepository.GetByIdAsync(request.Id, cancellationToken);
         if (ticket is null)
         {
-            return ServiceResult.Failure("Tiket tidak ditemukan.");
+            return ServiceResult.Failure("Ticket not found.");
         }
 
         var category = await _categoryRepository.GetByIdAsync(request.CategoryId, cancellationToken);
         if (category is null)
         {
-            return ServiceResult.Failure("Kategori yang dipilih tidak ditemukan.");
+            return ServiceResult.Failure("The selected category was not found.");
         }
 
-        // Kategori nonaktif tetap boleh dipertahankan saat edit, tetapi tidak boleh dipilih sebagai kategori baru.
+        // An inactive category may be kept during edit, but it cannot be chosen as a new category.
         if (!category.IsActive && ticket.CategoryId != category.Id)
         {
-            return ServiceResult.Failure("Kategori nonaktif tidak dapat dipilih untuk tiket.");
+            return ServiceResult.Failure("An inactive category cannot be selected for a ticket.");
         }
 
         ticket.Title = request.Title.Trim();
@@ -136,16 +136,16 @@ public sealed class TicketService : ITicketService
     {
         if (id <= 0)
         {
-            return ServiceResult.Failure("Tiket tidak ditemukan.");
+            return ServiceResult.Failure("Ticket not found.");
         }
 
         var ticket = await _ticketRepository.GetByIdAsync(id, cancellationToken);
         if (ticket is null)
         {
-            return ServiceResult.Failure("Tiket tidak ditemukan.");
+            return ServiceResult.Failure("Ticket not found.");
         }
 
-        // PRD bagian 7.8: penghapusan tiket bersifat soft delete, bukan DELETE fisik.
+        // PRD section 7.8: deleting a ticket is a soft delete, not a physical DELETE.
         ticket.IsDeleted = true;
         ticket.UpdatedAt = DateTime.UtcNow;
 
@@ -154,34 +154,34 @@ public sealed class TicketService : ITicketService
         return ServiceResult.Success();
     }
 
-    // Validasi domain tetap dijalankan di service agar aturan tidak bergantung hanya pada ModelState MVC.
+    // Domain validation still runs in the service so rules do not depend solely on MVC ModelState.
     private static string? ValidateFields(string? title, string? description, TicketPriority priority)
     {
         var trimmedTitle = title?.Trim() ?? string.Empty;
         if (trimmedTitle.Length == 0)
         {
-            return "Judul tiket wajib diisi.";
+            return "Ticket title is required.";
         }
 
         if (trimmedTitle.Length > 200)
         {
-            return "Judul tiket maksimal 200 karakter.";
+            return "Ticket title must not exceed 200 characters.";
         }
 
         var trimmedDescription = description?.Trim() ?? string.Empty;
         if (trimmedDescription.Length == 0)
         {
-            return "Deskripsi tiket wajib diisi.";
+            return "Ticket description is required.";
         }
 
         if (trimmedDescription.Length > 4000)
         {
-            return "Deskripsi tiket maksimal 4000 karakter.";
+            return "Ticket description must not exceed 4000 characters.";
         }
 
         if (!Enum.IsDefined(priority))
         {
-            return "Prioritas tiket tidak valid.";
+            return "Ticket priority is invalid.";
         }
 
         return null;

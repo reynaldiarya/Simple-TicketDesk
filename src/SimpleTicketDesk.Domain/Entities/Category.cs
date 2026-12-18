@@ -1,6 +1,6 @@
 namespace SimpleTicketDesk.Domain.Entities;
 
-// Kategori tiket; IsActive memungkinkan kategori dinonaktifkan tanpa menghapus tiket lama yang memakainya.
+// Ticket category; IsActive allows deactivating a category without removing existing tickets that use it.
 public class Category
 {
     public int Id { get; set; }

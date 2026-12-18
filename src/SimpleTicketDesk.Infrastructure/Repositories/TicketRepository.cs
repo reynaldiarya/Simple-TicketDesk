@@ -7,7 +7,7 @@ using SimpleTicketDesk.Infrastructure.Persistence;
 
 namespace SimpleTicketDesk.Infrastructure.Repositories;
 
-// Implementasi EF Core untuk tiket: filter/pagination di SQL, projection ke DTO, dan AsNoTracking untuk halaman baca.
+// EF Core implementation for tickets: SQL-side filtering/pagination, projection to DTOs, and AsNoTracking for read pages.
 public sealed class TicketRepository : ITicketRepository
 {
     private readonly AppDbContext _dbContext;
@@ -27,7 +27,7 @@ public sealed class TicketRepository : ITicketRepository
         {
             var pattern = $"%{EscapeLikePattern(filter.Search.Trim())}%";
 
-            // ILike adalah operator PostgreSQL untuk pencarian case-insensitive; masih substring scan, bukan seek index.
+            // ILike is the PostgreSQL case-insensitive search operator; this is still a substring scan, not an index seek.
             query = query.Where(ticket =>
                 EF.Functions.ILike(ticket.Title, pattern, "\\") ||
                 EF.Functions.ILike(ticket.TicketNumber, pattern, "\\"));
@@ -35,7 +35,7 @@ public sealed class TicketRepository : ITicketRepository
 
         var totalCount = await query.CountAsync(cancellationToken);
 
-        // Jika URL meminta halaman di luar jangkauan, koreksi ke halaman terakhir agar UI tidak menampilkan halaman kosong aneh.
+        // If the URL requests a page beyond the range, clamp it to the last page so the UI does not show an odd empty page.
         var totalPages = filter.PageSize > 0
             ? (int)Math.Ceiling(totalCount / (double)filter.PageSize)
             : 0;
@@ -93,7 +93,7 @@ public sealed class TicketRepository : ITicketRepository
 
     public async Task<Ticket?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
-        // Sengaja tracking karena entity ini akan diubah (edit/soft delete) lalu disimpan service.
+        // Intentionally tracked because the service will modify this entity (edit/soft delete) and save it.
         return await _dbContext.Tickets.FirstOrDefaultAsync(ticket => ticket.Id == id, cancellationToken);
     }
 

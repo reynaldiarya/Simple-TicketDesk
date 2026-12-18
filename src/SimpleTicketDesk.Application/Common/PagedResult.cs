@@ -1,6 +1,6 @@
 namespace SimpleTicketDesk.Application.Common;
 
-// Pembungkus hasil pagination agar batas halaman dan total data konsisten di service, repository, dan view.
+// Pagination wrapper so page bounds and total counts stay consistent across service, repository, and views.
 public sealed class PagedResult<T>
 {
     public IReadOnlyList<T> Items { get; init; } = Array.Empty<T>();

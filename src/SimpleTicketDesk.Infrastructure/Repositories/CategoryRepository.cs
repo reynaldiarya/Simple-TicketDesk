@@ -6,7 +6,7 @@ using SimpleTicketDesk.Infrastructure.Persistence;
 
 namespace SimpleTicketDesk.Infrastructure.Repositories;
 
-// Implementasi EF Core untuk kategori; pengecekan pemakaian tiket mengabaikan query filter agar FK tetap aman.
+// EF Core implementation for categories; the ticket-usage check ignores the query filter so the foreign key stays safe.
 public sealed class CategoryRepository : ICategoryRepository
 {
     private readonly AppDbContext _dbContext;
@@ -50,7 +50,7 @@ public sealed class CategoryRepository : ICategoryRepository
 
     public async Task<bool> IsUsedByAnyTicketAsync(int categoryId, CancellationToken cancellationToken)
     {
-        // IgnoreQueryFilters wajib: tiket soft-deleted tetap punya FK ke kategori sehingga DELETE fisik akan gagal.
+        // IgnoreQueryFilters is required: soft-deleted tickets still hold a foreign key, so a physical DELETE would fail.
         return await _dbContext.Tickets
             .IgnoreQueryFilters()
             .AnyAsync(ticket => ticket.CategoryId == categoryId, cancellationToken);

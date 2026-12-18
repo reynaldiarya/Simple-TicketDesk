@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Domain.Entities;
 
-// Entity inti tiket; field pembuat/agent/SLA menyusul di tahap 2-4 agar model tidak berisi kolom kosong lebih awal.
+// Core ticket entity; creator/agent/SLA fields arrive in stages 2-4 so the model does not carry empty columns yet.
 public class Ticket
 {
     public int Id { get; set; }
@@ -25,6 +25,6 @@ public class Ticket
 
     public DateTime UpdatedAt { get; set; }
 
-    // Soft delete: data tetap ada untuk histori, tetapi query global filter menyembunyikannya dari daftar/detail.
+    // Soft delete: data stays for history, while the global query filter hides it from lists and detail pages.
     public bool IsDeleted { get; set; }
 }

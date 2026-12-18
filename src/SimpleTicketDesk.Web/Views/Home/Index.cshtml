@@ -1,46 +1,56 @@
-@* Dashboard awal Tahap 1: hanya pintasan ke fitur yang sudah ada, belum memuat statistik (statistik menyusul Tahap 5). *@
+@* Stage 1 dashboard: shortcuts to existing features; statistics arrive in Stage 5. *@
 @{
     ViewData["Title"] = "Dashboard";
 }
 
-<div class="app-stack">
-    <div class="page__header">
-        <div class="page__headline">
-            <h1 class="page__title">Simple TicketDesk</h1>
-            <p class="page__description">Fondasi helpdesk Tahap 1: kelola tiket dan kategori di atas ASP.NET Core MVC, EF Core, dan PostgreSQL.</p>
-        </div>
-        <div class="page__action app-page-actions">
-            <a class="button button--primary" asp-controller="Tickets" asp-action="Create">Buat Tiket</a>
-        </div>
+<header class="page__header">
+    <div class="page__headline">
+        <h1 class="page__title">Simple TicketDesk</h1>
+        <p class="page__description">Stage 1 helpdesk foundation: manage tickets and categories with ASP.NET Core MVC, EF Core, and PostgreSQL.</p>
     </div>
-
-    <div class="app-dashboard-grid">
-        <section class="card">
-            <div class="card__header">
-                <div class="card__heading">
-                    <h2 class="card__title">Tiket</h2>
-                </div>
-            </div>
-            <div class="card__body">
-                <p class="app-muted">Buat tiket baru, cari berdasarkan judul atau nomor tiket, lihat detail, edit, dan hapus tiket dengan soft delete.</p>
-                <div class="app-inline">
-                    <a class="button button--neutral" asp-controller="Tickets" asp-action="Index">Lihat Daftar Tiket</a>
-                </div>
-            </div>
-        </section>
-
-        <section class="card">
-            <div class="card__header">
-                <div class="card__heading">
-                    <h2 class="card__title">Kategori</h2>
-                </div>
-            </div>
-            <div class="card__body">
-                <p class="app-muted">Kelola kategori tiket. Kategori nonaktif tetap tersimpan untuk tiket lama, tetapi tidak bisa dipilih untuk tiket baru.</p>
-                <div class="app-inline">
-                    <a class="button button--neutral" asp-controller="Categories" asp-action="Index">Kelola Kategori</a>
-                </div>
-            </div>
-        </section>
+    <div class="page__action">
+        <a class="button button--primary" asp-controller="Tickets" asp-action="Create">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10" />
+                    <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
+                </g>
+            </svg>
+            New ticket
+        </a>
     </div>
+</header>
+
+<div class="page__body">
+    <section class="page__section">
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 md:col-span-6">
+                <div class="card h-full">
+                    <div class="card__header">
+                        <span class="card__title">Tickets</span>
+                    </div>
+                    <div class="card__body">
+                        <p class="text-muted-foreground">Create tickets, search by title or ticket number, view details, edit, and delete tickets with soft delete.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <a class="button button--outline button--neutral" asp-controller="Tickets" asp-action="Index">View tickets</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 md:col-span-6">
+                <div class="card h-full">
+                    <div class="card__header">
+                        <span class="card__title">Categories</span>
+                    </div>
+                    <div class="card__body">
+                        <p class="text-muted-foreground">Manage ticket categories. Inactive categories remain available for existing tickets but cannot be selected for new tickets.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <a class="button button--outline button--neutral" asp-controller="Categories" asp-action="Index">Manage categories</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 </div>

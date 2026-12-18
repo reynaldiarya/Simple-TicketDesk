@@ -1,6 +1,6 @@
 namespace SimpleTicketDesk.Application.Categories.Dtos;
 
-// Data kategori yang aman dikirim ke view; entity Category dengan koleksi Tickets tidak ikut keluar dari repository.
+// Category data safe to send to views; the Category entity with its Tickets collection never leaves the repository.
 public sealed class CategoryDto
 {
     public int Id { get; init; }

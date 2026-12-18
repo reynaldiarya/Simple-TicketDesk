@@ -1,6 +1,6 @@
 namespace SimpleTicketDesk.Application.Tickets.Dtos;
 
-// Parameter pencarian dan pagination daftar tiket; pencarian dasar Tahap 1 hanya kata kunci.
+// Ticket list search and pagination parameters; Stage 1 basic search only supports a keyword.
 public sealed class TicketFilter
 {
     public string? Search { get; init; }

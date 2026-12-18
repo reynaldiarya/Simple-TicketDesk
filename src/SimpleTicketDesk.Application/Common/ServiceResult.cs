@@ -1,6 +1,6 @@
 namespace SimpleTicketDesk.Application.Common;
 
-// Hasil operasi service agar kegagalan aturan bisnis bisa ditangani controller tanpa melempar exception.
+// Service operation result so business-rule failures can be handled by controllers without throwing exceptions.
 public class ServiceResult
 {
     public bool Succeeded { get; }
@@ -18,7 +18,7 @@ public class ServiceResult
     public static ServiceResult Failure(string error) => new(false, error);
 }
 
-// Versi generik untuk operasi yang menghasilkan nilai (misalnya id tiket baru).
+// Generic variant for operations that return a value (for example the new ticket id).
 public sealed class ServiceResult<T> : ServiceResult
 {
     public T? Value { get; }

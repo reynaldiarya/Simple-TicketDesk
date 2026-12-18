@@ -1,6 +1,6 @@
 namespace SimpleTicketDesk.Domain.Enums;
 
-// Urutan nilai membantu perbandingan/escalation prioritas di tahap SLA berikutnya.
+// Ordered values support priority comparison and escalation in the upcoming SLA stage.
 public enum TicketPriority
 {
     Low = 1,

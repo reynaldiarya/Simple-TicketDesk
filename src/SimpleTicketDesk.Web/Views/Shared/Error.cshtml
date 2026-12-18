@@ -1,26 +1,38 @@
-@* Halaman error global; RequestId membantu mencocokkan kejadian dengan log server tanpa membocorkan detail internal. *@
+@* Global error page; RequestId helps correlate the event with server logs without exposing internal details. *@
 @model ErrorViewModel
 @{
-    ViewData["Title"] = "Terjadi Kesalahan";
+    ViewData["Title"] = "Something Went Wrong";
 }
 
-<div class="app-stack">
-    <div class="page__header">
-        <div class="page__headline">
-            <h1 class="page__title">Terjadi kesalahan</h1>
-            <p class="page__description">Permintaan Anda tidak dapat diproses saat ini.</p>
-        </div>
+<header class="page__header">
+    <div class="page__headline">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb__item" aria-current="page">Error</li>
+            </ol>
+        </nav>
+        <h1 class="page__title">Something went wrong</h1>
+        <p class="page__description">Your request could not be processed right now.</p>
     </div>
+</header>
 
-    <section class="card">
-        <div class="card__body">
-            <p class="app-muted">Silakan coba lagi beberapa saat lagi. Jika masalah berlanjut, hubungi administrator.</p>
-            @if (Model.ShowRequestId)
-            {
-                <p class="app-muted">Request ID: <code>@Model.RequestId</code></p>
-            }
-            <div class="app-inline">
-                <a class="button button--primary" asp-controller="Home" asp-action="Index">Kembali ke Dashboard</a>
+<div class="page__body">
+    <section class="page__section">
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 lg:col-span-8">
+                <div class="card">
+                    <div class="card__body">
+                        <p class="text-muted-foreground">Please try again in a moment. If the problem persists, contact your administrator.</p>
+                        @if (Model.ShowRequestId)
+                        {
+                            <p class="text-muted-foreground">Request ID: <code>@Model.RequestId</code></p>
+                        }
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <a class="button button--primary" asp-controller="Home" asp-action="Index">Back to dashboard</a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

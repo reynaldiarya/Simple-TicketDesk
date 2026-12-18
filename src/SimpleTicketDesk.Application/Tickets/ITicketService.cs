@@ -3,7 +3,7 @@ using SimpleTicketDesk.Application.Tickets.Dtos;
 
 namespace SimpleTicketDesk.Application.Tickets;
 
-// Kontrak aturan bisnis tiket yang dipanggil controller; semua validasi penting ada di implementasi service ini.
+// Ticket business-rule contract called by controllers; all important validation lives in the service implementation.
 public interface ITicketService
 {
     Task<PagedResult<TicketListItemDto>> GetPagedAsync(TicketFilter filter, CancellationToken cancellationToken = default);

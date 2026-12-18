@@ -4,7 +4,7 @@ using SimpleTicketDesk.Domain.Entities;
 
 namespace SimpleTicketDesk.Application.Categories;
 
-// Pusat aturan bisnis kategori: nama unik dan tidak boleh menghapus kategori yang masih dipakai tiket.
+// Category business rules: unique names and blocking deletion while any ticket still references the category.
 public sealed class CategoryService : ICategoryService
 {
     private readonly ICategoryRepository _categoryRepository;
@@ -49,7 +49,7 @@ public sealed class CategoryService : ICategoryService
 
         if (await _categoryRepository.NameExistsAsync(trimmedName, excludeId: null, cancellationToken))
         {
-            return ServiceResult<int>.Failure("Nama kategori sudah dipakai.");
+            return ServiceResult<int>.Failure("Category name is already in use.");
         }
 
         var category = new Category
@@ -80,12 +80,12 @@ public sealed class CategoryService : ICategoryService
         var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
         if (category is null)
         {
-            return ServiceResult.Failure("Kategori tidak ditemukan.");
+            return ServiceResult.Failure("Category not found.");
         }
 
         if (await _categoryRepository.NameExistsAsync(trimmedName, excludeId: id, cancellationToken))
         {
-            return ServiceResult.Failure("Nama kategori sudah dipakai.");
+            return ServiceResult.Failure("Category name is already in use.");
         }
 
         category.Name = trimmedName;
@@ -101,12 +101,12 @@ public sealed class CategoryService : ICategoryService
         var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
         if (category is null)
         {
-            return ServiceResult.Failure("Kategori tidak ditemukan.");
+            return ServiceResult.Failure("Category not found.");
         }
 
         if (await _categoryRepository.IsUsedByAnyTicketAsync(id, cancellationToken))
         {
-            return ServiceResult.Failure("Kategori tidak dapat dihapus karena masih dipakai oleh tiket.");
+            return ServiceResult.Failure("Category cannot be deleted because it is still used by tickets.");
         }
 
         _categoryRepository.Remove(category);
@@ -119,12 +119,12 @@ public sealed class CategoryService : ICategoryService
     {
         if (name.Length == 0)
         {
-            return "Nama kategori wajib diisi.";
+            return "Category name is required.";
         }
 
         if (name.Length > 100)
         {
-            return "Nama kategori maksimal 100 karakter.";
+            return "Category name must not exceed 100 characters.";
         }
 
         return null;

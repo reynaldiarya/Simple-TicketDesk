@@ -1,63 +1,75 @@
-@* Layout utama Stisla v3 via CDN: sidebar, navbar, area konten, dan slot script per halaman. *@
+@* Main Meridian (Stisla) layout: app shell, sidebar, topbar, content container, and per-page scripts. *@
 @{
-    // Dibaca sekali di awal agar alert dari TempData (redirect) bisa ditampilkan konsisten.
+    // Read once at the top so flash messages stored in TempData survive redirects consistently.
     var successMessage = TempData["SuccessMessage"] as string;
     var errorMessage = TempData["ErrorMessage"] as string;
 }
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Simple TicketDesk</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><style>.t{fill:%230a0a0a}.m{stroke:%23fafafa}@@media (prefers-color-scheme: dark){.t{fill:%23fafafa}.m{stroke:%230a0a0a}}</style><rect class="t" width="512" height="512" rx="112"/><path class="m" d="M 392 144 H 200 A 56 56 0 0 0 200 256 H 312 A 56 56 0 0 1 312 368 H 120" fill="none" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/></svg>' />
+    <script>
+        // Apply the saved theme before first paint to avoid a flash.
+        (function () {
+            var theme = localStorage.getItem("stisla-theme");
+            if (theme === "dark" || theme === "light") {
+                document.documentElement.dataset.theme = theme;
+            }
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@stisla/css@3.0.1/dist/stisla.css" />
+    <link rel="stylesheet" href="~/lib/meridian/css/style.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <div class="app-shell">
-        <aside class="app-sidebar" id="app-sidebar">
+    <div class="app-shell" data-stisla-app-shell data-stisla-app-shell-auto-collapse="true">
+        <aside class="sidebar sidebar--lg sidebar--app" data-stisla-sidebar>
             <partial name="_Sidebar" />
         </aside>
 
-        <div class="app-main">
+        <main class="app-shell__main">
             <partial name="_Navbar" />
 
-            <main class="app-content">
-                @if (!string.IsNullOrEmpty(successMessage) || !string.IsNullOrEmpty(errorMessage))
-                {
-                    <div class="app-alerts">
-                        @if (!string.IsNullOrEmpty(successMessage))
-                        {
-                            <div class="alert alert--success" role="status">
-                                <div>
-                                    <p class="alert__title">Berhasil</p>
-                                    <p class="alert__description">@successMessage</p>
+            <div class="page content">
+                <div class="content__container">
+                    @if (!string.IsNullOrEmpty(successMessage) || !string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="flex flex-col gap-3">
+                            @if (!string.IsNullOrEmpty(successMessage))
+                            {
+                                <div class="alert alert--success" role="status">
+                                    <div>
+                                        <p class="alert__title">Success</p>
+                                        <p class="alert__description">@successMessage</p>
+                                    </div>
                                 </div>
-                            </div>
-                        }
-                        @if (!string.IsNullOrEmpty(errorMessage))
-                        {
-                            <div class="alert alert--danger" role="alert">
-                                <div>
-                                    <p class="alert__title">Gagal</p>
-                                    <p class="alert__description">@errorMessage</p>
+                            }
+                            @if (!string.IsNullOrEmpty(errorMessage))
+                            {
+                                <div class="alert alert--danger" role="alert">
+                                    <div>
+                                        <p class="alert__title">Error</p>
+                                        <p class="alert__description">@errorMessage</p>
+                                    </div>
                                 </div>
-                            </div>
-                        }
-                    </div>
-                }
+                            }
+                        </div>
+                    }
 
-                @RenderBody()
-            </main>
-        </div>
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@@stisla/vanilla@3.0.2/dist/stisla.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@@stisla/vanilla@3/dist/stisla.js"></script>
+    <script src="~/lib/meridian/js/app-shell.js" asp-append-version="true"></script>
+    <script src="~/lib/meridian/js/theme.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
