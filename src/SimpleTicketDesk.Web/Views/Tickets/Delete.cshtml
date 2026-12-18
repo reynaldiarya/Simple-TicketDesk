@@ -1,0 +1,44 @@
+@* Halaman konfirmasi hapus tiket; penghapusan dilakukan service sebagai soft delete. *@
+@model TicketDetailsDto
+@{
+    ViewData["Title"] = $"Hapus {Model.TicketNumber}";
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Hapus Tiket</h1>
+            <p class="page__description">Konfirmasi sebelum menghapus tiket.</p>
+        </div>
+        <div class="page__action app-page-actions">
+            <a class="button button--neutral" asp-action="Details" asp-route-id="@Model.Id">Kembali</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card__body">
+            <p>Apakah Anda yakin ingin menghapus tiket <strong>@Model.TicketNumber</strong> — <strong>@Model.Title</strong>?</p>
+            <p class="app-muted">Tiket akan ditandai terhapus (soft delete) sehingga tidak tampil di daftar dan detail, tetapi datanya tetap tersimpan di database.</p>
+
+            <div class="app-meta-grid">
+                <div>
+                    <span class="app-meta__label">Kategori</span>
+                    <span>@Model.CategoryName</span>
+                </div>
+                <div>
+                    <span class="app-meta__label">Status</span>
+                    <span class="badge badge--soft @Model.Status.ToBadgeClass()">@Model.Status.ToLabel()</span>
+                </div>
+                <div>
+                    <span class="app-meta__label">Prioritas</span>
+                    <span class="badge badge--soft @Model.Priority.ToBadgeClass()">@Model.Priority.ToLabel()</span>
+                </div>
+            </div>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="app-form-actions">
+                <button type="submit" class="button button--danger">Hapus Tiket</button>
+                <a class="button button--neutral" asp-action="Details" asp-route-id="@Model.Id">Batal</a>
+            </form>
+        </div>
+    </section>
+</div>

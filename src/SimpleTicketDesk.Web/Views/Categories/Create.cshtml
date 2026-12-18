@@ -1,0 +1,33 @@
+@* Halaman tambah kategori; pengecekan nama unik dilakukan service (case-insensitive). *@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Tambah Kategori";
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Tambah Kategori</h1>
+            <p class="page__description">Buat kategori baru untuk pengelompokan tiket.</p>
+        </div>
+        <div class="page__action app-page-actions">
+            <a class="button button--neutral" asp-action="Index">Kembali</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card__body">
+            <form asp-action="Create" method="post" class="app-form">
+                <partial name="_CategoryForm" model="Model" />
+                <div class="app-form-actions">
+                    <button type="submit" class="button button--primary">Simpan Kategori</button>
+                    <a class="button button--neutral" asp-action="Index">Batal</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

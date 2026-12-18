@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Lapisan Domain sengaja tanpa referensi framework: entity & enum murni agar aturan bisnis tidak terikat EF/Identity. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SimpleTicketDesk.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>

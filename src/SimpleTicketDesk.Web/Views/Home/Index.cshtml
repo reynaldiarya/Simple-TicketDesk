@@ -1,0 +1,46 @@
+@* Dashboard awal Tahap 1: hanya pintasan ke fitur yang sudah ada, belum memuat statistik (statistik menyusul Tahap 5). *@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Simple TicketDesk</h1>
+            <p class="page__description">Fondasi helpdesk Tahap 1: kelola tiket dan kategori di atas ASP.NET Core MVC, EF Core, dan PostgreSQL.</p>
+        </div>
+        <div class="page__action app-page-actions">
+            <a class="button button--primary" asp-controller="Tickets" asp-action="Create">Buat Tiket</a>
+        </div>
+    </div>
+
+    <div class="app-dashboard-grid">
+        <section class="card">
+            <div class="card__header">
+                <div class="card__heading">
+                    <h2 class="card__title">Tiket</h2>
+                </div>
+            </div>
+            <div class="card__body">
+                <p class="app-muted">Buat tiket baru, cari berdasarkan judul atau nomor tiket, lihat detail, edit, dan hapus tiket dengan soft delete.</p>
+                <div class="app-inline">
+                    <a class="button button--neutral" asp-controller="Tickets" asp-action="Index">Lihat Daftar Tiket</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__header">
+                <div class="card__heading">
+                    <h2 class="card__title">Kategori</h2>
+                </div>
+            </div>
+            <div class="card__body">
+                <p class="app-muted">Kelola kategori tiket. Kategori nonaktif tetap tersimpan untuk tiket lama, tetapi tidak bisa dipilih untuk tiket baru.</p>
+                <div class="app-inline">
+                    <a class="button button--neutral" asp-controller="Categories" asp-action="Index">Kelola Kategori</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

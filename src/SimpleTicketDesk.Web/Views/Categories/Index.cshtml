@@ -1,0 +1,70 @@
+@* Daftar kategori; kategori adalah parent wajib tiket, sehingga CRUD-nya disertakan di Tahap 1. *@
+@model CategoryListViewModel
+@{
+    ViewData["Title"] = "Kategori";
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Kategori</h1>
+            <p class="page__description">Kelola kategori yang dapat dipilih saat membuat tiket.</p>
+        </div>
+        <div class="page__action app-page-actions">
+            <a class="button button--primary" asp-action="Create">Tambah Kategori</a>
+        </div>
+    </div>
+
+    <section class="card">
+        @if (Model.Categories.Count == 0)
+        {
+            <div class="empty-state">
+                <h2 class="empty-state__title">Belum ada kategori</h2>
+                <div class="empty-state__text">
+                    <p class="app-muted">Tambahkan minimal satu kategori agar tiket bisa dibuat.</p>
+                </div>
+                <div class="empty-state__action">
+                    <a class="button button--primary" asp-action="Create">Tambah Kategori</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table--hover table--align-middle">
+                    <thead class="table__head table__head--alt">
+                        <tr>
+                            <th scope="col">Nama Kategori</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="app-table-actions-head">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <tr>
+                                <td>@category.Name</td>
+                                <td>
+                                    @if (category.IsActive)
+                                    {
+                                        <span class="badge badge--soft badge--success">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge--soft">Nonaktif</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="app-table-actions">
+                                        <a class="button button--neutral button--sm" asp-action="Edit" asp-route-id="@category.Id">Edit</a>
+                                        <a class="button button--danger button--sm" asp-action="Delete" asp-route-id="@category.Id">Hapus</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

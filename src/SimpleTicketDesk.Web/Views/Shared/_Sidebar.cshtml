@@ -1,0 +1,67 @@
+@* Sidebar Stisla; item aktif ditentukan dari controller route agar navigasi konsisten di semua halaman. *@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    string? CurrentFor(string controllerName)
+    {
+        return string.Equals(currentController, controllerName, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
+    }
+}
+
+<nav class="sidebar" aria-label="Navigasi utama" data-stisla-sidebar>
+    <div class="sidebar__header">
+        <a class="sidebar__brand" asp-controller="Home" asp-action="Index">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4z" />
+                <path d="M13 7v2M13 15v2" />
+            </svg>
+            <span>Simple TicketDesk</span>
+        </a>
+    </div>
+
+    <div class="sidebar__content">
+        <div class="sidebar__menu">
+            <div class="sidebar__group">
+                <span class="sidebar__group-title">Menu</span>
+                <ul class="sidebar__list">
+                    <li class="sidebar__item">
+                        <a class="sidebar__button" asp-controller="Home" asp-action="Index" aria-current="@(CurrentFor("Home"))">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="3" width="7" height="9" rx="1" />
+                                <rect x="14" y="3" width="7" height="5" rx="1" />
+                                <rect x="14" y="12" width="7" height="9" rx="1" />
+                                <rect x="3" y="16" width="7" height="5" rx="1" />
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar__item">
+                        <a class="sidebar__button" asp-controller="Tickets" asp-action="Index" aria-current="@(CurrentFor("Tickets"))">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4z" />
+                                <path d="M13 7v2M13 15v2" />
+                            </svg>
+                            <span>Tiket</span>
+                        </a>
+                    </li>
+                    <li class="sidebar__item">
+                        <a class="sidebar__button" asp-controller="Categories" asp-action="Index" aria-current="@(CurrentFor("Categories"))">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3 3 8l9 5 9-5-9-5z" />
+                                <path d="m3 13 9 5 9-5" />
+                                <path d="m3 17 9 5 9-5" />
+                            </svg>
+                            <span>Kategori</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar__footer">
+        <span class="app-muted">Tahap 1 · .NET 10</span>
+    </div>
+</nav>

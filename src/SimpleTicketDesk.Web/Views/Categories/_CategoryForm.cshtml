@@ -1,0 +1,24 @@
+@* Field form kategori yang dipakai bersama oleh halaman Create dan Edit. *@
+@model CategoryFormViewModel
+
+@if (Model.Id.HasValue)
+{
+    <input type="hidden" asp-for="Id" />
+}
+
+<div asp-validation-summary="ModelOnly" class="app-validation-summary"></div>
+
+<div class="field">
+    <label asp-for="Name" class="field__label"></label>
+    <input asp-for="Name" class="input" autocomplete="off" placeholder="Contoh: Hardware" />
+    <span asp-validation-for="Name" class="field-validation-error"></span>
+</div>
+
+<div class="field">
+    <label class="field__item">
+        <input asp-for="IsActive" class="checkbox" />
+        <span class="field__label">Kategori aktif</span>
+    </label>
+    <span class="field__description">Kategori nonaktif tetap tersimpan untuk tiket lama, tetapi tidak muncul saat membuat tiket baru.</span>
+    <span asp-validation-for="IsActive" class="field-validation-error"></span>
+</div>

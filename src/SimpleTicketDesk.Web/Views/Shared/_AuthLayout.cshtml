@@ -1,0 +1,23 @@
+@* Layout terpisah untuk halaman login/registrasi (Tahap 2): tanpa sidebar, form di tengah memakai style Stisla. *@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Simple TicketDesk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@stisla/css@3.0.1/dist/stisla.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="app-auth">
+    <main class="app-auth__main">
+        <div class="app-auth__brand">Simple TicketDesk</div>
+        @RenderBody()
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@@stisla/vanilla@3.0.2/dist/stisla.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

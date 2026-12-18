@@ -1,0 +1,33 @@
+@* Halaman edit tiket; status tidak diubah di sini karena transisi status baru ada di Tahap 3. *@
+@model TicketFormViewModel
+@{
+    ViewData["Title"] = $"Edit {Model.TicketNumber}";
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Edit Tiket</h1>
+            <p class="page__description">Perbarui judul, deskripsi, kategori, atau prioritas tiket.</p>
+        </div>
+        <div class="page__action app-page-actions">
+            <a class="button button--neutral" asp-action="Details" asp-route-id="@Model.Id">Kembali</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card__body">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="app-form">
+                <partial name="_TicketForm" model="Model" />
+                <div class="app-form-actions">
+                    <button type="submit" class="button button--primary">Simpan Perubahan</button>
+                    <a class="button button--neutral" asp-action="Details" asp-route-id="@Model.Id">Batal</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

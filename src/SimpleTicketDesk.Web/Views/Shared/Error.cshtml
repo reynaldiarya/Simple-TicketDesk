@@ -1,0 +1,27 @@
+@* Halaman error global; RequestId membantu mencocokkan kejadian dengan log server tanpa membocorkan detail internal. *@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Terjadi Kesalahan";
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Terjadi kesalahan</h1>
+            <p class="page__description">Permintaan Anda tidak dapat diproses saat ini.</p>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card__body">
+            <p class="app-muted">Silakan coba lagi beberapa saat lagi. Jika masalah berlanjut, hubungi administrator.</p>
+            @if (Model.ShowRequestId)
+            {
+                <p class="app-muted">Request ID: <code>@Model.RequestId</code></p>
+            }
+            <div class="app-inline">
+                <a class="button button--primary" asp-controller="Home" asp-action="Index">Kembali ke Dashboard</a>
+            </div>
+        </div>
+    </section>
+</div>

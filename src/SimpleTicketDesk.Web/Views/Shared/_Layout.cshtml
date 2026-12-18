@@ -1,0 +1,63 @@
+@* Layout utama Stisla v3 via CDN: sidebar, navbar, area konten, dan slot script per halaman. *@
+@{
+    // Dibaca sekali di awal agar alert dari TempData (redirect) bisa ditampilkan konsisten.
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Simple TicketDesk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@stisla/css@3.0.1/dist/stisla.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="app-sidebar" id="app-sidebar">
+            <partial name="_Sidebar" />
+        </aside>
+
+        <div class="app-main">
+            <partial name="_Navbar" />
+
+            <main class="app-content">
+                @if (!string.IsNullOrEmpty(successMessage) || !string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="app-alerts">
+                        @if (!string.IsNullOrEmpty(successMessage))
+                        {
+                            <div class="alert alert--success" role="status">
+                                <div>
+                                    <p class="alert__title">Berhasil</p>
+                                    <p class="alert__description">@successMessage</p>
+                                </div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(errorMessage))
+                        {
+                            <div class="alert alert--danger" role="alert">
+                                <div>
+                                    <p class="alert__title">Gagal</p>
+                                    <p class="alert__description">@errorMessage</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@@stisla/vanilla@3.0.2/dist/stisla.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

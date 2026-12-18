@@ -1,0 +1,33 @@
+@* Halaman buat tiket; status awal Open ditentukan service, bukan dari input form. *@
+@model TicketFormViewModel
+@{
+    ViewData["Title"] = "Buat Tiket";
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Buat Tiket</h1>
+            <p class="page__description">Isi judul, deskripsi, kategori, dan prioritas tiket.</p>
+        </div>
+        <div class="page__action app-page-actions">
+            <a class="button button--neutral" asp-action="Index">Kembali</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card__body">
+            <form asp-action="Create" method="post" class="app-form">
+                <partial name="_TicketForm" model="Model" />
+                <div class="app-form-actions">
+                    <button type="submit" class="button button--primary">Simpan Tiket</button>
+                    <a class="button button--neutral" asp-action="Index">Batal</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

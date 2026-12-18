@@ -1,0 +1,58 @@
+@* Field form tiket yang dipakai bersama oleh halaman Create dan Edit agar validasi dan tampilan konsisten. *@
+@model TicketFormViewModel
+
+@if (!string.IsNullOrEmpty(Model.TicketNumber))
+{
+    <div class="field">
+        <span class="field__label">Nomor Tiket</span>
+        <p><strong>@Model.TicketNumber</strong></p>
+        @* Disimpan hidden hanya untuk mempertahankan tampilan nomor saat validasi POST gagal; bukan dipakai service. *@
+        <input type="hidden" asp-for="TicketNumber" />
+    </div>
+}
+
+<div asp-validation-summary="ModelOnly" class="app-validation-summary"></div>
+
+@if (Model.Categories.Count == 0)
+{
+    <div class="alert alert--warning" role="alert">
+        <div>
+            <p class="alert__title">Belum ada kategori aktif</p>
+            <p class="alert__description">
+                Buat kategori terlebih dahulu sebelum membuat tiket.
+                <a class="app-link" asp-controller="Categories" asp-action="Create">Tambah kategori</a>
+            </p>
+        </div>
+    </div>
+}
+
+<div class="field">
+    <label asp-for="Title" class="field__label"></label>
+    <input asp-for="Title" class="input" autocomplete="off" placeholder="Ringkasan singkat masalah" />
+    <span asp-validation-for="Title" class="field-validation-error"></span>
+</div>
+
+<div class="field">
+    <label asp-for="Description" class="field__label"></label>
+    <textarea asp-for="Description" class="textarea" rows="6" placeholder="Jelaskan detail masalah atau permintaan"></textarea>
+    <span asp-validation-for="Description" class="field-validation-error"></span>
+</div>
+
+<div class="field">
+    <label asp-for="CategoryId" class="field__label"></label>
+    <select asp-for="CategoryId"
+            class="select"
+            asp-items="@(new SelectList(Model.Categories, nameof(CategoryDto.Id), nameof(CategoryDto.Name), Model.CategoryId))">
+        <option value="">-- Pilih kategori --</option>
+    </select>
+    <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+</div>
+
+<div class="field">
+    <label asp-for="Priority" class="field__label"></label>
+    <select asp-for="Priority"
+            class="select"
+            asp-items="Html.GetEnumSelectList<TicketPriority>()">
+    </select>
+    <span asp-validation-for="Priority" class="field-validation-error"></span>
+</div>

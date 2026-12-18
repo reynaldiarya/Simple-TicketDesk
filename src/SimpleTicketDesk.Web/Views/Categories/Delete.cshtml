@@ -1,0 +1,29 @@
+@* Halaman konfirmasi hapus kategori; service menolak jika kategori masih direferensikan tiket. *@
+@model CategoryDto
+@{
+    ViewData["Title"] = "Hapus Kategori";
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Hapus Kategori</h1>
+            <p class="page__description">Konfirmasi sebelum menghapus kategori.</p>
+        </div>
+        <div class="page__action app-page-actions">
+            <a class="button button--neutral" asp-action="Index">Kembali</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card__body">
+            <p>Apakah Anda yakin ingin menghapus kategori <strong>@Model.Name</strong>?</p>
+            <p class="app-muted">Kategori yang masih dipakai oleh tiket (termasuk tiket yang sudah di-soft delete) tidak dapat dihapus. Nonaktifkan kategori jika ingin menyembunyikannya dari form tiket baru.</p>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="app-form-actions">
+                <button type="submit" class="button button--danger">Hapus Kategori</button>
+                <a class="button button--neutral" asp-action="Index">Batal</a>
+            </form>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,162 @@
+@* Daftar tiket: pencarian kata kunci dan pagination dihitung di database lewat service/repository. *@
+@model TicketListViewModel
+@{
+    ViewData["Title"] = "Tiket";
+
+    var result = Model.Result;
+    var firstItem = result.TotalCount == 0 ? 0 : ((result.Page - 1) * result.PageSize) + 1;
+    var lastItem = Math.Min(result.Page * result.PageSize, result.TotalCount);
+}
+
+<div class="app-stack">
+    <div class="page__header">
+        <div class="page__headline">
+            <h1 class="page__title">Tiket</h1>
+            <p class="page__description">Cari tiket berdasarkan judul atau nomor tiket.</p>
+        </div>
+        <div class="page__action app-page-actions">
+            <a class="button button--primary" asp-action="Create">Buat Tiket</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card__body">
+            <form asp-action="Index" method="get" class="app-search">
+                <div class="field">
+                    <label for="search" class="field__label">Kata kunci</label>
+                    <input type="search" id="search" name="search" value="@Model.Search" class="input" placeholder="Contoh: TKT-000001 atau judul tiket" />
+                </div>
+                <button type="submit" class="button button--neutral">Cari</button>
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <a class="button button--ghost" asp-action="Index">Reset</a>
+                }
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        @if (result.Items.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-state__media" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4z" />
+                        <path d="M13 7v2M13 15v2" />
+                    </svg>
+                </div>
+                <h2 class="empty-state__title">@(string.IsNullOrWhiteSpace(Model.Search) ? "Belum ada tiket" : "Tiket tidak ditemukan")</h2>
+                <div class="empty-state__text">
+                    <p class="app-muted">
+                        @(string.IsNullOrWhiteSpace(Model.Search)
+                            ? "Mulai dengan membuat tiket pertama Anda."
+                            : "Tidak ada tiket yang cocok dengan kata kunci tersebut. Coba kata kunci lain.")
+                    </p>
+                </div>
+                <div class="empty-state__action">
+                    @if (string.IsNullOrWhiteSpace(Model.Search))
+                    {
+                        <a class="button button--primary" asp-action="Create">Buat Tiket</a>
+                    }
+                    else
+                    {
+                        <a class="button button--neutral" asp-action="Index">Hapus Pencarian</a>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table--hover table--align-middle">
+                    <thead class="table__head table__head--alt">
+                        <tr>
+                            <th scope="col">No. Tiket</th>
+                            <th scope="col">Judul</th>
+                            <th scope="col">Kategori</th>
+                            <th scope="col">Prioritas</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Dibuat (UTC)</th>
+                            <th scope="col" class="app-table-actions-head">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ticket in result.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="app-link" asp-action="Details" asp-route-id="@ticket.Id">@ticket.TicketNumber</a>
+                                </td>
+                                <td>@ticket.Title</td>
+                                <td>@ticket.CategoryName</td>
+                                <td>
+                                    <span class="badge badge--soft @ticket.Priority.ToBadgeClass()">@ticket.Priority.ToLabel()</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge--soft @ticket.Status.ToBadgeClass()">@ticket.Status.ToLabel()</span>
+                                </td>
+                                <td>
+                                    <time datetime="@ticket.CreatedAt.ToString("O")">@ticket.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                                </td>
+                                <td>
+                                    <div class="app-table-actions">
+                                        <a class="button button--primary button--sm" asp-action="Details" asp-route-id="@ticket.Id">Detail</a>
+                                        <a class="button button--neutral button--sm" asp-action="Edit" asp-route-id="@ticket.Id">Edit</a>
+                                        <a class="button button--danger button--sm" asp-action="Delete" asp-route-id="@ticket.Id">Hapus</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="app-pagination-bar">
+                <p class="app-muted">Menampilkan @firstItem–@lastItem dari @result.TotalCount tiket</p>
+
+                @if (result.TotalPages > 1)
+                {
+                    <nav aria-label="Pagination tiket">
+                        <ul class="pagination app-pagination">
+                            <li>
+                                @if (result.HasPreviousPage)
+                                {
+                                    <a class="pagination__button" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(result.Page - 1)" aria-label="Halaman sebelumnya">Sebelumnya</a>
+                                }
+                                else
+                                {
+                                    <span class="pagination__button" aria-disabled="true">Sebelumnya</span>
+                                }
+                            </li>
+
+                            @foreach (var pageNumber in Model.VisiblePages)
+                            {
+                                <li>
+                                    @if (pageNumber == result.Page)
+                                    {
+                                        <span class="pagination__button" aria-current="page">@pageNumber</span>
+                                    }
+                                    else
+                                    {
+                                        <a class="pagination__button" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@pageNumber">@pageNumber</a>
+                                    }
+                                </li>
+                            }
+
+                            <li>
+                                @if (result.HasNextPage)
+                                {
+                                    <a class="pagination__button" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(result.Page + 1)" aria-label="Halaman berikutnya">Berikutnya</a>
+                                }
+                                else
+                                {
+                                    <span class="pagination__button" aria-disabled="true">Berikutnya</span>
+                                }
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        }
+    </section>
+</div>
