@@ -1,13 +1,16 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Tickets;
 using SimpleTicketDesk.Application.Tickets.Dtos;
+using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Domain.Enums;
 using SimpleTicketDesk.Web.ViewModels.Tickets;
 
 namespace SimpleTicketDesk.Web.Controllers;
 
-// Tickets controller: only maps HTTP to services and views; business rules live in ITicketService.
+// Tickets controller: only maps HTTP to services and views; business rules and row visibility live in ITicketService.
+[Authorize]
 public class TicketsController : Controller
 {
     private const int DefaultPageSize = 10;
@@ -53,6 +56,7 @@ public class TicketsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Policy = AppPolicies.CustomerOnly)]
     public async Task<IActionResult> Create(CancellationToken cancellationToken = default)
     {
         var model = new TicketFormViewModel
@@ -65,6 +69,7 @@ public class TicketsController : Controller
     }
 
     [HttpPost]
+    [Authorize(Policy = AppPolicies.CustomerOnly)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TicketFormViewModel model, CancellationToken cancellationToken = default)
     {

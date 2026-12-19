@@ -6,31 +6,53 @@
     var result = Model.Result;
     var firstItem = result.TotalCount == 0 ? 0 : ((result.Page - 1) * result.PageSize) + 1;
     var lastItem = Math.Min(result.Page * result.PageSize, result.TotalCount);
+
+    var isCustomer = User.IsInRole(AppRoles.Customer);
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var pageTitle = isCustomer ? "My tickets" : isAdmin ? "All tickets" : "Ticket queue";
+    var pageDescription = isCustomer
+        ? "Tickets you have submitted. Search by title or ticket number."
+        : isAdmin
+            ? "Every ticket in the helpdesk. Search by title or ticket number."
+            : "Unassigned tickets and tickets assigned to you. Search by title or ticket number.";
+    var emptyTitle = string.IsNullOrWhiteSpace(Model.Search)
+        ? (isCustomer ? "No tickets yet" : isAdmin ? "No tickets yet" : "Your queue is clear")
+        : "No tickets found";
+    var emptyText = string.IsNullOrWhiteSpace(Model.Search)
+        ? (isCustomer
+            ? "Start by creating your first ticket."
+            : isAdmin
+                ? "Tickets created by customers will appear here."
+                : "No unassigned or assigned tickets are waiting right now.")
+        : "No tickets match that keyword. Try a different search.";
 }
 
 <header class="page__header">
     <div class="page__headline">
-        <h1 class="page__title">Tickets</h1>
-        <p class="page__description">Search tickets by title or ticket number.</p>
+        <h1 class="page__title">@pageTitle</h1>
+        <p class="page__description">@pageDescription</p>
     </div>
-    <div class="page__action">
-        <a class="button button--primary" asp-action="Create">
-            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                <g fill="none" stroke="currentColor" stroke-width="1.5">
-                    <circle cx="12" cy="12" r="10" />
-                    <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
-                </g>
-            </svg>
-            New ticket
-        </a>
-    </div>
+    @if (isCustomer)
+    {
+        <div class="page__action">
+            <a class="button button--primary" asp-action="Create">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                    <g fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
+                    </g>
+                </svg>
+                New ticket
+            </a>
+        </div>
+    }
 </header>
 
 <div class="page__body">
     <section class="page__section">
         <div class="card">
             <div class="card__header flex-wrap">
-                <span class="card__title">All tickets</span>
+                <span class="card__title">@pageTitle</span>
                 <form asp-action="Index" method="get" class="input-group ms-auto w-full md:w-60 mb-4 md:mb-0" role="search">
                     <span class="input-group__text">
                         <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
@@ -56,22 +78,20 @@
                             </g>
                         </svg>
                     </span>
-                    <h3 class="empty-state__title">@(string.IsNullOrWhiteSpace(Model.Search) ? "No tickets yet" : "No tickets found")</h3>
-                    <p class="empty-state__text">
-                        @(string.IsNullOrWhiteSpace(Model.Search)
-                            ? "Start by creating your first ticket."
-                            : "No tickets match that keyword. Try a different search.")
-                    </p>
-                    <div class="empty-state__action">
-                        @if (string.IsNullOrWhiteSpace(Model.Search))
-                        {
-                            <a class="button button--primary" asp-action="Create">New ticket</a>
-                        }
-                        else
-                        {
+                    <h3 class="empty-state__title">@emptyTitle</h3>
+                    <p class="empty-state__text">@emptyText</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.Search))
+                    {
+                        <div class="empty-state__action">
                             <a class="button button--neutral" asp-action="Index">Clear search</a>
-                        }
-                    </div>
+                        </div>
+                    }
+                    else if (isCustomer)
+                    {
+                        <div class="empty-state__action">
+                            <a class="button button--primary" asp-action="Create">New ticket</a>
+                        </div>
+                    }
                 </div>
             }
             else

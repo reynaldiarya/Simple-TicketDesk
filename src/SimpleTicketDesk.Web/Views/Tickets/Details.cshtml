@@ -81,6 +81,10 @@
                                 <span class="font-medium">@Model.CategoryName</span>
                             </div>
                             <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">Created by</span>
+                                <span class="font-medium">@Model.CreatedByName</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
                                 <span class="text-muted-foreground">Created (UTC)</span>
                                 <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
                             </div>

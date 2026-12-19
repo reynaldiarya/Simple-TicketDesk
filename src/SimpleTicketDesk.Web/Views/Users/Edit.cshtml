@@ -1,0 +1,86 @@
+@* Admin role edit page; validation of role names and self-demotion happens in IUserAdminService. *@
+@model UserRoleFormViewModel
+@{
+    ViewData["Title"] = "Edit User Role";
+}
+
+<header class="page__header">
+    <div class="page__headline">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb__item"><a asp-action="Index">Users</a></li>
+                <li class="breadcrumb__item" aria-current="page">Edit role</li>
+            </ol>
+        </nav>
+        <h1 class="page__title">Edit user role</h1>
+        <p class="page__description">Choose the role assigned to this account.</p>
+    </div>
+</header>
+
+<div class="page__body">
+    <form asp-action="Edit" asp-route-id="@Model.UserId" method="post" class="order-form">
+        <div asp-validation-summary="ModelOnly" class="app-validation-summary"></div>
+
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 lg:col-span-8">
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">Account</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="flex items-center justify-between gap-4">
+                            <span class="text-muted-foreground">Name</span>
+                            <span class="font-medium">@Model.FullName</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4">
+                            <span class="text-muted-foreground">Email</span>
+                            <span class="font-medium">@Model.Email</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-4">
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">Role</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="field">
+                            <label asp-for="Role" class="field__label"></label>
+                            <select asp-for="Role"
+                                    class="select"
+                                    asp-items="@(new SelectList(Model.Roles, Model.Role))">
+                            </select>
+                            <p class="field__description">
+                                Customer submits tickets, Agent works the ticket queue, and Admin manages the helpdesk.
+                            </p>
+                            <span asp-validation-for="Role" class="field__error"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sticky-bar">
+            <div class="me-auto">
+                <span class="badge badge--info badge--soft">Edit role</span>
+            </div>
+            <a class="button button--ghost button--neutral" asp-action="Index">Cancel</a>
+            <button type="submit" class="button button--primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                    <g fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.5l2 2l5-5" />
+                    </g>
+                </svg>
+                Save role
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

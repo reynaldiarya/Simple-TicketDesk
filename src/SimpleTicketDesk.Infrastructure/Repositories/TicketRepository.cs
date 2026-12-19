@@ -7,7 +7,7 @@ using SimpleTicketDesk.Infrastructure.Persistence;
 
 namespace SimpleTicketDesk.Infrastructure.Repositories;
 
-// EF Core implementation for tickets: SQL-side filtering/pagination, projection to DTOs, and AsNoTracking for read pages.
+// EF Core implementation for tickets: role-based visibility, SQL-side filtering/pagination, projection to DTOs, and AsNoTracking for read pages.
 public sealed class TicketRepository : ITicketRepository
 {
     private readonly AppDbContext _dbContext;
@@ -19,9 +19,10 @@ public sealed class TicketRepository : ITicketRepository
 
     public async Task<PagedResult<TicketListItemDto>> GetPagedAsync(
         TicketFilter filter,
+        TicketVisibility visibility,
         CancellationToken cancellationToken)
     {
-        var query = _dbContext.Tickets.AsNoTracking();
+        var query = ApplyVisibility(_dbContext.Tickets.AsNoTracking(), visibility);
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
@@ -70,10 +71,12 @@ public sealed class TicketRepository : ITicketRepository
         };
     }
 
-    public async Task<TicketDetailsDto?> GetDetailsAsync(int id, CancellationToken cancellationToken)
+    public async Task<TicketDetailsDto?> GetDetailsAsync(
+        int id,
+        TicketVisibility visibility,
+        CancellationToken cancellationToken)
     {
-        return await _dbContext.Tickets
-            .AsNoTracking()
+        return await ApplyVisibility(_dbContext.Tickets.AsNoTracking(), visibility)
             .Where(ticket => ticket.Id == id)
             .Select(ticket => new TicketDetailsDto
             {
@@ -83,6 +86,10 @@ public sealed class TicketRepository : ITicketRepository
                 Description = ticket.Description,
                 CategoryId = ticket.CategoryId,
                 CategoryName = ticket.Category!.Name,
+                CreatedByName = _dbContext.Users
+                    .Where(user => user.Id == ticket.CreatedByUserId)
+                    .Select(user => user.FullName)
+                    .FirstOrDefault() ?? "Unknown",
                 Priority = ticket.Priority,
                 Status = ticket.Status,
                 CreatedAt = ticket.CreatedAt,
@@ -91,10 +98,14 @@ public sealed class TicketRepository : ITicketRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<Ticket?> GetByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<Ticket?> GetByIdAsync(
+        int id,
+        TicketVisibility visibility,
+        CancellationToken cancellationToken)
     {
         // Intentionally tracked because the service will modify this entity (edit/soft delete) and save it.
-        return await _dbContext.Tickets.FirstOrDefaultAsync(ticket => ticket.Id == id, cancellationToken);
+        return await ApplyVisibility(_dbContext.Tickets, visibility)
+            .FirstOrDefaultAsync(ticket => ticket.Id == id, cancellationToken);
     }
 
     public Task AddAsync(Ticket ticket, CancellationToken cancellationToken)
@@ -106,6 +117,24 @@ public sealed class TicketRepository : ITicketRepository
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         return _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    // Translates the service's role-derived scope into SQL predicates before any rows are materialized.
+    private static IQueryable<Ticket> ApplyVisibility(IQueryable<Ticket> query, TicketVisibility visibility)
+    {
+        if (!string.IsNullOrEmpty(visibility.CreatedByUserId))
+        {
+            query = query.Where(ticket => ticket.CreatedByUserId == visibility.CreatedByUserId);
+        }
+        else if (!string.IsNullOrEmpty(visibility.AgentQueueForUserId))
+        {
+            // Agents see the unassigned queue plus tickets assigned to themselves.
+            query = query.Where(ticket =>
+                ticket.AssignedAgentId == null ||
+                ticket.AssignedAgentId == visibility.AgentQueueForUserId);
+        }
+
+        return query;
     }
 
     private static string EscapeLikePattern(string value)

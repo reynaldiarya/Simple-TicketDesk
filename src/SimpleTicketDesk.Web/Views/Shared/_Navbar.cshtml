@@ -1,4 +1,40 @@
-@* Meridian top navbar: sidebar toggle, ticket search, quick create action, and theme switch. *@
+@* Meridian top navbar: sidebar toggle, ticket search, role-aware quick create, theme switch, and account menu. *@
+@{
+    var fullName = User.FindFirst(AppClaimTypes.FullName)?.Value;
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        fullName = User.Identity?.Name ?? "Account";
+    }
+
+    var role = User.IsInRole(AppRoles.Admin)
+        ? AppRoles.Admin
+        : User.IsInRole(AppRoles.Agent)
+            ? AppRoles.Agent
+            : AppRoles.Customer;
+
+    var isCustomer = User.IsInRole(AppRoles.Customer);
+
+    string InitialsFor(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0)
+        {
+            return "U";
+        }
+
+        if (parts.Length == 1)
+        {
+            return parts[0].Length >= 2
+                ? parts[0][..2].ToUpperInvariant()
+                : parts[0].ToUpperInvariant();
+        }
+
+        return string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[^1][0]));
+    }
+
+    var initials = InitialsFor(fullName);
+}
+
 <header class="navbar">
     <button
         type="button"
@@ -25,19 +61,61 @@
 
     <div class="ms-auto">
         <div class="flex gap-1">
-            <a class="button button--ghost button--neutral button--icon-only" asp-controller="Tickets" asp-action="Create" aria-label="Create ticket" title="Create ticket">
-                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                    <g fill="none" stroke="currentColor" stroke-width="1.5">
-                        <circle cx="12" cy="12" r="10" />
-                        <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
-                    </g>
-                </svg>
-            </a>
+            @if (isCustomer)
+            {
+                <a class="button button--ghost button--neutral button--icon-only" asp-controller="Tickets" asp-action="Create" aria-label="Create ticket" title="Create ticket">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                        <g fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10" />
+                            <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
+                        </g>
+                    </svg>
+                </a>
+            }
+
             <button type="button" class="button button--ghost button--neutral button--icon-only" data-theme-toggle aria-label="Toggle theme">
                 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                     <path fill="currentColor" d="M21.067 11.857l-.642-.388zm-8.924-8.924l-.388-.642zM21.25 12A9.25 9.25 0 0 1 12 21.25v1.5c5.937 0 10.75-4.813 10.75-10.75zM12 21.25A9.25 9.25 0 0 1 2.75 12h-1.5c0 5.937 4.813 10.75 10.75 10.75zM2.75 12A9.25 9.25 0 0 1 12 2.75v-1.5C6.063 1.25 1.25 6.063 1.25 12zm12.75 2.25A5.75 5.75 0 0 1 9.75 8.5h-1.5a7.25 7.25 0 0 0 7.25 7.25zm4.925-2.781A5.75 5.75 0 0 1 15.5 14.25v1.5a7.25 7.25 0 0 0 6.21-3.505zM9.75 8.5a5.75 5.75 0 0 1 2.781-4.925l-.776-1.284A7.25 7.25 0 0 0 8.25 8.5zM12 2.75a.38.38 0 0 1-.268-.118a.3.3 0 0 1-.082-.155c-.004-.031-.002-.121.105-.186l.776 1.284c.503-.304.665-.861.606-1.299c-.062-.455-.42-1.026-1.137-1.026zm9.71 9.495c-.066.107-.156.109-.187.105a.3.3 0 0 1-.155-.082a.38.38 0 0 1-.118-.268h1.5c0-.717-.571-1.075-1.026-1.137c-.438-.059-.995.103-1.299.606z" />
                 </svg>
             </button>
+
+            <div class="menu">
+                <button
+                    type="button"
+                    class="button button--ghost button--neutral flex items-center gap-2"
+                    data-stisla-menu-trigger="topbarUser"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="topbarUser"
+                    title="@role"
+                >
+                    <span class="hidden sm:inline font-medium">@fullName</span>
+                    <span class="avatar avatar--sm avatar--circle">
+                        <span class="avatar__fallback">@initials</span>
+                    </span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m19 9l-7 6l-7-6" />
+                    </svg>
+                </button>
+                <div class="menu__popup w-48" id="topbarUser" data-stisla-menu role="menu" data-state="closed">
+                    <div class="menu__group" role="group" aria-labelledby="topbarUserHead">
+                        <h3 class="menu__group-label" id="topbarUserHead">@fullName</h3>
+                        <p class="text-xs text-muted-foreground">@role</p>
+                    </div>
+                    <hr class="menu__separator" role="separator" />
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="menu__item w-full" role="menuitem">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
+                                    <path d="M9.002 7c.012-2.175.109-3.353.877-4.121C10.758 2 12.172 2 15 2h1c2.829 0 4.243 0 5.122.879C22 3.757 22 5.172 22 8v8c0 2.828 0 4.243-.878 5.121C20.242 22 18.829 22 16 22h-1c-2.828 0-4.242 0-5.121-.879c-.768-.768-.865-1.946-.877-4.121" />
+                                    <path stroke-linejoin="round" d="M15 12H2m0 0l3.5-3M2 12l3.5 3" />
+                                </g>
+                            </svg>
+                            Log out
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 </header>

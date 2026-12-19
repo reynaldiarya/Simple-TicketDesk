@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SimpleTicketDesk.Domain.Entities;
+using SimpleTicketDesk.Infrastructure.Identity;
 
 namespace SimpleTicketDesk.Infrastructure.Persistence.Configurations;
 
@@ -48,6 +49,27 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
             .WithMany(category => category.Tickets)
             .HasForeignKey(ticket => ticket.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(ticket => ticket.CreatedByUserId)
+            .HasMaxLength(450);
+
+        builder.Property(ticket => ticket.AssignedAgentId)
+            .HasMaxLength(450);
+
+        // Restrict deletes so removing an Identity user never silently orphans or removes ticket history.
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(ticket => ticket.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(ticket => ticket.AssignedAgentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(ticket => ticket.CreatedByUserId);
+
+        builder.HasIndex(ticket => ticket.AssignedAgentId);
 
         // Composite index follows list ordering: newest first, then id as a stable tie-breaker.
         builder.HasIndex(ticket => new { ticket.CreatedAt, ticket.Id });

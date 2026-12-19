@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimpleTicketDesk.Application.Categories;
+using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Web.ViewModels.Categories;
 
 namespace SimpleTicketDesk.Web.Controllers;
 
-// Categories controller: CRUD for the parent entity required by tickets (a category is mandatory when creating a ticket).
+// Categories controller: CRUD for the parent entity required by tickets; management is restricted to Admins by policy.
+[Authorize(Policy = AppPolicies.AdminOnly)]
 public class CategoriesController : Controller
 {
     private readonly ICategoryService _categoryService;

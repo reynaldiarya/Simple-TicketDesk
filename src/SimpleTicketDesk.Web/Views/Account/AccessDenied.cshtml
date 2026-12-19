@@ -1,0 +1,26 @@
+@* Access denied page shown when an authenticated user lacks the role required by a policy. *@
+@{
+    ViewData["Title"] = "Access denied";
+    Layout = "_AuthLayout";
+}
+
+<div>
+    <h1 class="text-2xl">Access denied</h1>
+    <p class="text-muted-foreground mt-1">Your account does not have permission to open that page.</p>
+</div>
+
+<div class="alert alert--danger" role="alert">
+    <div>
+        <p class="alert__title">Insufficient permissions</p>
+        <p class="alert__description">If you believe you need access, ask an administrator to review your role.</p>
+    </div>
+</div>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a class="button button--primary button--block button--lg" asp-controller="Home" asp-action="Index">Back to dashboard</a>
+}
+else
+{
+    <a class="button button--primary button--block button--lg" asp-controller="Account" asp-action="Login">Sign in</a>
+}

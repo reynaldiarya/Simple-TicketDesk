@@ -1,0 +1,18 @@
+using SimpleTicketDesk.Application.Common;
+using SimpleTicketDesk.Application.Users.Dtos;
+
+namespace SimpleTicketDesk.Application.Users;
+
+// Admin-only user role management contract (assign Customer, Agent, or Admin roles).
+public interface IUserAdminService
+{
+    Task<IReadOnlyList<UserDto>> GetAllAsync(CancellationToken cancellationToken = default);
+
+    Task<UserDto?> GetByIdAsync(string id, CancellationToken cancellationToken = default);
+
+    Task<ServiceResult> UpdateRoleAsync(
+        string userId,
+        string role,
+        string currentUserId,
+        CancellationToken cancellationToken = default);
+}

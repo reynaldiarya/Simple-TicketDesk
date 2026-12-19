@@ -1,12 +1,13 @@
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Common;
+using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Application.Tickets.Dtos;
 using SimpleTicketDesk.Domain.Entities;
 using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets;
 
-// Stage 1 ticket business rules: input validation, ticket numbers, soft delete, and category guards.
+// Ticket business rules: validation, ownership visibility, soft delete, and category guards.
 public sealed class TicketService : ITicketService
 {
     private const int DefaultPageSize = 10;
@@ -14,11 +15,16 @@ public sealed class TicketService : ITicketService
 
     private readonly ITicketRepository _ticketRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly ICurrentUser _currentUser;
 
-    public TicketService(ITicketRepository ticketRepository, ICategoryRepository categoryRepository)
+    public TicketService(
+        ITicketRepository ticketRepository,
+        ICategoryRepository categoryRepository,
+        ICurrentUser currentUser)
     {
         _ticketRepository = ticketRepository;
         _categoryRepository = categoryRepository;
+        _currentUser = currentUser;
     }
 
     public Task<PagedResult<TicketListItemDto>> GetPagedAsync(
@@ -35,18 +41,45 @@ public sealed class TicketService : ITicketService
                 : filter.PageSize
         };
 
-        return _ticketRepository.GetPagedAsync(normalized, cancellationToken);
+        var visibility = GetVisibility();
+        if (visibility is null)
+        {
+            // Controllers require authentication, but the service still fails closed if called without an identity.
+            return Task.FromResult(new PagedResult<TicketListItemDto>
+            {
+                Page = 1,
+                PageSize = normalized.PageSize,
+                TotalCount = 0
+            });
+        }
+
+        return _ticketRepository.GetPagedAsync(normalized, visibility, cancellationToken);
     }
 
     public Task<TicketDetailsDto?> GetDetailsAsync(int id, CancellationToken cancellationToken = default)
     {
-        return _ticketRepository.GetDetailsAsync(id, cancellationToken);
+        var visibility = GetVisibility();
+        return visibility is null
+            ? Task.FromResult<TicketDetailsDto?>(null)
+            : _ticketRepository.GetDetailsAsync(id, visibility, cancellationToken);
     }
 
     public async Task<ServiceResult<int>> CreateAsync(
         CreateTicketRequest request,
         CancellationToken cancellationToken = default)
     {
+        var visibility = GetVisibility();
+        if (visibility is null || string.IsNullOrEmpty(_currentUser.UserId))
+        {
+            return ServiceResult<int>.Failure("You must be signed in to create a ticket.");
+        }
+
+        // Defense in depth: the controller also uses the CustomerOnly policy, but the business rule stays in the service.
+        if (!_currentUser.IsInRole(AppRoles.Customer))
+        {
+            return ServiceResult<int>.Failure("Only customers can create tickets.");
+        }
+
         var validationError = ValidateFields(request.Title, request.Description, request.Priority);
         if (validationError is not null)
         {
@@ -74,6 +107,7 @@ public sealed class TicketService : ITicketService
             CategoryId = category.Id,
             Priority = request.Priority,
             Status = TicketStatus.Open,
+            CreatedByUserId = _currentUser.UserId,
             CreatedAt = now,
             UpdatedAt = now
         };
@@ -97,13 +131,20 @@ public sealed class TicketService : ITicketService
             return ServiceResult.Failure("Ticket not found.");
         }
 
+        var visibility = GetVisibility();
+        if (visibility is null)
+        {
+            return ServiceResult.Failure("You must be signed in to update a ticket.");
+        }
+
         var validationError = ValidateFields(request.Title, request.Description, request.Priority);
         if (validationError is not null)
         {
             return ServiceResult.Failure(validationError);
         }
 
-        var ticket = await _ticketRepository.GetByIdAsync(request.Id, cancellationToken);
+        // Visibility filtering also enforces ownership: customers cannot update tickets hidden from them.
+        var ticket = await _ticketRepository.GetByIdAsync(request.Id, visibility, cancellationToken);
         if (ticket is null)
         {
             return ServiceResult.Failure("Ticket not found.");
@@ -139,7 +180,13 @@ public sealed class TicketService : ITicketService
             return ServiceResult.Failure("Ticket not found.");
         }
 
-        var ticket = await _ticketRepository.GetByIdAsync(id, cancellationToken);
+        var visibility = GetVisibility();
+        if (visibility is null)
+        {
+            return ServiceResult.Failure("You must be signed in to delete a ticket.");
+        }
+
+        var ticket = await _ticketRepository.GetByIdAsync(id, visibility, cancellationToken);
         if (ticket is null)
         {
             return ServiceResult.Failure("Ticket not found.");
@@ -152,6 +199,27 @@ public sealed class TicketService : ITicketService
         await _ticketRepository.SaveChangesAsync(cancellationToken);
 
         return ServiceResult.Success();
+    }
+
+    // Maps the signed-in user to a row-level visibility scope: Admin sees all, Agent sees unassigned queue plus own assignments, Customer sees own tickets only.
+    private TicketVisibility? GetVisibility()
+    {
+        if (!_currentUser.IsAuthenticated || string.IsNullOrEmpty(_currentUser.UserId))
+        {
+            return null;
+        }
+
+        if (_currentUser.IsInRole(AppRoles.Admin))
+        {
+            return TicketVisibility.All;
+        }
+
+        if (_currentUser.IsInRole(AppRoles.Agent))
+        {
+            return TicketVisibility.ForAgent(_currentUser.UserId);
+        }
+
+        return TicketVisibility.OwnedBy(_currentUser.UserId);
     }
 
     // Domain validation still runs in the service so rules do not depend solely on MVC ModelState.

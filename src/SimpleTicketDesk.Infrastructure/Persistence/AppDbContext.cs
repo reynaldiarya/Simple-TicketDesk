@@ -1,10 +1,12 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SimpleTicketDesk.Domain.Entities;
+using SimpleTicketDesk.Infrastructure.Identity;
 
 namespace SimpleTicketDesk.Infrastructure.Persistence;
 
-// DbContext is the EF Core gateway to PostgreSQL; the Laravel equivalent is Eloquent plus the database connection.
-public class AppDbContext : DbContext
+// DbContext is the EF Core gateway to PostgreSQL; inheriting IdentityDbContext adds the ASP.NET Core Identity tables (Laravel equivalent: Eloquent + auth tables).
+public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)

@@ -1,4 +1,8 @@
-@* Meridian auth layout for login and registration pages (wired up in Stage 2). *@
+@* Meridian auth layout for login, registration, and access-denied pages. *@
+@{
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -34,6 +38,24 @@
                 </svg>
             </button>
             <div class="auth__form">
+                @if (!string.IsNullOrEmpty(successMessage))
+                {
+                    <div class="alert alert--success" role="status">
+                        <div>
+                            <p class="alert__title">Success</p>
+                            <p class="alert__description">@successMessage</p>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert--danger" role="alert">
+                        <div>
+                            <p class="alert__title">Error</p>
+                            <p class="alert__description">@errorMessage</p>
+                        </div>
+                    </div>
+                }
                 @RenderBody()
             </div>
         </section>
@@ -61,6 +83,19 @@
 
     <script type="module" src="https://cdn.jsdelivr.net/npm/@@stisla/vanilla@3/dist/stisla.js"></script>
     <script src="~/lib/meridian/js/theme.js" asp-append-version="true"></script>
+    <script>
+        // Meridian auth template password reveal toggle; kept in the shared auth layout so every auth view gets it.
+        document.addEventListener("click", function (event) {
+            var toggle = event.target.closest("[data-password-toggle]");
+            if (!toggle) return;
+            var input = document.getElementById(toggle.getAttribute("aria-controls"));
+            if (!input) return;
+            var reveal = input.type === "password";
+            input.type = reveal ? "text" : "password";
+            toggle.setAttribute("aria-pressed", String(reveal));
+            toggle.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

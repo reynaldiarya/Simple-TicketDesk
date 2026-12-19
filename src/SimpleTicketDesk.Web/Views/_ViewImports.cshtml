@@ -1,9 +1,13 @@
-@* Global Razor imports: Web namespace, ViewModels, Application DTOs, Domain enums, display helpers, and form/validation tag helpers. *@
+@* Global Razor imports: Web namespace, ViewModels, Application DTOs, Domain enums, security constants, display helpers, and form/validation tag helpers. *@
+@using System.Security.Claims
 @using SimpleTicketDesk.Web
 @using SimpleTicketDesk.Web.Helpers
 @using SimpleTicketDesk.Web.ViewModels
+@using SimpleTicketDesk.Web.ViewModels.Auth
 @using SimpleTicketDesk.Web.ViewModels.Tickets
 @using SimpleTicketDesk.Web.ViewModels.Categories
+@using SimpleTicketDesk.Web.ViewModels.Users
+@using SimpleTicketDesk.Application.Security
 @using SimpleTicketDesk.Application.Tickets.Dtos
 @using SimpleTicketDesk.Application.Categories.Dtos
 @using SimpleTicketDesk.Domain.Enums

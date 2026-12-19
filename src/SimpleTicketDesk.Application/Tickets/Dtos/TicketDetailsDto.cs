@@ -17,6 +17,8 @@ public sealed class TicketDetailsDto
 
     public string CategoryName { get; init; } = string.Empty;
 
+    public string CreatedByName { get; init; } = string.Empty;
+
     public TicketPriority Priority { get; init; }
 
     public TicketStatus Status { get; init; }

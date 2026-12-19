@@ -1,19 +1,56 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SimpleTicketDesk.Application.Auth;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Tickets;
+using SimpleTicketDesk.Application.Users;
+using SimpleTicketDesk.Infrastructure.Identity;
 using SimpleTicketDesk.Infrastructure.Persistence;
 using SimpleTicketDesk.Infrastructure.Repositories;
 
 namespace SimpleTicketDesk.Infrastructure;
 
-// DI registration entry point for Infrastructure: PostgreSQL DbContext and repository implementations.
+// DI registration entry point for Infrastructure: PostgreSQL DbContext, ASP.NET Core Identity, repositories, and Identity-backed services.
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
     {
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
+        // SignInManager reads the current request through IHttpContextAccessor when issuing/clearing the auth cookie.
+        services.AddHttpContextAccessor();
+
+        services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                // Password and lockout settings mirror the registration guidance shown on the Stisla auth pages.
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+
+                options.User.RequireUniqueEmail = true;
+
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            })
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders()
+            .AddClaimsPrincipalFactory<ApplicationUserClaimsPrincipalFactory>();
+
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.Name = "SimpleTicketDesk.Auth";
+            options.LoginPath = "/Account/Login";
+            options.AccessDeniedPath = "/Account/AccessDenied";
+            options.ExpireTimeSpan = TimeSpan.FromDays(7);
+            options.SlidingExpiration = true;
+        });
+
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserAdminService, UserAdminService>();
         services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
 

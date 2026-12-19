@@ -21,8 +21,14 @@
         <div>
             <p class="alert__title">No active categories</p>
             <p class="alert__description">
-                Create a category before creating a ticket.
-                <a class="link" asp-controller="Categories" asp-action="Create">Add category</a>
+                @if (User.IsInRole(AppRoles.Admin))
+                {
+                    <span>Create a category before creating a ticket. <a class="link" asp-controller="Categories" asp-action="Create">Add category</a></span>
+                }
+                else
+                {
+                    <span>Ask an administrator to add an active category before creating a ticket.</span>
+                }
             </p>
         </div>
     </div>

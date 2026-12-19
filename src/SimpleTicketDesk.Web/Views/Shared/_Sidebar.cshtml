@@ -1,6 +1,14 @@
-@* Meridian sidebar content; the active item is derived from the current controller route. *@
+@* Meridian sidebar content; navigation adapts to the signed-in user's role and active controller route. *@
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var isCustomer = User.IsInRole(AppRoles.Customer);
+
+    var ticketsLabel = isCustomer
+        ? "My tickets"
+        : isAdmin
+            ? "All tickets"
+            : "Ticket queue";
 
     string? CurrentFor(string controllerName)
     {
@@ -55,20 +63,40 @@
                             <path fill="currentColor" d="M5.745 6q.006.39.005.841V9.5c0 1.435.002 2.437.103 3.192q.023.165.05.308h10.12c.959 0 1.438 0 1.814-.248s.565-.688.942-1.57l.43-1c.809-1.89 1.213-2.833.769-3.508S18.506 6 16.45 6z" opacity=".5" />
                             <path fill="currentColor" d="M7.5 18a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M18 19.5a1.5 1.5 0 1 0-3 0a1.5 1.5 0 0 0 3 0" />
                         </svg>
-                        <span>Tickets</span>
-                    </a>
-                </li>
-                <li class="sidebar__item">
-                    <a class="sidebar__button" asp-controller="Categories" asp-action="Index" aria-current="@(CurrentFor("Categories"))">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                            <path fill="currentColor" d="M8.422 20.618C10.178 21.54 11.056 22 12 22V12L2.638 7.073l-.04.067C2 8.154 2 9.417 2 11.942v.117c0 2.524 0 3.787.597 4.801c.598 1.015 1.674 1.58 3.825 2.709z" />
-                            <path fill="currentColor" d="M12 2c-.642 0-1.348.332-2.759.996L5.196 4.875C3.982 5.443 3.375 5.727 3.05 6.29C2.889 6.569 2.8 6.88 2.777 7.2c-.047.64.288 1.293 1.02 2.598c.303.54.455.81.647 1.02c.239.26.53.457.852.58C5.75 11.532 6.18 11.532 6.908 11.532h10.184c.728 0 1.158 0 1.612-.134c.323-.123.613-.32.852-.58c.192-.21.344-.48.647-1.02c.732-1.305 1.067-1.958 1.02-2.598a2.4 2.4 0 0 0-.273-.91c-.325-.563-.932-.847-2.146-1.415l-4.045-1.879C13.348 2.332 12.642 2 12 2" />
-                        </svg>
-                        <span>Categories</span>
+                        <span>@ticketsLabel</span>
                     </a>
                 </li>
             </ul>
         </div>
+
+        @if (isAdmin)
+        {
+            <div class="sidebar__group">
+                <span class="sidebar__group-title">Administration</span>
+                <ul class="sidebar__list">
+                    <li class="sidebar__item">
+                        <a class="sidebar__button" asp-controller="Categories" asp-action="Index" aria-current="@(CurrentFor("Categories"))">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="currentColor" d="M8.422 20.618C10.178 21.54 11.056 22 12 22V12L2.638 7.073l-.04.067C2 8.154 2 9.417 2 11.942v.117c0 2.524 0 3.787.597 4.801c.598 1.015 1.674 1.58 3.825 2.709z" />
+                                <path fill="currentColor" d="M12 2c-.642 0-1.348.332-2.759.996L5.196 4.875C3.982 5.443 3.375 5.727 3.05 6.29C2.889 6.569 2.8 6.88 2.777 7.2c-.047.64.288 1.293 1.02 2.598c.303.54.455.81.647 1.02c.239.26.53.457.852.58C5.75 11.532 6.18 11.532 6.908 11.532h10.184c.728 0 1.158 0 1.612-.134c.323-.123.613-.32.852-.58c.192-.21.344-.48.647-1.02c.732-1.305 1.067-1.958 1.02-2.598a2.4 2.4 0 0 0-.273-.91c-.325-.563-.932-.847-2.146-1.415l-4.045-1.879C13.348 2.332 12.642 2 12 2" />
+                            </svg>
+                            <span>Categories</span>
+                        </a>
+                    </li>
+                    <li class="sidebar__item">
+                        <a class="sidebar__button" asp-controller="Users" asp-action="Index" aria-current="@(CurrentFor("Users"))">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                                <g fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="6" r="4" />
+                                    <path d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5Z" />
+                                </g>
+                            </svg>
+                            <span>Users</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        }
     </nav>
 </div>
 
