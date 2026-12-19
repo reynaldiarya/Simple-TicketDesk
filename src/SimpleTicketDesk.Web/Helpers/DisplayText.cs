@@ -1,3 +1,4 @@
+using System.Globalization;
 using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Web.Helpers;
@@ -42,4 +43,28 @@ public static class DisplayText
         TicketPriority.Urgent => "badge--danger",
         _ => string.Empty
     };
+
+    public static string ToFileSize(long bytes)
+    {
+        if (bytes < 1024)
+        {
+            return $"{bytes} B";
+        }
+
+        if (bytes < 1024 * 1024)
+        {
+            return string.Format(CultureInfo.InvariantCulture, "{0:0.#} KB", bytes / 1024d);
+        }
+
+        return string.Format(CultureInfo.InvariantCulture, "{0:0.##} MB", bytes / (1024d * 1024d));
+    }
+
+    public static string ToExtensionList(IEnumerable<string> extensions)
+    {
+        return string.Join(", ", extensions.Select(extension =>
+        {
+            var normalized = extension.Trim().ToLowerInvariant();
+            return normalized.StartsWith('.') ? normalized : "." + normalized;
+        }));
+    }
 }

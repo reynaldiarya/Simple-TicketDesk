@@ -1,3 +1,4 @@
+using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets.Dtos;
@@ -12,4 +13,6 @@ public sealed class CreateTicketRequest
     public int CategoryId { get; init; }
 
     public TicketPriority Priority { get; init; }
+
+    public IReadOnlyList<AttachmentUpload> Attachments { get; init; } = Array.Empty<AttachmentUpload>();
 }

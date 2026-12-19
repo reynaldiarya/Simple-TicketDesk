@@ -31,4 +31,7 @@ public sealed class TicketFormViewModel
     public string? TicketNumber { get; set; }
 
     public IReadOnlyList<CategoryDto> Categories { get; set; } = Array.Empty<CategoryDto>();
+
+    // Attachments are accepted only on the Create form; Edit keeps the existing ticket-level files untouched.
+    public List<IFormFile> Files { get; set; } = new();
 }

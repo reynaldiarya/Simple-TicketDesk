@@ -1,15 +1,18 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Categories;
+using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Application.Tickets;
 using SimpleTicketDesk.Application.Tickets.Dtos;
-using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Domain.Enums;
+using SimpleTicketDesk.Web.Helpers;
 using SimpleTicketDesk.Web.ViewModels.Tickets;
 
 namespace SimpleTicketDesk.Web.Controllers;
 
-// Tickets controller: only maps HTTP to services and views; business rules and row visibility live in ITicketService.
+// Tickets controller: only maps HTTP to services and views; business rules, state machine, and row visibility live in ITicketService.
 [Authorize]
 public class TicketsController : Controller
 {
@@ -17,11 +20,16 @@ public class TicketsController : Controller
 
     private readonly ITicketService _ticketService;
     private readonly ICategoryService _categoryService;
+    private readonly AttachmentOptions _attachmentOptions;
 
-    public TicketsController(ITicketService ticketService, ICategoryService categoryService)
+    public TicketsController(
+        ITicketService ticketService,
+        ICategoryService categoryService,
+        IOptions<AttachmentOptions> attachmentOptions)
     {
         _ticketService = ticketService;
         _categoryService = categoryService;
+        _attachmentOptions = attachmentOptions.Value;
     }
 
     [HttpGet]
@@ -79,13 +87,16 @@ public class TicketsController : Controller
             return View(model);
         }
 
+        var uploads = await ReadAttachmentUploadsAsync(model.Files, cancellationToken);
+
         var result = await _ticketService.CreateAsync(
             new CreateTicketRequest
             {
                 Title = model.Title,
                 Description = model.Description,
                 CategoryId = model.CategoryId,
-                Priority = model.Priority
+                Priority = model.Priority,
+                Attachments = uploads
             },
             cancellationToken);
 
@@ -185,6 +196,109 @@ public class TicketsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeStatus(int id, TicketStatus newStatus, CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = "Select a valid status transition.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var result = await _ticketService.ChangeStatusAsync(
+            new ChangeTicketStatusRequest
+            {
+                TicketId = id,
+                NewStatus = newStatus
+            },
+            cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            TempData["ErrorMessage"] = result.Error ?? "Ticket status could not be updated.";
+        }
+        else
+        {
+            TempData["SuccessMessage"] = $"Ticket status updated to {newStatus.ToLabel()}.";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [Authorize(Policy = AppPolicies.StaffOnly)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Take(int id, CancellationToken cancellationToken = default)
+    {
+        var result = await _ticketService.TakeAsync(id, cancellationToken);
+        if (!result.Succeeded)
+        {
+            TempData["ErrorMessage"] = result.Error ?? "Ticket could not be taken.";
+        }
+        else
+        {
+            TempData["SuccessMessage"] = "Ticket assigned to you.";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [Authorize(Policy = AppPolicies.AdminOnly)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AssignAgent(int id, string? agentUserId, CancellationToken cancellationToken = default)
+    {
+        var result = await _ticketService.AssignAgentAsync(id, agentUserId ?? string.Empty, cancellationToken);
+        if (!result.Succeeded)
+        {
+            TempData["ErrorMessage"] = result.Error ?? "Ticket could not be assigned.";
+        }
+        else
+        {
+            TempData["SuccessMessage"] = "Agent assigned successfully.";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddComment(int id, CommentFormViewModel model, CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = ModelState.Values
+                .SelectMany(entry => entry.Errors)
+                .Select(error => error.ErrorMessage)
+                .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+                ?? "Comment could not be posted.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var uploads = await ReadAttachmentUploadsAsync(model.Files, cancellationToken);
+        var result = await _ticketService.AddCommentAsync(
+            new AddCommentRequest
+            {
+                TicketId = id,
+                Body = model.Body,
+                IsInternal = model.IsInternal,
+                Attachments = uploads
+            },
+            cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            TempData["ErrorMessage"] = result.Error ?? "Comment could not be posted.";
+        }
+        else
+        {
+            TempData["SuccessMessage"] = model.IsInternal ? "Internal note added successfully." : "Comment added successfully.";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     private async Task PopulateCategoriesAsync(
         TicketFormViewModel model,
         bool includeInactive,
@@ -195,5 +309,54 @@ public class TicketsController : Controller
         model.Categories = includeInactive
             ? categories
             : categories.Where(category => category.IsActive).ToList();
+    }
+
+    // Converts IFormFile uploads into transport-neutral byte payloads while avoiding buffering files already over the size limit.
+    private async Task<IReadOnlyList<AttachmentUpload>> ReadAttachmentUploadsAsync(
+        IReadOnlyList<IFormFile>? files,
+        CancellationToken cancellationToken)
+    {
+        if (files is null || files.Count == 0)
+        {
+            return Array.Empty<AttachmentUpload>();
+        }
+
+        var uploads = new List<AttachmentUpload>(files.Count);
+        foreach (var file in files)
+        {
+            if (file is null)
+            {
+                continue;
+            }
+
+            // Empty file inputs are submitted as a zero-length part with no file name; skip only that placeholder.
+            if (file.Length == 0 && string.IsNullOrWhiteSpace(file.FileName))
+            {
+                continue;
+            }
+
+            byte[] content;
+            if (file.Length > 0 && file.Length <= _attachmentOptions.MaxFileSizeBytes)
+            {
+                using var memory = new MemoryStream();
+                await file.CopyToAsync(memory, cancellationToken);
+                content = memory.ToArray();
+            }
+            else
+            {
+                // The policy rejects oversized/empty uploads using Length alone, so never buffer them here.
+                content = Array.Empty<byte>();
+            }
+
+            uploads.Add(new AttachmentUpload
+            {
+                FileName = file.FileName,
+                ContentType = file.ContentType,
+                Length = file.Length,
+                Content = content
+            });
+        }
+
+        return uploads;
     }
 }

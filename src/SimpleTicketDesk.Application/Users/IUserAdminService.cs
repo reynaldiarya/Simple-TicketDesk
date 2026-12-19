@@ -10,6 +10,9 @@ public interface IUserAdminService
 
     Task<UserDto?> GetByIdAsync(string id, CancellationToken cancellationToken = default);
 
+    // Used by ticket assignment to list only Agent-role users.
+    Task<IReadOnlyList<UserDto>> GetAgentsAsync(CancellationToken cancellationToken = default);
+
     Task<ServiceResult> UpdateRoleAsync(
         string userId,
         string role,

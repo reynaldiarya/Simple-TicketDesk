@@ -17,6 +17,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Category> Categories => Set<Category>();
 
+    public DbSet<TicketComment> TicketComments => Set<TicketComment>();
+
+    public DbSet<Attachment> Attachments => Set<Attachment>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Entity configurations live per class under Configurations so OnModelCreating stays compact.

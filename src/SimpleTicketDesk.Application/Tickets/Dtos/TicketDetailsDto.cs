@@ -1,8 +1,9 @@
+using SimpleTicketDesk.Application.Users.Dtos;
 using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets.Dtos;
 
-// Read model for the ticket detail page; also used by the delete confirmation view to avoid re-querying.
+// Read model for the ticket detail page; includes workflow options computed for the signed-in user and filtered conversation.
 public sealed class TicketDetailsDto
 {
     public int Id { get; init; }
@@ -26,4 +27,31 @@ public sealed class TicketDetailsDto
     public DateTime CreatedAt { get; init; }
 
     public DateTime UpdatedAt { get; init; }
+
+    public string? AssignedAgentId { get; init; }
+
+    public string? AssignedAgentName { get; init; }
+
+    // Ticket-level attachments (not tied to a comment); comment attachments live on each comment DTO.
+    public IReadOnlyList<AttachmentDto> Attachments { get; init; } = Array.Empty<AttachmentDto>();
+
+    public IReadOnlyList<TicketCommentDto> Comments { get; init; } = Array.Empty<TicketCommentDto>();
+
+    // Status transitions allowed for the current user from the current status; empty when none apply.
+    public IReadOnlyList<TicketStatus> AllowedNextStatuses { get; init; } = Array.Empty<TicketStatus>();
+
+    public bool CanTakeTicket { get; init; }
+
+    public bool CanAssign { get; init; }
+
+    public bool CanComment { get; init; }
+
+    public bool CanAddInternalNote { get; init; }
+
+    public bool IsAssignedToCurrentUser { get; init; }
+
+    public bool IsStaff { get; init; }
+
+    // Populated only for admins so the assignment picker can list current Agent-role users.
+    public IReadOnlyList<UserDto> AssignableAgents { get; init; } = Array.Empty<UserDto>();
 }

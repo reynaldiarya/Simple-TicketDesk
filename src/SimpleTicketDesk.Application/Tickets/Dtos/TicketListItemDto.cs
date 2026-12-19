@@ -13,6 +13,8 @@ public sealed class TicketListItemDto
 
     public string CategoryName { get; init; } = string.Empty;
 
+    public string? AssignedAgentName { get; init; }
+
     public TicketPriority Priority { get; init; }
 
     public TicketStatus Status { get; init; }

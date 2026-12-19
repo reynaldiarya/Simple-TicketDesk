@@ -1,7 +1,10 @@
-@* Ticket detail page: read-only view of every field managed in Stage 1. *@
+@* Ticket detail page: conversation timeline, workflow actions, assignment, and attachments. *@
 @model TicketDetailsDto
+@inject Microsoft.Extensions.Options.IOptions<SimpleTicketDesk.Application.Attachments.AttachmentOptions> AttachmentOptionsAccessor
 @{
     ViewData["Title"] = Model.TicketNumber;
+    var attachmentOptions = AttachmentOptionsAccessor.Value;
+    var acceptTypes = string.Join(",", attachmentOptions.AllowedExtensions);
 }
 
 <header class="page__header">
@@ -56,6 +59,110 @@
                         </div>
                         <div class="card__body">
                             <p class="app-description">@Model.Description</p>
+
+                            @if (Model.Attachments.Count > 0)
+                            {
+                                <div class="app-attachment-list">
+                                    <span class="text-muted-foreground">Attachments</span>
+                                    @foreach (var attachment in Model.Attachments)
+                                    {
+                                        <a class="app-attachment" asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id">
+                                            @attachment.FileName
+                                            <span class="text-muted-foreground">(@DisplayText.ToFileSize(attachment.SizeBytes))</span>
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__header">
+                            <span class="card__title">Conversation</span>
+                        </div>
+                        <div class="card__body">
+                            @if (Model.Comments.Count == 0)
+                            {
+                                <p class="text-muted-foreground">No replies or internal notes yet.</p>
+                            }
+                            else
+                            {
+                                <div class="app-timeline">
+                                    @foreach (var comment in Model.Comments)
+                                    {
+                                        <article class="app-timeline__item @(comment.IsInternal ? "app-timeline__item--internal" : string.Empty)">
+                                            <div class="flex items-center flex-wrap gap-2">
+                                                <span class="font-medium">@comment.AuthorName</span>
+                                                @if (comment.IsInternal)
+                                                {
+                                                    <span class="badge badge--warning badge--soft">Internal note</span>
+                                                }
+                                                <span class="text-muted-foreground">
+                                                    <time datetime="@comment.CreatedAt.ToString("O")">@comment.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                                                </span>
+                                            </div>
+                                            <p class="app-description">@comment.Body</p>
+                                            @if (comment.Attachments.Count > 0)
+                                            {
+                                                <div class="app-attachment-list">
+                                                    @foreach (var attachment in comment.Attachments)
+                                                    {
+                                                        <a class="app-attachment" asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id">
+                                                            @attachment.FileName
+                                                            <span class="text-muted-foreground">(@DisplayText.ToFileSize(attachment.SizeBytes))</span>
+                                                        </a>
+                                                    }
+                                                </div>
+                                            }
+                                        </article>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__header">
+                            <span class="card__title">@(Model.CanAddInternalNote ? "Reply or internal note" : "Reply")</span>
+                        </div>
+                        <div class="card__body">
+                            @if (!Model.CanComment)
+                            {
+                                <div class="alert alert--info" role="status">
+                                    <div>
+                                        <p class="alert__title">Ticket is closed</p>
+                                        <p class="alert__description">Closed tickets cannot be replied to. Create a new ticket if you need further help.</p>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-action="AddComment" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
+                                    <div class="field">
+                                        <label for="comment-body" class="field__label">@(Model.CanAddInternalNote ? "Message" : "Reply")</label>
+                                        <textarea id="comment-body" name="Body" class="textarea" rows="4" required maxlength="4000" placeholder="Write your message"></textarea>
+                                    </div>
+
+                                    @if (Model.CanAddInternalNote)
+                                    {
+                                        <label class="flex items-center gap-2">
+                                            <input type="checkbox" name="IsInternal" value="true" />
+                                            <span>Internal note (only visible to agents and admins)</span>
+                                        </label>
+                                    }
+
+                                    <div class="field">
+                                        <label for="comment-files" class="field__label">Attachments</label>
+                                        <input id="comment-files" type="file" name="Files" class="input" multiple
+                                               accept="@acceptTypes" />
+                                        <span class="field__helper">Up to @attachmentOptions.MaxFilesPerUpload files; each file must be @DisplayText.ToFileSize(attachmentOptions.MaxFileSizeBytes) or smaller. Allowed types: @DisplayText.ToExtensionList(attachmentOptions.AllowedExtensions).</span>
+                                    </div>
+
+                                    <div>
+                                        <button type="submit" class="button button--primary">Post</button>
+                                    </div>
+                                </form>
+                            }
                         </div>
                     </div>
                 </div>
@@ -85,6 +192,10 @@
                                 <span class="font-medium">@Model.CreatedByName</span>
                             </div>
                             <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">Assigned agent</span>
+                                <span class="font-medium">@(Model.AssignedAgentName ?? "Unassigned")</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
                                 <span class="text-muted-foreground">Created (UTC)</span>
                                 <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
                             </div>
@@ -94,6 +205,62 @@
                             </div>
                         </div>
                     </div>
+
+                    @if (Model.CanTakeTicket || Model.CanAssign || Model.AllowedNextStatuses.Count > 0)
+                    {
+                        <div class="card">
+                            <div class="card__header">
+                                <span class="card__title">Workflow</span>
+                            </div>
+                            <div class="card__body">
+                                <div class="flex flex-col gap-3">
+                                    @if (Model.CanTakeTicket)
+                                    {
+                                        <form asp-action="Take" asp-route-id="@Model.Id" method="post">
+                                            <button type="submit" class="button button--primary w-full">Take ticket</button>
+                                        </form>
+                                    }
+
+                                    @if (Model.CanAssign)
+                                    {
+                                        <form asp-action="AssignAgent" asp-route-id="@Model.Id" method="post" class="flex flex-col gap-2">
+                                            <label for="assign-agent" class="field__label">Assign to agent</label>
+                                            <select id="assign-agent" name="agentUserId" class="select" required>
+                                                <option value="">-- Select an agent --</option>
+                                                @foreach (var agent in Model.AssignableAgents)
+                                                {
+                                                    <option value="@agent.Id" selected="@(agent.Id == Model.AssignedAgentId)">@agent.FullName</option>
+                                                }
+                                            </select>
+                                            <button type="submit" class="button button--outline button--neutral">Assign</button>
+                                        </form>
+                                    }
+                                    else if (Model.IsAssignedToCurrentUser)
+                                    {
+                                        <p class="text-muted-foreground">You are the assigned agent for this ticket.</p>
+                                    }
+
+                                    @foreach (var nextStatus in Model.AllowedNextStatuses)
+                                    {
+                                        var actionLabel = nextStatus switch
+                                        {
+                                            TicketStatus.InProgress when Model.Status == TicketStatus.Open => "Start progress",
+                                            TicketStatus.InProgress when Model.Status == TicketStatus.Resolved => "Reopen ticket",
+                                            TicketStatus.WaitingForCustomer => "Wait for customer",
+                                            TicketStatus.Resolved => "Resolve ticket",
+                                            TicketStatus.Closed => "Close ticket",
+                                            TicketStatus.InProgress => "Move to In Progress",
+                                            _ => $"Change to {nextStatus.ToLabel()}"
+                                        };
+                                        <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+                                            <input type="hidden" name="newStatus" value="@((int)nextStatus)" />
+                                            <button type="submit" class="button button--outline button--neutral w-full">@actionLabel</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
         </div>

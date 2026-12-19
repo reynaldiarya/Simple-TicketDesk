@@ -24,7 +24,7 @@ public class Ticket
     // Nullable for tickets that existed before Stage 2 added ownership; all new tickets always store the creator's user id.
     public string? CreatedByUserId { get; set; }
 
-    // Assignment UI arrives in Stage 3; the column exists now so agent visibility policies can already filter on it.
+    // At most one agent is responsible at a time; assignment rules live in TicketService (Stage 3).
     public string? AssignedAgentId { get; set; }
 
     public DateTime CreatedAt { get; set; }
@@ -33,4 +33,10 @@ public class Ticket
 
     // Soft delete: data stays for history, while the global query filter hides it from lists and detail pages.
     public bool IsDeleted { get; set; }
+
+    // Conversation history is loaded separately from the ticket row so list queries stay light.
+    public ICollection<TicketComment> Comments { get; set; } = new List<TicketComment>();
+
+    // Ticket-level attachments (CommentId is null) and comment attachments both point at the ticket.
+    public ICollection<Attachment> Attachments { get; set; } = new List<Attachment>();
 }

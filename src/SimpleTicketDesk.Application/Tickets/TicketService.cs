@@ -1,29 +1,48 @@
+using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Common;
 using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Application.Tickets.Dtos;
+using SimpleTicketDesk.Application.Users;
+using SimpleTicketDesk.Application.Users.Dtos;
 using SimpleTicketDesk.Domain.Entities;
 using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets;
 
-// Ticket business rules: validation, ownership visibility, soft delete, and category guards.
+// Ticket business rules: validation, ownership visibility, state machine, assignment, comments, attachments, and soft delete.
 public sealed class TicketService : ITicketService
 {
     private const int DefaultPageSize = 10;
     private const int MaxPageSize = 100;
+    private const int MaxCommentLength = 4000;
 
     private readonly ITicketRepository _ticketRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly ITicketCommentRepository _commentRepository;
+    private readonly ITicketAttachmentRepository _attachmentRepository;
+    private readonly IUserAdminService _userAdminService;
+    private readonly AttachmentPolicy _attachmentPolicy;
+    private readonly IFileStorage _fileStorage;
     private readonly ICurrentUser _currentUser;
 
     public TicketService(
         ITicketRepository ticketRepository,
         ICategoryRepository categoryRepository,
+        ITicketCommentRepository commentRepository,
+        ITicketAttachmentRepository attachmentRepository,
+        IUserAdminService userAdminService,
+        AttachmentPolicy attachmentPolicy,
+        IFileStorage fileStorage,
         ICurrentUser currentUser)
     {
         _ticketRepository = ticketRepository;
         _categoryRepository = categoryRepository;
+        _commentRepository = commentRepository;
+        _attachmentRepository = attachmentRepository;
+        _userAdminService = userAdminService;
+        _attachmentPolicy = attachmentPolicy;
+        _fileStorage = fileStorage;
         _currentUser = currentUser;
     }
 
@@ -56,12 +75,94 @@ public sealed class TicketService : ITicketService
         return _ticketRepository.GetPagedAsync(normalized, visibility, cancellationToken);
     }
 
-    public Task<TicketDetailsDto?> GetDetailsAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<TicketDetailsDto?> GetDetailsAsync(int id, CancellationToken cancellationToken = default)
     {
         var visibility = GetVisibility();
-        return visibility is null
-            ? Task.FromResult<TicketDetailsDto?>(null)
-            : _ticketRepository.GetDetailsAsync(id, visibility, cancellationToken);
+        if (visibility is null)
+        {
+            return null;
+        }
+
+        var ticket = await _ticketRepository.GetDetailsAsync(id, visibility, cancellationToken);
+        if (ticket is null)
+        {
+            return null;
+        }
+
+        var isAdmin = _currentUser.IsInRole(AppRoles.Admin);
+        var isAgent = _currentUser.IsInRole(AppRoles.Agent);
+        var isStaff = isAdmin || isAgent;
+        var userId = _currentUser.UserId;
+
+        // Internal notes and their attachments are only ever queried for staff; customers never receive them.
+        var comments = await _commentRepository.GetByTicketAsync(id, includeInternal: isStaff, cancellationToken);
+        var attachments = await _attachmentRepository.GetByTicketAsync(id, includeInternal: isStaff, cancellationToken);
+
+        var attachmentsByComment = attachments
+            .Where(attachment => attachment.CommentId.HasValue)
+            .GroupBy(attachment => attachment.CommentId!.Value)
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<AttachmentDto>)group.ToList());
+
+        var commentsWithAttachments = comments
+            .Select(comment => new TicketCommentDto
+            {
+                Id = comment.Id,
+                AuthorName = comment.AuthorName,
+                Body = comment.Body,
+                IsInternal = comment.IsInternal,
+                CreatedAt = comment.CreatedAt,
+                Attachments = attachmentsByComment.TryGetValue(comment.Id, out var files)
+                    ? files
+                    : Array.Empty<AttachmentDto>()
+            })
+            .ToList();
+
+        var ticketAttachments = attachments.Where(attachment => !attachment.CommentId.HasValue).ToList();
+
+        // Allowed status transitions depend on role and, for agents, on being the assigned agent.
+        var allowedNext = new List<TicketStatus>();
+        var actor = GetActor();
+        if (actor is not null)
+        {
+            allowedNext = TicketStatusMachine.GetNextStatuses(ticket.Status, actor.Value).ToList();
+            if (actor == TicketTransitionActor.Staff && !isAdmin && ticket.AssignedAgentId != userId)
+            {
+                allowedNext.Clear();
+            }
+        }
+
+        var isAssignedToCurrentUser = ticket.AssignedAgentId is not null && ticket.AssignedAgentId == userId;
+        var canAssign = isAdmin && ticket.Status != TicketStatus.Closed;
+        var assignableAgents = canAssign
+            ? await _userAdminService.GetAgentsAsync(cancellationToken)
+            : Array.Empty<UserDto>();
+
+        return new TicketDetailsDto
+        {
+            Id = ticket.Id,
+            TicketNumber = ticket.TicketNumber,
+            Title = ticket.Title,
+            Description = ticket.Description,
+            CategoryId = ticket.CategoryId,
+            CategoryName = ticket.CategoryName,
+            CreatedByName = ticket.CreatedByName,
+            Priority = ticket.Priority,
+            Status = ticket.Status,
+            CreatedAt = ticket.CreatedAt,
+            UpdatedAt = ticket.UpdatedAt,
+            AssignedAgentId = ticket.AssignedAgentId,
+            AssignedAgentName = ticket.AssignedAgentName,
+            Attachments = ticketAttachments,
+            Comments = commentsWithAttachments,
+            AllowedNextStatuses = allowedNext,
+            CanTakeTicket = isAgent && !isAdmin && ticket.AssignedAgentId is null && ticket.Status != TicketStatus.Closed,
+            CanAssign = canAssign,
+            CanComment = ticket.Status != TicketStatus.Closed,
+            CanAddInternalNote = isStaff && ticket.Status != TicketStatus.Closed,
+            IsAssignedToCurrentUser = isAssignedToCurrentUser,
+            IsStaff = isStaff,
+            AssignableAgents = assignableAgents
+        };
     }
 
     public async Task<ServiceResult<int>> CreateAsync(
@@ -84,6 +185,12 @@ public sealed class TicketService : ITicketService
         if (validationError is not null)
         {
             return ServiceResult<int>.Failure(validationError);
+        }
+
+        var attachmentResult = _attachmentPolicy.ValidateMany(request.Attachments);
+        if (!attachmentResult.Succeeded || attachmentResult.Value is null)
+        {
+            return ServiceResult<int>.Failure(attachmentResult.Error ?? "One or more attachments are invalid.");
         }
 
         var category = await _categoryRepository.GetByIdAsync(request.CategoryId, cancellationToken);
@@ -112,12 +219,39 @@ public sealed class TicketService : ITicketService
             UpdatedAt = now
         };
 
-        await _ticketRepository.AddAsync(ticket, cancellationToken);
-        await _ticketRepository.SaveChangesAsync(cancellationToken);
+        var savedPaths = new List<string>();
+        try
+        {
+            for (var index = 0; index < attachmentResult.Value.Count; index++)
+            {
+                var validated = attachmentResult.Value[index];
+                var storedPath = await _fileStorage.SaveAsync(validated.Extension, validated.Content, cancellationToken);
+                savedPaths.Add(storedPath);
 
-        // The ticket number uses the database id for uniqueness; a second save is needed after the provider generates the id.
-        ticket.TicketNumber = $"TKT-{ticket.Id:D6}";
-        await _ticketRepository.SaveChangesAsync(cancellationToken);
+                ticket.Attachments.Add(new Attachment
+                {
+                    Ticket = ticket,
+                    FileName = validated.FileName,
+                    StoredPath = storedPath,
+                    ContentType = validated.ContentType,
+                    SizeBytes = validated.Content.LongLength,
+                    CreatedAt = now
+                });
+            }
+
+            await _ticketRepository.AddAsync(ticket, cancellationToken);
+            await _ticketRepository.SaveChangesAsync(cancellationToken);
+
+            // The ticket number uses the database id for uniqueness; a second save is needed after the provider generates the id.
+            ticket.TicketNumber = $"TKT-{ticket.Id:D6}";
+            await _ticketRepository.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // Best-effort cleanup so failed database writes do not leave orphaned files on disk.
+            await DeleteStoredFilesAsync(savedPaths);
+            throw;
+        }
 
         return ServiceResult<int>.Success(ticket.Id);
     }
@@ -201,6 +335,329 @@ public sealed class TicketService : ITicketService
         return ServiceResult.Success();
     }
 
+    public async Task<ServiceResult> ChangeStatusAsync(
+        ChangeTicketStatusRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (request.TicketId <= 0)
+        {
+            return ServiceResult.Failure("Ticket not found.");
+        }
+
+        if (!Enum.IsDefined(request.NewStatus))
+        {
+            return ServiceResult.Failure("The selected status is invalid.");
+        }
+
+        var visibility = GetVisibility();
+        if (visibility is null)
+        {
+            return ServiceResult.Failure("You must be signed in to change a ticket status.");
+        }
+
+        var actor = GetActor();
+        if (actor is null)
+        {
+            return ServiceResult.Failure("You do not have permission to change ticket statuses.");
+        }
+
+        var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, visibility, cancellationToken);
+        if (ticket is null)
+        {
+            return ServiceResult.Failure("Ticket not found.");
+        }
+
+        if (ticket.Status == TicketStatus.Closed)
+        {
+            return ServiceResult.Failure("Closed tickets cannot be changed. Create a new ticket if you need further help.");
+        }
+
+        if (ticket.Status == request.NewStatus)
+        {
+            return ServiceResult.Failure($"The ticket is already {TicketStatusMachine.GetDisplayName(request.NewStatus)}.");
+        }
+
+        // Agents must take (or be assigned) a ticket before driving its workflow; Admins can manage any ticket.
+        if (actor == TicketTransitionActor.Staff
+            && !_currentUser.IsInRole(AppRoles.Admin)
+            && ticket.AssignedAgentId != _currentUser.UserId)
+        {
+            return ServiceResult.Failure("Take this ticket before changing its status.");
+        }
+
+        if (!TicketStatusMachine.CanTransition(ticket.Status, request.NewStatus, actor.Value))
+        {
+            return ServiceResult.Failure(
+                $"Status cannot change from {TicketStatusMachine.GetDisplayName(ticket.Status)} to " +
+                $"{TicketStatusMachine.GetDisplayName(request.NewStatus)} for your role.");
+        }
+
+        ticket.Status = request.NewStatus;
+        ticket.UpdatedAt = DateTime.UtcNow;
+        await _ticketRepository.SaveChangesAsync(cancellationToken);
+
+        return ServiceResult.Success();
+    }
+
+    public async Task<ServiceResult> TakeAsync(int ticketId, CancellationToken cancellationToken = default)
+    {
+        if (ticketId <= 0)
+        {
+            return ServiceResult.Failure("Ticket not found.");
+        }
+
+        var visibility = GetVisibility();
+        if (visibility is null || string.IsNullOrEmpty(_currentUser.UserId))
+        {
+            return ServiceResult.Failure("You must be signed in to take a ticket.");
+        }
+
+        var isAdmin = _currentUser.IsInRole(AppRoles.Admin);
+        var isAgent = _currentUser.IsInRole(AppRoles.Agent);
+        if (!isAgent || isAdmin)
+        {
+            return ServiceResult.Failure("Only agents can take tickets.");
+        }
+
+        var ticket = await _ticketRepository.GetByIdAsync(ticketId, visibility, cancellationToken);
+        if (ticket is null)
+        {
+            return ServiceResult.Failure("Ticket not found.");
+        }
+
+        if (ticket.Status == TicketStatus.Closed)
+        {
+            return ServiceResult.Failure("Closed tickets cannot be assigned.");
+        }
+
+        if (ticket.AssignedAgentId == _currentUser.UserId)
+        {
+            return ServiceResult.Failure("You have already taken this ticket.");
+        }
+
+        // Single responsible agent rule (PRD 7.3): an agent can only take an unassigned ticket.
+        if (ticket.AssignedAgentId is not null)
+        {
+            return ServiceResult.Failure("This ticket is already assigned to another agent.");
+        }
+
+        ticket.AssignedAgentId = _currentUser.UserId;
+        ticket.UpdatedAt = DateTime.UtcNow;
+        await _ticketRepository.SaveChangesAsync(cancellationToken);
+
+        return ServiceResult.Success();
+    }
+
+    public async Task<ServiceResult> AssignAgentAsync(
+        int ticketId,
+        string agentUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (ticketId <= 0)
+        {
+            return ServiceResult.Failure("Ticket not found.");
+        }
+
+        var visibility = GetVisibility();
+        if (visibility is null)
+        {
+            return ServiceResult.Failure("You must be signed in to assign a ticket.");
+        }
+
+        if (!_currentUser.IsInRole(AppRoles.Admin))
+        {
+            return ServiceResult.Failure("Only admins can assign tickets to agents.");
+        }
+
+        if (string.IsNullOrWhiteSpace(agentUserId))
+        {
+            return ServiceResult.Failure("Select an agent to assign this ticket to.");
+        }
+
+        var ticket = await _ticketRepository.GetByIdAsync(ticketId, visibility, cancellationToken);
+        if (ticket is null)
+        {
+            return ServiceResult.Failure("Ticket not found.");
+        }
+
+        if (ticket.Status == TicketStatus.Closed)
+        {
+            return ServiceResult.Failure("Closed tickets cannot be assigned.");
+        }
+
+        var trimmedAgentId = agentUserId.Trim();
+        var agent = await _userAdminService.GetByIdAsync(trimmedAgentId, cancellationToken);
+        if (agent is null)
+        {
+            return ServiceResult.Failure("The selected agent was not found.");
+        }
+
+        if (agent.Role != AppRoles.Agent)
+        {
+            return ServiceResult.Failure("Tickets can only be assigned to users with the Agent role.");
+        }
+
+        if (ticket.AssignedAgentId == trimmedAgentId)
+        {
+            return ServiceResult.Failure("This ticket is already assigned to that agent.");
+        }
+
+        ticket.AssignedAgentId = trimmedAgentId;
+        ticket.UpdatedAt = DateTime.UtcNow;
+        await _ticketRepository.SaveChangesAsync(cancellationToken);
+
+        return ServiceResult.Success();
+    }
+
+    public async Task<ServiceResult> AddCommentAsync(
+        AddCommentRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (request.TicketId <= 0)
+        {
+            return ServiceResult.Failure("Ticket not found.");
+        }
+
+        var visibility = GetVisibility();
+        if (visibility is null || string.IsNullOrEmpty(_currentUser.UserId))
+        {
+            return ServiceResult.Failure("You must be signed in to post a comment.");
+        }
+
+        var isStaff = _currentUser.IsInRole(AppRoles.Admin) || _currentUser.IsInRole(AppRoles.Agent);
+        var isCustomer = !isStaff && _currentUser.IsInRole(AppRoles.Customer);
+        if (!isStaff && !isCustomer)
+        {
+            return ServiceResult.Failure("You do not have permission to post comments.");
+        }
+
+        var body = request.Body?.Trim() ?? string.Empty;
+        if (body.Length == 0)
+        {
+            return ServiceResult.Failure("Comment is required.");
+        }
+
+        if (body.Length > MaxCommentLength)
+        {
+            return ServiceResult.Failure($"Comment must not exceed {MaxCommentLength} characters.");
+        }
+
+        if (request.IsInternal && !isStaff)
+        {
+            return ServiceResult.Failure("Only agents and admins can add internal notes.");
+        }
+
+        var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, visibility, cancellationToken);
+        if (ticket is null)
+        {
+            return ServiceResult.Failure("Ticket not found.");
+        }
+
+        // PRD 7.4: Closed tickets are final and cannot receive replies or internal notes.
+        if (ticket.Status == TicketStatus.Closed)
+        {
+            return ServiceResult.Failure("Closed tickets cannot be replied to. Create a new ticket instead.");
+        }
+
+        var attachmentResult = _attachmentPolicy.ValidateMany(request.Attachments);
+        if (!attachmentResult.Succeeded || attachmentResult.Value is null)
+        {
+            return ServiceResult.Failure(attachmentResult.Error ?? "One or more attachments are invalid.");
+        }
+
+        var now = DateTime.UtcNow;
+        var comment = new TicketComment
+        {
+            TicketId = ticket.Id,
+            AuthorUserId = _currentUser.UserId,
+            Body = body,
+            IsInternal = request.IsInternal,
+            CreatedAt = now
+        };
+
+        var savedPaths = new List<string>();
+        try
+        {
+            for (var index = 0; index < attachmentResult.Value.Count; index++)
+            {
+                var validated = attachmentResult.Value[index];
+                var storedPath = await _fileStorage.SaveAsync(validated.Extension, validated.Content, cancellationToken);
+                savedPaths.Add(storedPath);
+
+                comment.Attachments.Add(new Attachment
+                {
+                    Comment = comment,
+                    TicketId = ticket.Id,
+                    FileName = validated.FileName,
+                    StoredPath = storedPath,
+                    ContentType = validated.ContentType,
+                    SizeBytes = validated.Content.LongLength,
+                    CreatedAt = now
+                });
+            }
+
+            // PRD section 6: a customer's public reply on Waiting for Customer automatically returns it to In Progress.
+            if (!request.IsInternal
+                && isCustomer
+                && ticket.Status == TicketStatus.WaitingForCustomer
+                && TicketStatusMachine.CanTransition(ticket.Status, TicketStatus.InProgress, TicketTransitionActor.System))
+            {
+                ticket.Status = TicketStatus.InProgress;
+            }
+
+            ticket.UpdatedAt = now;
+            await _commentRepository.AddAsync(comment, cancellationToken);
+            await _commentRepository.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            await DeleteStoredFilesAsync(savedPaths);
+            throw;
+        }
+
+        return ServiceResult.Success();
+    }
+
+    public async Task<AttachmentDownloadDto?> GetAttachmentAsync(
+        int attachmentId,
+        CancellationToken cancellationToken = default)
+    {
+        if (attachmentId <= 0)
+        {
+            return null;
+        }
+
+        var visibility = GetVisibility();
+        if (visibility is null)
+        {
+            return null;
+        }
+
+        var includeInternal = _currentUser.IsInRole(AppRoles.Admin) || _currentUser.IsInRole(AppRoles.Agent);
+        var stored = await _attachmentRepository.GetForDownloadAsync(
+            attachmentId,
+            visibility,
+            includeInternal,
+            cancellationToken);
+        if (stored is null)
+        {
+            return null;
+        }
+
+        var content = await _fileStorage.ReadAsync(stored.StoredPath, cancellationToken);
+        if (content is null)
+        {
+            return null;
+        }
+
+        return new AttachmentDownloadDto
+        {
+            FileName = stored.FileName,
+            ContentType = stored.ContentType,
+            Content = content
+        };
+    }
+
     // Maps the signed-in user to a row-level visibility scope: Admin sees all, Agent sees unassigned queue plus own assignments, Customer sees own tickets only.
     private TicketVisibility? GetVisibility()
     {
@@ -220,6 +677,42 @@ public sealed class TicketService : ITicketService
         }
 
         return TicketVisibility.OwnedBy(_currentUser.UserId);
+    }
+
+    private TicketTransitionActor? GetActor()
+    {
+        if (!_currentUser.IsAuthenticated)
+        {
+            return null;
+        }
+
+        // Admin takes precedence when a user somehow holds multiple roles.
+        if (_currentUser.IsInRole(AppRoles.Admin) || _currentUser.IsInRole(AppRoles.Agent))
+        {
+            return TicketTransitionActor.Staff;
+        }
+
+        if (_currentUser.IsInRole(AppRoles.Customer))
+        {
+            return TicketTransitionActor.Customer;
+        }
+
+        return null;
+    }
+
+    private async Task DeleteStoredFilesAsync(IEnumerable<string> storedPaths)
+    {
+        foreach (var storedPath in storedPaths)
+        {
+            try
+            {
+                await _fileStorage.DeleteAsync(storedPath, CancellationToken.None);
+            }
+            catch
+            {
+                // Best-effort cleanup: keep the original exception/failure as the caller's outcome.
+            }
+        }
     }
 
     // Domain validation still runs in the service so rules do not depend solely on MVC ModelState.

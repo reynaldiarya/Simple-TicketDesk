@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Auth;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Tickets;
@@ -8,10 +9,11 @@ using SimpleTicketDesk.Application.Users;
 using SimpleTicketDesk.Infrastructure.Identity;
 using SimpleTicketDesk.Infrastructure.Persistence;
 using SimpleTicketDesk.Infrastructure.Repositories;
+using SimpleTicketDesk.Infrastructure.Storage;
 
 namespace SimpleTicketDesk.Infrastructure;
 
-// DI registration entry point for Infrastructure: PostgreSQL DbContext, ASP.NET Core Identity, repositories, and Identity-backed services.
+// DI registration entry point for Infrastructure: PostgreSQL DbContext, ASP.NET Core Identity, repositories, storage, and Identity-backed services.
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
@@ -52,7 +54,12 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserAdminService, UserAdminService>();
         services.AddScoped<ITicketRepository, TicketRepository>();
+        services.AddScoped<ITicketCommentRepository, TicketCommentRepository>();
+        services.AddScoped<ITicketAttachmentRepository, AttachmentRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+        // Local disk storage for attachments outside wwwroot; read/write goes through IFileStorage.
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
 
         return services;
     }

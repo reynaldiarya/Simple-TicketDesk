@@ -19,7 +19,7 @@
 </header>
 
 <div class="page__body">
-    <form asp-action="Create" method="post" class="order-form">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="order-form">
         <partial name="_TicketForm" model="Model" />
 
         <div class="sticky-bar">

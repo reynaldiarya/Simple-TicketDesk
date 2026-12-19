@@ -1,5 +1,10 @@
 @* Ticket form fields shared by the Create and Edit pages so validation and presentation stay consistent. *@
 @model TicketFormViewModel
+@inject Microsoft.Extensions.Options.IOptions<SimpleTicketDesk.Application.Attachments.AttachmentOptions> AttachmentOptionsAccessor
+@{
+    var isCreate = Model.Id is null;
+    var attachmentOptions = AttachmentOptionsAccessor.Value;
+}
 
 @if (!string.IsNullOrEmpty(Model.TicketNumber))
 {
@@ -53,6 +58,17 @@
                         <textarea asp-for="Description" class="textarea" rows="6" placeholder="Describe the issue or request in detail"></textarea>
                         <span asp-validation-for="Description" class="field__error"></span>
                     </div>
+
+                    @if (isCreate)
+                    {
+                        @* Files are accepted only on creation; later files are added through the conversation on the detail page. *@
+                        <div class="field">
+                            <label asp-for="Files" class="field__label">Attachments</label>
+                            <input asp-for="Files" type="file" class="input" multiple
+                                   accept="@string.Join(",", attachmentOptions.AllowedExtensions)" />
+                            <span class="field__helper">Up to @attachmentOptions.MaxFilesPerUpload files; each file must be @DisplayText.ToFileSize(attachmentOptions.MaxFileSizeBytes) or smaller. Allowed types: @DisplayText.ToExtensionList(attachmentOptions.AllowedExtensions).</span>
+                        </div>
+                    }
                 </div>
             </div>
         </div>

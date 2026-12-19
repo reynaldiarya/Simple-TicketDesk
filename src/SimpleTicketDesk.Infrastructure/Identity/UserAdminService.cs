@@ -47,6 +47,19 @@ public sealed class UserAdminService : IUserAdminService
         return ToDto(user, roles.FirstOrDefault());
     }
 
+    public async Task<IReadOnlyList<UserDto>> GetAgentsAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Identity stores role membership in join tables, so GetUsersInRoleAsync is the reliable directory query.
+        var agents = await _userManager.GetUsersInRoleAsync(AppRoles.Agent);
+        return agents
+            .OrderBy(user => user.FullName)
+            .ThenBy(user => user.Email)
+            .Select(user => ToDto(user, AppRoles.Agent))
+            .ToList();
+    }
+
     public async Task<ServiceResult> UpdateRoleAsync(
         string userId,
         string role,
