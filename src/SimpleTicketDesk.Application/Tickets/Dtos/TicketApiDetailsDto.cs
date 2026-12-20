@@ -46,7 +46,7 @@ public sealed class TicketApiDetailsDto
 
     public IReadOnlyList<AttachmentDto> Attachments { get; init; } = Array.Empty<AttachmentDto>();
 
-    // Internal notes are omitted by the service for customers before this DTO is built (PRD 7.2).
+    // Internal notes are omitted by the service for customers before this DTO is built.
     public IReadOnlyList<TicketCommentDto> Comments { get; init; } = Array.Empty<TicketCommentDto>();
 
     // Empty for customers; staff see the workflow audit trail on the detail endpoint.

@@ -28,7 +28,7 @@ public sealed class LocalFileStorage : IFileStorage
                 ? configuredPath
                 : Path.Combine(environment.ContentRootPath, configuredPath));
 
-        // PRD risk mitigation: attachment files must never be served directly by the static file middleware.
+        // Attachment files must never be served directly by the static file middleware.
         if (!string.IsNullOrWhiteSpace(environment.WebRootPath))
         {
             var webRootPath = Path.GetFullPath(environment.WebRootPath);

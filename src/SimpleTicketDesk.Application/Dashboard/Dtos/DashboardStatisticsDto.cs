@@ -1,6 +1,6 @@
 namespace SimpleTicketDesk.Application.Dashboard.Dtos;
 
-// Aggregated counts for the admin dashboard; one SQL-side summary avoids loading ticket lists just to count them (PRD performance).
+// Aggregated counts for the admin dashboard; one SQL-side summary avoids loading ticket lists just to count them.
 public sealed class DashboardStatisticsDto
 {
     public int TotalTickets { get; init; }

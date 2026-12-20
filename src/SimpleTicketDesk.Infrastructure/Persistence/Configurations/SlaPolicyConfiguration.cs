@@ -5,7 +5,7 @@ using SimpleTicketDesk.Domain.Entities;
 
 namespace SimpleTicketDesk.Infrastructure.Persistence.Configurations;
 
-// SLA policy table: one row per ticket priority, seeded with the PRD defaults through HasData so a migration inserts them.
+// SLA policy table: one row per ticket priority, seeded with default targets through HasData so a migration inserts them.
 public sealed class SlaPolicyConfiguration : IEntityTypeConfiguration<SlaPolicy>
 {
     public void Configure(EntityTypeBuilder<SlaPolicy> builder)

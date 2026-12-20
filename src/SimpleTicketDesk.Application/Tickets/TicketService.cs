@@ -347,7 +347,7 @@ public sealed class TicketService : ITicketService
                 ticket.ResolutionDueAt = ticket.CreatedAt.AddHours(slaHours.ResolutionHours);
             }
 
-            // PRD 7.7: record the priority change together with the ticket row in the same SaveChanges transaction.
+            // Record the priority change together with the ticket row in the same SaveChanges transaction.
             _auditLogRepository.Add(new AuditLog
             {
                 TicketId = ticket.Id,
@@ -385,7 +385,7 @@ public sealed class TicketService : ITicketService
             return ServiceResult.Failure("Ticket not found.");
         }
 
-        // PRD section 7.8: deleting a ticket is a soft delete, not a physical DELETE.
+        // Deleting a ticket is a soft delete, not a physical DELETE.
         ticket.IsDeleted = true;
         ticket.UpdatedAt = DateTime.UtcNow;
 
@@ -472,7 +472,7 @@ public sealed class TicketService : ITicketService
             ticket.FirstRespondedAt = now;
         }
 
-        // PRD 7.7: manual and customer-driven transitions both record the acting user and readable old/new status.
+        // Manual and customer-driven transitions both record the acting user and readable old/new status.
         _auditLogRepository.Add(new AuditLog
         {
             TicketId = ticket.Id,
@@ -532,7 +532,7 @@ public sealed class TicketService : ITicketService
             return ServiceResult.Failure("You have already taken this ticket.");
         }
 
-        // Single responsible agent rule (PRD 7.3): an agent can only take an unassigned ticket.
+        // Single responsible agent rule: an agent can only take an unassigned ticket.
         if (ticket.AssignedAgentId is not null)
         {
             return ServiceResult.Failure("This ticket is already assigned to another agent.");
@@ -687,7 +687,7 @@ public sealed class TicketService : ITicketService
             return ServiceResult.Failure("Ticket not found.");
         }
 
-        // PRD 7.4: Closed tickets are final and cannot receive replies or internal notes.
+        // Closed tickets are final and cannot receive replies or internal notes.
         if (ticket.Status == TicketStatus.Closed)
         {
             return ServiceResult.Failure("Closed tickets cannot be replied to. Create a new ticket instead.");
@@ -732,7 +732,7 @@ public sealed class TicketService : ITicketService
                 });
             }
 
-            // PRD section 6: a customer's public reply on Waiting for Customer automatically returns it to In Progress.
+            // A customer's public reply on Waiting for Customer automatically returns it to In Progress.
             if (!request.IsInternal
                 && isCustomer
                 && ticket.Status == TicketStatus.WaitingForCustomer
@@ -902,7 +902,7 @@ public sealed class TicketService : ITicketService
             || policy.FirstResponseHours <= 0
             || policy.ResolutionHours <= 0)
         {
-            // Fall back to PRD defaults if a policy row was removed or contains invalid data.
+            // Fall back to default SLA targets if a policy row was removed or contains invalid data.
             return SlaDefaults.For(priority);
         }
 

@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Tickets;
 
-// Who performs a status transition; mirrors the "Dilakukan oleh" column in PRD section 6.
+// Who performs a status transition (customer, staff, or system).
 public enum TicketTransitionActor
 {
     Customer,
@@ -10,7 +10,7 @@ public enum TicketTransitionActor
     System
 }
 
-// Single source of truth for the PRD status machine; UI and services both consult it instead of duplicating rules.
+// Single source of truth for ticket status transitions; UI and services both consult it instead of duplicating rules.
 public static class TicketStatusMachine
 {
     public static IReadOnlyList<TicketStatus> GetNextStatuses(TicketStatus current, TicketTransitionActor actor)

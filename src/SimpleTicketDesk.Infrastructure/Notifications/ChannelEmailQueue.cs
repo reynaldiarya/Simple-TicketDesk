@@ -3,7 +3,7 @@ using SimpleTicketDesk.Application.Notifications;
 
 namespace SimpleTicketDesk.Infrastructure.Notifications;
 
-// In-memory Channel queue (PRD stack choice): HTTP requests write instantly while the background service drains it.
+// In-memory Channel queue: HTTP requests write instantly while the background service drains it.
 public sealed class ChannelEmailQueue : IEmailQueue
 {
     private readonly Channel<EmailMessage> _channel = Channel.CreateUnbounded<EmailMessage>(new UnboundedChannelOptions

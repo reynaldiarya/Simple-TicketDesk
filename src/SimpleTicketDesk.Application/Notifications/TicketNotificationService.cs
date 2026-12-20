@@ -61,7 +61,7 @@ public sealed class TicketNotificationService : ITicketNotificationService
         bool authorIsStaff,
         CancellationToken cancellationToken = default)
     {
-        // PRD 7.2: internal notes must never be emailed, especially never to the customer.
+        // Internal notes must never be emailed, especially never to the customer.
         if (comment.IsInternal)
         {
             return;

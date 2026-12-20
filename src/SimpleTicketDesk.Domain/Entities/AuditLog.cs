@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Domain.Entities;
 
-// Immutable workflow history entry (PRD section 8): which ticket changed, who acted, what changed, and when.
+// Immutable workflow history entry: which ticket changed, who acted, what changed, and when.
 public class AuditLog
 {
     public int Id { get; set; }

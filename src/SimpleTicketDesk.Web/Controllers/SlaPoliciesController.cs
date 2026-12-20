@@ -9,7 +9,7 @@ using SimpleTicketDesk.Web.Helpers;
 
 namespace SimpleTicketDesk.Web.Controllers;
 
-// Admin-only screen for the per-priority SLA targets used when tickets are created (PRD 7.5).
+// Admin-only screen for the per-priority SLA targets used when tickets are created.
 [Authorize(Policy = AppPolicies.AdminOnly)]
 public class SlaPoliciesController : Controller
 {

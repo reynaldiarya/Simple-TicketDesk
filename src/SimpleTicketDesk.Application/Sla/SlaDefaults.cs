@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Application.Sla;
 
-// Default SLA hours per priority from PRD 7.5 (first response) plus matching resolution targets; also used to seed the table.
+// Default SLA hours per priority for first response and resolution; also used to seed the table.
 public static class SlaDefaults
 {
     public static readonly IReadOnlyList<(TicketPriority Priority, double FirstResponseHours, double ResolutionHours)> All =
