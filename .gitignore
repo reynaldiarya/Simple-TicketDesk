@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+## Ignore the App_Data folder in the web project, which is used for local database files
+/src/SimpleTicketDesk.Web/App_Data/
