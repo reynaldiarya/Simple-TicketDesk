@@ -1,0 +1,22 @@
+# Keep Git metadata, local secrets, docs, and build output out of the image build context.
+.git/
+.github/
+.agents/
+.config/
+.vs/
+.vscode/
+.idea/
+meridian/
+tests/
+*.md
+
+# Local configuration files may contain credentials; Docker deployments receive configuration through environment variables.
+**/appsettings.json
+**/appsettings.*.json
+.env
+.env.*
+**/App_Data/
+
+# Build outputs are recreated inside the SDK stage.
+**/bin/
+**/obj/

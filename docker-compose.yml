@@ -1,0 +1,44 @@
+name: simple-ticketdesk
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: simple_ticketdesk
+      POSTGRES_USER: ticketdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ticketdesk_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # The app waits for PostgreSQL to accept connections before starting and migrating.
+      test: ["CMD-SHELL", "pg_isready -U ticketdesk -d simple_ticketdesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=simple_ticketdesk;Username=ticketdesk;Password=${POSTGRES_PASSWORD:-ticketdesk_dev_password}"
+      # A fresh Compose volume has no schema; the app applies EF Core migrations on startup only when this flag is enabled.
+      Database__AutoMigrate: "true"
+      SeedAdmin__Email: ${SEED_ADMIN_EMAIL:-admin@simpleticketdesk.local}
+      SeedAdmin__Password: ${SEED_ADMIN_PASSWORD:-Admin12345}
+      SeedAdmin__FullName: ${SEED_ADMIN_FULLNAME:-Helpdesk Administrator}
+      # Local Compose has no SMTP server; notifications are still queued and logged as delivered without external mail.
+      Email__Enabled: "false"
+      Storage__AttachmentsPath: /app/App_Data/attachments
+    volumes:
+      - attachment_data:/app/App_Data/attachments
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  postgres_data:
+  attachment_data:

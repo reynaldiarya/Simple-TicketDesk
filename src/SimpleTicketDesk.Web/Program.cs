@@ -1,7 +1,11 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using Serilog;
+using Serilog.Events;
+using Serilog.Formatting.Compact;
 using SimpleTicketDesk.Application;
 using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Automation;
@@ -10,14 +14,38 @@ using SimpleTicketDesk.Application.Notifications;
 using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Infrastructure;
 using SimpleTicketDesk.Infrastructure.Identity;
+using SimpleTicketDesk.Infrastructure.Persistence;
 using SimpleTicketDesk.Infrastructure.Storage;
+using SimpleTicketDesk.Web.Middleware;
 using SimpleTicketDesk.Web.Services;
 
 // Composition root: DI container, middleware pipeline, and routing are wired here (the Laravel bootstrap/app.php equivalent).
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
+// Serilog writes structured events with message templates and properties; CorrelationId is added per request by middleware.
+builder.Host.UseSerilog((context, services, configuration) =>
+{
+    configuration
+        .MinimumLevel.Information()
+        .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+        .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext()
+        .Enrich.WithProperty("Application", "SimpleTicketDesk");
+
+    if (context.HostingEnvironment.IsDevelopment())
+    {
+        // Readable console lines for local development, still carrying structured properties.
+        configuration.WriteTo.Console(
+            outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} CorrelationId={CorrelationId}{NewLine}{Exception}");
+    }
+    else
+    {
+        // Container logs stay machine-parseable JSON with all structured properties intact.
+        configuration.WriteTo.Console(new CompactJsonFormatter());
+    }
+});
 
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>
@@ -26,9 +54,9 @@ builder.Services.AddControllersWithViews()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddInfrastructure();
 
-// Stage 5 API docs: Swagger/OpenAPI describes the read-only endpoints under /api; the endpoints still require sign-in.
+// API docs: Swagger/OpenAPI describes the read-only endpoints under /api; the endpoints still require sign-in.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -40,7 +68,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// Configuration sections: Stage 3 attachment/storage limits plus Stage 4 email queue and automation schedules.
+// Configuration sections: attachment/storage limits, email queue, and automation schedules.
 builder.Services.Configure<AttachmentOptions>(builder.Configuration.GetSection(AttachmentOptions.SectionName));
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.SectionName));
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
@@ -67,6 +95,19 @@ builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
 
 var app = builder.Build();
 
+// Correlation middleware runs first so exception, authentication, and request logs all share the same correlation id.
+app.UseMiddleware<CorrelationIdMiddleware>();
+
+// One structured HTTP completion event per request; the default template excludes query strings, bodies, and headers.
+app.UseSerilogRequestLogging(options =>
+{
+    options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        diagnosticContext.Set("CorrelationId", httpContext.TraceIdentifier);
+    };
+});
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -88,14 +129,20 @@ app.UseSwaggerUI(options =>
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Roles are always seeded; the initial admin is created only when SeedAdmin credentials are configured.
+// Roles are always seeded; containers opt into Database:AutoMigrate so a fresh database becomes usable on first start.
 using (var scope = app.Services.CreateScope())
 {
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
+    {
+        await dbContext.Database.MigrateAsync();
+    }
+
     await IdentitySeeder.SeedAsync(
         scope.ServiceProvider,
-        builder.Configuration["SeedAdmin:Email"] ?? string.Empty,
-        builder.Configuration["SeedAdmin:Password"] ?? string.Empty,
-        builder.Configuration["SeedAdmin:FullName"] ?? string.Empty);
+        app.Configuration["SeedAdmin:Email"] ?? string.Empty,
+        app.Configuration["SeedAdmin:Password"] ?? string.Empty,
+        app.Configuration["SeedAdmin:FullName"] ?? string.Empty);
 }
 
 app.MapStaticAssets();
@@ -105,3 +152,8 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+// Entry-point marker exposed publicly so WebApplicationFactory integration tests can host the real app pipeline.
+public partial class Program
+{
+}

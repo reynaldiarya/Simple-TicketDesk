@@ -1,0 +1,49 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      # Integration tests exercise real migrations and EF Core queries against PostgreSQL.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: simple_ticketdesk_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d simple_ticketdesk_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      SIMPLETICKETDESK_TEST_CONNECTION: "Host=localhost;Port=5432;Database=simple_ticketdesk_test;Username=postgres;Password=postgres"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore SimpleTicketDesk.sln
+
+      - name: Build solution
+        run: dotnet build SimpleTicketDesk.sln --configuration Release --no-restore
+
+      - name: Run unit and integration tests
+        run: dotnet test tests/SimpleTicketDesk.Tests/SimpleTicketDesk.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Build Docker image
+        run: docker build --tag simple-ticketdesk:ci .

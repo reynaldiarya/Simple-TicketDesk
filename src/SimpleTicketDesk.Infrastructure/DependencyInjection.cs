@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Audit;
@@ -24,9 +25,19 @@ namespace SimpleTicketDesk.Infrastructure;
 // DI registration entry point for Infrastructure: PostgreSQL DbContext, ASP.NET Core Identity, repositories, storage, and Identity-backed services.
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
-        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+        // Resolve the connection string when DbContext is built so test hosts can override configuration before the first query.
+        services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+        {
+            var connectionString = serviceProvider.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
+            }
+
+            options.UseNpgsql(connectionString);
+        });
 
         // SignInManager reads the current request through IHttpContextAccessor when issuing/clearing the auth cookie.
         services.AddHttpContextAccessor();
