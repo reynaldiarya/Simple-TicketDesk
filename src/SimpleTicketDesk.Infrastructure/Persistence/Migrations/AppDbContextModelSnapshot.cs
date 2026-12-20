@@ -222,6 +222,63 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.ToTable("Categories", (string)null);
                 });
 
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.SlaPolicy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("FirstResponseHours")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<double>("ResolutionHours")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Priority")
+                        .IsUnique();
+
+                    b.ToTable("SlaPolicies", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FirstResponseHours = 24.0,
+                            Priority = "Low",
+                            ResolutionHours = 72.0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FirstResponseHours = 8.0,
+                            Priority = "Medium",
+                            ResolutionHours = 48.0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FirstResponseHours = 4.0,
+                            Priority = "High",
+                            ResolutionHours = 24.0
+                        },
+                        new
+                        {
+                            Id = 4,
+                            FirstResponseHours = 1.0,
+                            Priority = "Urgent",
+                            ResolutionHours = 8.0
+                        });
+                });
+
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Ticket", b =>
                 {
                     b.Property<int>("Id")
@@ -248,13 +305,33 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("FirstRespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("FirstResponseDueAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSlaBreached")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("ResolutionDueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("SlaBreachedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -286,6 +363,10 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("CreatedAt", "Id");
+
+                    b.HasIndex("Status", "ResolvedAt");
+
+                    b.HasIndex("Status", "IsSlaBreached", "ResolutionDueAt");
 
                     b.ToTable("Tickets", (string)null);
                 });

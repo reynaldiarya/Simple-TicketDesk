@@ -1,7 +1,10 @@
+using Microsoft.Extensions.Logging;
 using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Common;
+using SimpleTicketDesk.Application.Notifications;
 using SimpleTicketDesk.Application.Security;
+using SimpleTicketDesk.Application.Sla;
 using SimpleTicketDesk.Application.Tickets.Dtos;
 using SimpleTicketDesk.Application.Users;
 using SimpleTicketDesk.Application.Users.Dtos;
@@ -24,7 +27,10 @@ public sealed class TicketService : ITicketService
     private readonly IUserAdminService _userAdminService;
     private readonly AttachmentPolicy _attachmentPolicy;
     private readonly IFileStorage _fileStorage;
+    private readonly ISlaPolicyRepository _slaPolicyRepository;
+    private readonly ITicketNotificationService _notificationService;
     private readonly ICurrentUser _currentUser;
+    private readonly ILogger<TicketService> _logger;
 
     public TicketService(
         ITicketRepository ticketRepository,
@@ -34,7 +40,10 @@ public sealed class TicketService : ITicketService
         IUserAdminService userAdminService,
         AttachmentPolicy attachmentPolicy,
         IFileStorage fileStorage,
-        ICurrentUser currentUser)
+        ISlaPolicyRepository slaPolicyRepository,
+        ITicketNotificationService notificationService,
+        ICurrentUser currentUser,
+        ILogger<TicketService> logger)
     {
         _ticketRepository = ticketRepository;
         _categoryRepository = categoryRepository;
@@ -43,7 +52,10 @@ public sealed class TicketService : ITicketService
         _userAdminService = userAdminService;
         _attachmentPolicy = attachmentPolicy;
         _fileStorage = fileStorage;
+        _slaPolicyRepository = slaPolicyRepository;
+        _notificationService = notificationService;
         _currentUser = currentUser;
+        _logger = logger;
     }
 
     public Task<PagedResult<TicketListItemDto>> GetPagedAsync(
@@ -150,6 +162,12 @@ public sealed class TicketService : ITicketService
             Status = ticket.Status,
             CreatedAt = ticket.CreatedAt,
             UpdatedAt = ticket.UpdatedAt,
+            FirstResponseDueAt = ticket.FirstResponseDueAt,
+            ResolutionDueAt = ticket.ResolutionDueAt,
+            FirstRespondedAt = ticket.FirstRespondedAt,
+            ResolvedAt = ticket.ResolvedAt,
+            IsSlaBreached = ticket.IsSlaBreached,
+            SlaBreachedAt = ticket.SlaBreachedAt,
             AssignedAgentId = ticket.AssignedAgentId,
             AssignedAgentName = ticket.AssignedAgentName,
             Attachments = ticketAttachments,
@@ -205,6 +223,7 @@ public sealed class TicketService : ITicketService
         }
 
         var now = DateTime.UtcNow;
+        var slaHours = await GetSlaHoursAsync(request.Priority, cancellationToken);
         var ticket = new Ticket
         {
             // Unique temporary placeholder: TicketNumber is required and unique, so an empty string cannot be inserted first.
@@ -216,7 +235,9 @@ public sealed class TicketService : ITicketService
             Status = TicketStatus.Open,
             CreatedByUserId = _currentUser.UserId,
             CreatedAt = now,
-            UpdatedAt = now
+            UpdatedAt = now,
+            FirstResponseDueAt = now.AddHours(slaHours.FirstResponseHours),
+            ResolutionDueAt = now.AddHours(slaHours.ResolutionHours)
         };
 
         var savedPaths = new List<string>();
@@ -252,6 +273,9 @@ public sealed class TicketService : ITicketService
             await DeleteStoredFilesAsync(savedPaths);
             throw;
         }
+
+        // The ticket is committed; notification failures are logged but never turn a successful creation into an error page.
+        await TryNotifyAsync("ticket created", () => _notificationService.NotifyTicketCreatedAsync(ticket, cancellationToken));
 
         return ServiceResult<int>.Success(ticket.Id);
     }
@@ -299,7 +323,20 @@ public sealed class TicketService : ITicketService
         ticket.Title = request.Title.Trim();
         ticket.Description = request.Description.Trim();
         ticket.CategoryId = category.Id;
-        ticket.Priority = request.Priority;
+
+        if (ticket.Priority != request.Priority)
+        {
+            ticket.Priority = request.Priority;
+
+            // Priority changes move deadlines only while the ticket is still within SLA; a breached ticket keeps its history.
+            if (!ticket.IsSlaBreached)
+            {
+                var slaHours = await GetSlaHoursAsync(ticket.Priority, cancellationToken);
+                ticket.FirstResponseDueAt = ticket.CreatedAt.AddHours(slaHours.FirstResponseHours);
+                ticket.ResolutionDueAt = ticket.CreatedAt.AddHours(slaHours.ResolutionHours);
+            }
+        }
+
         ticket.UpdatedAt = DateTime.UtcNow;
 
         await _ticketRepository.SaveChangesAsync(cancellationToken);
@@ -392,9 +429,36 @@ public sealed class TicketService : ITicketService
                 $"{TicketStatusMachine.GetDisplayName(request.NewStatus)} for your role.");
         }
 
+        var previousStatus = ticket.Status;
+        var now = DateTime.UtcNow;
         ticket.Status = request.NewStatus;
-        ticket.UpdatedAt = DateTime.UtcNow;
+        ticket.UpdatedAt = now;
+
+        if (request.NewStatus == TicketStatus.Resolved)
+        {
+            ticket.ResolvedAt = now;
+        }
+        else if (previousStatus == TicketStatus.Resolved && request.NewStatus == TicketStatus.InProgress)
+        {
+            // Reopening restarts the resolution cycle, so the old resolution timestamp no longer applies.
+            ticket.ResolvedAt = null;
+        }
+
+        // First staff engagement (status move or public reply) stops the first-response SLA clock.
+        if (actor == TicketTransitionActor.Staff && ticket.FirstRespondedAt is null)
+        {
+            ticket.FirstRespondedAt = now;
+        }
+
         await _ticketRepository.SaveChangesAsync(cancellationToken);
+        await TryNotifyAsync(
+            "status changed",
+            () => _notificationService.NotifyStatusChangedAsync(
+                ticket,
+                previousStatus,
+                request.NewStatus,
+                _currentUser.UserId,
+                cancellationToken));
 
         return ServiceResult.Success();
     }
@@ -566,6 +630,8 @@ public sealed class TicketService : ITicketService
         }
 
         var now = DateTime.UtcNow;
+        var previousStatus = ticket.Status;
+        var statusChangedByReply = false;
         var comment = new TicketComment
         {
             TicketId = ticket.Id,
@@ -603,9 +669,16 @@ public sealed class TicketService : ITicketService
                 && TicketStatusMachine.CanTransition(ticket.Status, TicketStatus.InProgress, TicketTransitionActor.System))
             {
                 ticket.Status = TicketStatus.InProgress;
+                statusChangedByReply = true;
             }
 
             ticket.UpdatedAt = now;
+
+            if (!request.IsInternal && isStaff && ticket.FirstRespondedAt is null)
+            {
+                ticket.FirstRespondedAt = now;
+            }
+
             await _commentRepository.AddAsync(comment, cancellationToken);
             await _commentRepository.SaveChangesAsync(cancellationToken);
         }
@@ -613,6 +686,25 @@ public sealed class TicketService : ITicketService
         {
             await DeleteStoredFilesAsync(savedPaths);
             throw;
+        }
+
+        if (!request.IsInternal)
+        {
+            if (statusChangedByReply)
+            {
+                await TryNotifyAsync(
+                    "status changed",
+                    () => _notificationService.NotifyStatusChangedAsync(
+                        ticket,
+                        previousStatus,
+                        ticket.Status,
+                        _currentUser.UserId,
+                        cancellationToken));
+            }
+
+            await TryNotifyAsync(
+                "comment added",
+                () => _notificationService.NotifyCommentAddedAsync(ticket, comment, isStaff, cancellationToken));
         }
 
         return ServiceResult.Success();
@@ -698,6 +790,37 @@ public sealed class TicketService : ITicketService
         }
 
         return null;
+    }
+
+    private async Task<(double FirstResponseHours, double ResolutionHours)> GetSlaHoursAsync(
+        TicketPriority priority,
+        CancellationToken cancellationToken)
+    {
+        var policy = await _slaPolicyRepository.GetByPriorityAsync(priority, cancellationToken);
+        if (policy is null
+            || !double.IsFinite(policy.FirstResponseHours)
+            || !double.IsFinite(policy.ResolutionHours)
+            || policy.FirstResponseHours <= 0
+            || policy.ResolutionHours <= 0)
+        {
+            // Fall back to PRD defaults if a policy row was removed or contains invalid data.
+            return SlaDefaults.For(priority);
+        }
+
+        return (policy.FirstResponseHours, policy.ResolutionHours);
+    }
+
+    private async Task TryNotifyAsync(string notificationEvent, Func<Task> notify)
+    {
+        try
+        {
+            await notify();
+        }
+        catch (Exception ex)
+        {
+            // Notifications are best-effort after the database commit; failures never block the user's request.
+            _logger.LogError(ex, "Failed to queue notification for {NotificationEvent}.", notificationEvent);
+        }
     }
 
     private async Task DeleteStoredFilesAsync(IEnumerable<string> storedPaths)

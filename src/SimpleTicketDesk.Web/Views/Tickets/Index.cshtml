@@ -122,6 +122,10 @@
                                     <td>@ticket.CategoryName</td>
                                     <td>
                                         <partial name="_PriorityBadge" model="ticket.Priority" />
+                                        @if (ticket.IsSlaBreached)
+                                        {
+                                            <span class="badge badge--soft badge--danger">SLA breached</span>
+                                        }
                                     </td>
                                     <td>
                                         <partial name="_StatusBadge" model="ticket.Status" />

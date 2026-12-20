@@ -28,6 +28,18 @@ public sealed class TicketDetailsDto
 
     public DateTime UpdatedAt { get; init; }
 
+    public DateTime? FirstResponseDueAt { get; init; }
+
+    public DateTime? ResolutionDueAt { get; init; }
+
+    public DateTime? FirstRespondedAt { get; init; }
+
+    public DateTime? ResolvedAt { get; init; }
+
+    public bool IsSlaBreached { get; init; }
+
+    public DateTime? SlaBreachedAt { get; init; }
+
     public string? AssignedAgentId { get; init; }
 
     public string? AssignedAgentName { get; init; }

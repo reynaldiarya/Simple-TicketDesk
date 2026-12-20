@@ -3,10 +3,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Auth;
+using SimpleTicketDesk.Application.Automation;
 using SimpleTicketDesk.Application.Categories;
+using SimpleTicketDesk.Application.Notifications;
+using SimpleTicketDesk.Application.Sla;
 using SimpleTicketDesk.Application.Tickets;
 using SimpleTicketDesk.Application.Users;
+using SimpleTicketDesk.Infrastructure.Automation;
 using SimpleTicketDesk.Infrastructure.Identity;
+using SimpleTicketDesk.Infrastructure.Notifications;
 using SimpleTicketDesk.Infrastructure.Persistence;
 using SimpleTicketDesk.Infrastructure.Repositories;
 using SimpleTicketDesk.Infrastructure.Storage;
@@ -57,9 +62,18 @@ public static class DependencyInjection
         services.AddScoped<ITicketCommentRepository, TicketCommentRepository>();
         services.AddScoped<ITicketAttachmentRepository, AttachmentRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<ISlaPolicyRepository, SlaPolicyRepository>();
+        services.AddScoped<ITicketAutomationRepository, TicketAutomationRepository>();
 
         // Local disk storage for attachments outside wwwroot; read/write goes through IFileStorage.
         services.AddSingleton<IFileStorage, LocalFileStorage>();
+
+        // Stage 4 background infrastructure: in-process email queue, MailKit sender, and scheduled automation worker.
+        services.AddSingleton<ChannelEmailQueue>();
+        services.AddSingleton<IEmailQueue>(serviceProvider => serviceProvider.GetRequiredService<ChannelEmailQueue>());
+        services.AddTransient<IEmailSender, SmtpEmailSender>();
+        services.AddHostedService<EmailDispatcherService>();
+        services.AddHostedService<TicketAutomationWorker>();
 
         return services;
     }

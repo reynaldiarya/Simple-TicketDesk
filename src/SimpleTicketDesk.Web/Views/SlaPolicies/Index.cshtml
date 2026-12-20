@@ -1,0 +1,75 @@
+@* Admin SLA policy page: per-priority first-response and resolution hour targets. *@
+@model SlaPolicyListViewModel
+@using System.Globalization
+@using SimpleTicketDesk.Domain.Enums
+@{
+    ViewData["Title"] = "SLA policies";
+}
+
+<header class="page__header">
+    <div class="page__headline">
+        <h1 class="page__title">SLA policies</h1>
+        <p class="page__description">Set first response and resolution targets per priority. Targets are snapshotted on new tickets, and overdue tickets are flagged and escalated by the background worker.</p>
+    </div>
+</header>
+
+<div class="page__body">
+    <section class="page__section">
+        <div class="grid grid-cols-12 gap-4">
+            @foreach (var policy in Model.Policies)
+            {
+                <div class="col-span-12 md:col-span-6">
+                    <form class="card h-full" asp-action="Update" method="post">
+                        <input type="hidden" name="Priority" value="@((int)policy.Priority)" />
+                        <div class="card__header">
+                            <span class="card__title">@policy.Priority SLA</span>
+                            <partial name="_PriorityBadge" model="policy.Priority" />
+                        </div>
+                        <div class="card__body">
+                            <div class="flex flex-col gap-3">
+                                <div class="field">
+                                    <label for="first-response-@((int)policy.Priority)" class="field__label">First response target (hours)</label>
+                                    <input id="first-response-@((int)policy.Priority)"
+                                           name="FirstResponseHours"
+                                           type="number"
+                                           class="input"
+                                           min="0.0001"
+                                           max="720"
+                                           step="any"
+                                           required
+                                           value="@policy.FirstResponseHours.ToString("0.####", CultureInfo.InvariantCulture)" />
+                                    <span class="field__helper">Clock starts when the ticket is created and stops at the first public staff reply or status change.</span>
+                                </div>
+                                <div class="field">
+                                    <label for="resolution-@((int)policy.Priority)" class="field__label">Resolution target (hours)</label>
+                                    <input id="resolution-@((int)policy.Priority)"
+                                           name="ResolutionHours"
+                                           type="number"
+                                           class="input"
+                                           min="0.0001"
+                                           max="720"
+                                           step="any"
+                                           required
+                                           value="@policy.ResolutionHours.ToString("0.####", CultureInfo.InvariantCulture)" />
+                                    <span class="field__helper">Must be greater than or equal to the first response target.</span>
+                                </div>
+                                <div>
+                                    <button type="submit" class="button button--primary">Save @policy.Priority.ToLabel() policy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <div class="mt-4">
+            <div class="alert alert--info" role="status">
+                <div>
+                    <p class="alert__title">How automation uses these values</p>
+                    <p class="alert__description">When an active ticket passes its first response or resolution deadline, the background worker marks it as SLA breached and raises its priority by one level (Urgent stays Urgent). Resolved tickets are closed automatically after the configured grace period.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

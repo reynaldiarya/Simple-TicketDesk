@@ -64,7 +64,8 @@ public sealed class TicketRepository : ITicketRepository
                 Priority = ticket.Priority,
                 Status = ticket.Status,
                 CreatedAt = ticket.CreatedAt,
-                UpdatedAt = ticket.UpdatedAt
+                UpdatedAt = ticket.UpdatedAt,
+                IsSlaBreached = ticket.IsSlaBreached
             })
             .ToListAsync(cancellationToken);
 
@@ -107,7 +108,13 @@ public sealed class TicketRepository : ITicketRepository
                 Priority = ticket.Priority,
                 Status = ticket.Status,
                 CreatedAt = ticket.CreatedAt,
-                UpdatedAt = ticket.UpdatedAt
+                UpdatedAt = ticket.UpdatedAt,
+                FirstResponseDueAt = ticket.FirstResponseDueAt,
+                ResolutionDueAt = ticket.ResolutionDueAt,
+                FirstRespondedAt = ticket.FirstRespondedAt,
+                ResolvedAt = ticket.ResolvedAt,
+                IsSlaBreached = ticket.IsSlaBreached,
+                SlaBreachedAt = ticket.SlaBreachedAt
             })
             .FirstOrDefaultAsync(cancellationToken);
     }

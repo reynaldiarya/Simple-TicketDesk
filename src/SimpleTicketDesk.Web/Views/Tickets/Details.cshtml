@@ -20,6 +20,10 @@
             <h1 class="page__title">@Model.TicketNumber</h1>
             <partial name="_StatusBadge" model="Model.Status" />
             <partial name="_PriorityBadge" model="Model.Priority" />
+            @if (Model.IsSlaBreached)
+            {
+                <span class="badge badge--soft badge--danger">SLA breached</span>
+            }
         </div>
         <p class="page__description">@Model.Title</p>
     </div>
@@ -202,6 +206,45 @@
                             <div class="flex items-center justify-between gap-4">
                                 <span class="text-muted-foreground">Updated (UTC)</span>
                                 <time datetime="@Model.UpdatedAt.ToString("O")">@Model.UpdatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                            </div>
+                            @if (Model.FirstResponseDueAt.HasValue)
+                            {
+                                <div class="flex items-center justify-between gap-4">
+                                    <span class="text-muted-foreground">First response due (UTC)</span>
+                                    <time datetime="@Model.FirstResponseDueAt.Value.ToString("O")">@Model.FirstResponseDueAt.Value.ToString("dd MMM yyyy HH:mm")</time>
+                                </div>
+                            }
+                            @if (Model.FirstRespondedAt.HasValue)
+                            {
+                                <div class="flex items-center justify-between gap-4">
+                                    <span class="text-muted-foreground">First responded (UTC)</span>
+                                    <time datetime="@Model.FirstRespondedAt.Value.ToString("O")">@Model.FirstRespondedAt.Value.ToString("dd MMM yyyy HH:mm")</time>
+                                </div>
+                            }
+                            @if (Model.ResolutionDueAt.HasValue)
+                            {
+                                <div class="flex items-center justify-between gap-4">
+                                    <span class="text-muted-foreground">Resolution due (UTC)</span>
+                                    <time datetime="@Model.ResolutionDueAt.Value.ToString("O")">@Model.ResolutionDueAt.Value.ToString("dd MMM yyyy HH:mm")</time>
+                                </div>
+                            }
+                            @if (Model.ResolvedAt.HasValue)
+                            {
+                                <div class="flex items-center justify-between gap-4">
+                                    <span class="text-muted-foreground">Resolved (UTC)</span>
+                                    <time datetime="@Model.ResolvedAt.Value.ToString("O")">@Model.ResolvedAt.Value.ToString("dd MMM yyyy HH:mm")</time>
+                                </div>
+                            }
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">SLA</span>
+                                @if (Model.IsSlaBreached)
+                                {
+                                    <span class="badge badge--soft badge--danger">Breached @(Model.SlaBreachedAt.HasValue ? Model.SlaBreachedAt.Value.ToString("dd MMM HH:mm") : string.Empty)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge--soft badge--success">Within SLA</span>
+                                }
                             </div>
                         </div>
                     </div>

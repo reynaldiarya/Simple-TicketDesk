@@ -22,4 +22,7 @@ public sealed class TicketListItemDto
     public DateTime CreatedAt { get; init; }
 
     public DateTime UpdatedAt { get; init; }
+
+    // Shown as a compact badge in the list so breached tickets stand out without opening each detail page.
+    public bool IsSlaBreached { get; init; }
 }

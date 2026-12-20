@@ -45,6 +45,20 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.Property(ticket => ticket.UpdatedAt)
             .IsRequired();
 
+        builder.Property(ticket => ticket.IsSlaBreached)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.Property(ticket => ticket.FirstResponseDueAt);
+
+        builder.Property(ticket => ticket.ResolutionDueAt);
+
+        builder.Property(ticket => ticket.FirstRespondedAt);
+
+        builder.Property(ticket => ticket.ResolvedAt);
+
+        builder.Property(ticket => ticket.SlaBreachedAt);
+
         builder.HasOne(ticket => ticket.Category)
             .WithMany(category => category.Tickets)
             .HasForeignKey(ticket => ticket.CategoryId)
@@ -73,6 +87,10 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
 
         // Composite index follows list ordering: newest first, then id as a stable tie-breaker.
         builder.HasIndex(ticket => new { ticket.CreatedAt, ticket.Id });
+
+        // Partial filters used by the Stage 4 automation scanner stay efficient as ticket volume grows.
+        builder.HasIndex(ticket => new { ticket.Status, ticket.IsSlaBreached, ticket.ResolutionDueAt });
+        builder.HasIndex(ticket => new { ticket.Status, ticket.ResolvedAt });
 
         // Global query filter = Laravel SoftDeletes global scope equivalent; deleted tickets are excluded from normal queries.
         builder.HasQueryFilter(ticket => !ticket.IsDeleted);

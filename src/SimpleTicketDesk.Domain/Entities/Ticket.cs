@@ -2,7 +2,7 @@ using SimpleTicketDesk.Domain.Enums;
 
 namespace SimpleTicketDesk.Domain.Entities;
 
-// Core ticket entity; Identity user ids stay plain strings so Domain keeps no ASP.NET Core Identity dependency (SLA arrives in Stage 4).
+// Core ticket entity; Identity user ids stay plain strings so Domain keeps no ASP.NET Core Identity dependency.
 public class Ticket
 {
     public int Id { get; set; }
@@ -30,6 +30,22 @@ public class Ticket
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    // SLA stage 4: targets are snapshotted when the ticket is created so later policy edits do not rewrite old deadlines.
+    public DateTime? FirstResponseDueAt { get; set; }
+
+    public DateTime? ResolutionDueAt { get; set; }
+
+    // Filled the first time staff replies publicly or moves the ticket out of Open, which stops the first-response clock.
+    public DateTime? FirstRespondedAt { get; set; }
+
+    // Set when the ticket enters Resolved; the auto-close worker counts its N-day grace period from this timestamp.
+    public DateTime? ResolvedAt { get; set; }
+
+    // Breach flag prevents the background scanner from raising priority more than once for the same ticket.
+    public bool IsSlaBreached { get; set; }
+
+    public DateTime? SlaBreachedAt { get; set; }
 
     // Soft delete: data stays for history, while the global query filter hides it from lists and detail pages.
     public bool IsDeleted { get; set; }

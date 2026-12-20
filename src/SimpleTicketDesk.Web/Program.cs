@@ -1,6 +1,10 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using SimpleTicketDesk.Application;
 using SimpleTicketDesk.Application.Attachments;
+using SimpleTicketDesk.Application.Automation;
 using SimpleTicketDesk.Application.Common;
+using SimpleTicketDesk.Application.Notifications;
 using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Infrastructure;
 using SimpleTicketDesk.Infrastructure.Identity;
@@ -17,9 +21,19 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
 
-// Stage 3 configuration sections: attachment validation limits and out-of-wwwroot file storage path.
+// Configuration sections: Stage 3 attachment/storage limits plus Stage 4 email queue and automation schedules.
 builder.Services.Configure<AttachmentOptions>(builder.Configuration.GetSection(AttachmentOptions.SectionName));
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.SectionName));
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+builder.Services.Configure<TicketAutomationOptions>(builder.Configuration.GetSection(TicketAutomationOptions.SectionName));
+
+// Model binding and numeric inputs use dot decimals on every machine; this keeps SLA forms stable regardless of OS locale.
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture);
+    options.SupportedCultures = new[] { CultureInfo.InvariantCulture };
+    options.SupportedUICultures = new[] { CultureInfo.InvariantCulture };
+});
 
 // Policy-based authorization: controllers reference names from AppPolicies instead of duplicating role strings.
 builder.Services.AddAuthorization(options =>
@@ -41,6 +55,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 // ASP.NET Core middleware pipeline is equivalent to the Laravel HTTP kernel/middleware; order matters.
+app.UseRequestLocalization();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -21,6 +21,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Attachment> Attachments => Set<Attachment>();
 
+    public DbSet<SlaPolicy> SlaPolicies => Set<SlaPolicy>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Entity configurations live per class under Configurations so OnModelCreating stays compact.
