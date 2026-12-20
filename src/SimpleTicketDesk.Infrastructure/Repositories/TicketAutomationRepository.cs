@@ -21,13 +21,22 @@ public sealed class TicketAutomationRepository : ITicketAutomationRepository
         return await _dbContext.Tickets
             .Where(ticket =>
                 !ticket.IsSlaBreached
-                && (ticket.Status == TicketStatus.Open
-                    || ticket.Status == TicketStatus.InProgress
-                    || ticket.Status == TicketStatus.WaitingForCustomer)
-                && ((ticket.FirstRespondedAt == null
+                && (
+                    // Active tickets currently past a pending deadline.
+                    ((ticket.Status == TicketStatus.Open
+                            || ticket.Status == TicketStatus.InProgress
+                            || ticket.Status == TicketStatus.WaitingForCustomer)
+                        && ((ticket.FirstRespondedAt == null
+                                && ticket.FirstResponseDueAt != null
+                                && ticket.FirstResponseDueAt <= now)
+                            || (ticket.ResolutionDueAt != null && ticket.ResolutionDueAt <= now)))
+                    // Late first responses or resolutions made between scanner ticks must still be caught and flagged once.
+                    || (ticket.FirstRespondedAt != null
                         && ticket.FirstResponseDueAt != null
-                        && ticket.FirstResponseDueAt <= now)
-                    || (ticket.ResolutionDueAt != null && ticket.ResolutionDueAt <= now)))
+                        && ticket.FirstRespondedAt > ticket.FirstResponseDueAt)
+                    || (ticket.ResolvedAt != null
+                        && ticket.ResolutionDueAt != null
+                        && ticket.ResolvedAt > ticket.ResolutionDueAt)))
             .OrderBy(ticket => ticket.Id)
             .ToListAsync(cancellationToken);
     }
@@ -38,7 +47,12 @@ public sealed class TicketAutomationRepository : ITicketAutomationRepository
             .Where(ticket =>
                 ticket.Status == TicketStatus.Resolved
                 && ((ticket.ResolvedAt != null && ticket.ResolvedAt <= cutoff)
-                    || (ticket.ResolvedAt == null && ticket.UpdatedAt <= cutoff)))
+                    || (ticket.ResolvedAt == null && ticket.UpdatedAt <= cutoff))
+                // Only auto-close when the customer has not responded; a public customer reply restarts the silence window.
+                && !ticket.Comments.Any(comment =>
+                    !comment.IsInternal
+                    && comment.AuthorUserId == ticket.CreatedByUserId
+                    && comment.CreatedAt > cutoff))
             .OrderBy(ticket => ticket.Id)
             .ToListAsync(cancellationToken);
     }
