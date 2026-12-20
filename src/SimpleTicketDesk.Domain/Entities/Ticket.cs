@@ -55,4 +55,7 @@ public class Ticket
 
     // Ticket-level attachments (CommentId is null) and comment attachments both point at the ticket.
     public ICollection<Attachment> Attachments { get; set; } = new List<Attachment>();
+
+    // Stage 5 workflow history (status, assignment, priority changes) is loaded only for staff-facing views and admin reports.
+    public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
 }

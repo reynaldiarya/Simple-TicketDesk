@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using SimpleTicketDesk.Application.Audit;
 using SimpleTicketDesk.Application.Notifications;
+using SimpleTicketDesk.Application.Tickets;
 using SimpleTicketDesk.Domain.Entities;
 using SimpleTicketDesk.Domain.Enums;
 
@@ -12,17 +14,20 @@ public sealed class TicketAutomationService : ITicketAutomationService
     private const double DefaultAutoCloseDays = 3;
 
     private readonly ITicketAutomationRepository _repository;
+    private readonly IAuditLogRepository _auditLogRepository;
     private readonly ITicketNotificationService _notificationService;
     private readonly TicketAutomationOptions _options;
     private readonly ILogger<TicketAutomationService> _logger;
 
     public TicketAutomationService(
         ITicketAutomationRepository repository,
+        IAuditLogRepository auditLogRepository,
         ITicketNotificationService notificationService,
         IOptions<TicketAutomationOptions> options,
         ILogger<TicketAutomationService> logger)
     {
         _repository = repository;
+        _auditLogRepository = auditLogRepository;
         _notificationService = notificationService;
         _options = options.Value;
         _logger = logger;
@@ -38,13 +43,25 @@ public sealed class TicketAutomationService : ITicketAutomationService
         var overdueTickets = await _repository.GetOverdueForSlaAsync(now, cancellationToken);
         foreach (var ticket in overdueTickets)
         {
+            var previousPriority = ticket.Priority;
             ticket.IsSlaBreached = true;
             ticket.SlaBreachedAt = now;
 
             // Escalate one priority step per breach; Urgent is already the top tier.
-            if (ticket.Priority < TicketPriority.Urgent)
+            if (previousPriority < TicketPriority.Urgent)
             {
-                ticket.Priority = (TicketPriority)((int)ticket.Priority + 1);
+                ticket.Priority = (TicketPriority)((int)previousPriority + 1);
+
+                // Automated escalation has no user actor; audit history records it as System in the same save below.
+                _auditLogRepository.Add(new AuditLog
+                {
+                    TicketId = ticket.Id,
+                    ActorUserId = null,
+                    Action = AuditAction.PriorityChanged,
+                    OldValue = previousPriority.ToString(),
+                    NewValue = ticket.Priority.ToString(),
+                    CreatedAt = now
+                });
             }
 
             ticket.UpdatedAt = now;
@@ -60,6 +77,18 @@ public sealed class TicketAutomationService : ITicketAutomationService
         {
             ticket.Status = TicketStatus.Closed;
             ticket.UpdatedAt = now;
+
+            // Auto-close is a Resolved -> Closed status change with no user actor; record it as System.
+            _auditLogRepository.Add(new AuditLog
+            {
+                TicketId = ticket.Id,
+                ActorUserId = null,
+                Action = AuditAction.StatusChanged,
+                OldValue = TicketStatusMachine.GetDisplayName(TicketStatus.Resolved),
+                NewValue = TicketStatusMachine.GetDisplayName(TicketStatus.Closed),
+                CreatedAt = now
+            });
+
             ticketsToAutoClose.Add(ticket);
             autoClosedCount++;
         }

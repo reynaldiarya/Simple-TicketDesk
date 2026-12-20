@@ -44,6 +44,41 @@ public static class DisplayText
         _ => string.Empty
     };
 
+    public static string ToLabel(this AuditAction action) => action switch
+    {
+        AuditAction.StatusChanged => "Status changed",
+        AuditAction.AssignmentChanged => "Assignment changed",
+        AuditAction.PriorityChanged => "Priority changed",
+        _ => action.ToString()
+    };
+
+    public static string ToBadgeClass(this AuditAction action) => action switch
+    {
+        AuditAction.StatusChanged => "badge--info",
+        AuditAction.AssignmentChanged => "badge--primary",
+        AuditAction.PriorityChanged => "badge--warning",
+        _ => string.Empty
+    };
+
+    // Compact duration label for dashboard averages; null means no measured samples yet.
+    public static string ToAverageDurationLabel(this double? hours)
+    {
+        if (hours is not { } value || double.IsNaN(value) || double.IsInfinity(value) || value < 0)
+        {
+            return "No data";
+        }
+
+        if (value < 1)
+        {
+            return string.Format(CultureInfo.InvariantCulture, "{0:0} min", Math.Round(value * 60));
+        }
+
+        var duration = TimeSpan.FromHours(value);
+        return duration.TotalDays >= 1
+            ? string.Format(CultureInfo.InvariantCulture, "{0}d {1}h", (int)duration.TotalDays, duration.Hours)
+            : string.Format(CultureInfo.InvariantCulture, "{0}h {1}m", (int)duration.TotalHours, duration.Minutes);
+    }
+
     public static string ToFileSize(long bytes)
     {
         if (bytes < 1024)

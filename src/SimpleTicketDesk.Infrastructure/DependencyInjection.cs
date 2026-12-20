@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SimpleTicketDesk.Application.Attachments;
+using SimpleTicketDesk.Application.Audit;
 using SimpleTicketDesk.Application.Auth;
 using SimpleTicketDesk.Application.Automation;
 using SimpleTicketDesk.Application.Categories;
+using SimpleTicketDesk.Application.Dashboard;
 using SimpleTicketDesk.Application.Notifications;
 using SimpleTicketDesk.Application.Sla;
 using SimpleTicketDesk.Application.Tickets;
@@ -54,6 +57,30 @@ public static class DependencyInjection
             options.AccessDeniedPath = "/Account/AccessDenied";
             options.ExpireTimeSpan = TimeSpan.FromDays(7);
             options.SlidingExpiration = true;
+
+            // Browser pages still redirect to the login page; REST API calls receive JSON 401/403 instead of an HTML redirect.
+            options.Events.OnRedirectToLogin = context =>
+            {
+                if (context.Request.Path.StartsWithSegments("/api"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return context.Response.WriteAsJsonAsync(new { error = "Authentication required." });
+                }
+
+                context.Response.Redirect(context.RedirectUri);
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                if (context.Request.Path.StartsWithSegments("/api"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return context.Response.WriteAsJsonAsync(new { error = "You do not have permission to access this resource." });
+                }
+
+                context.Response.Redirect(context.RedirectUri);
+                return Task.CompletedTask;
+            };
         });
 
         services.AddScoped<IAuthService, AuthService>();
@@ -64,6 +91,10 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ISlaPolicyRepository, SlaPolicyRepository>();
         services.AddScoped<ITicketAutomationRepository, TicketAutomationRepository>();
+
+        // Stage 5 audit history and admin dashboard aggregates reuse the scoped EF Core DbContext/unit of work.
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddScoped<IDashboardRepository, DashboardRepository>();
 
         // Local disk storage for attachments outside wwwroot; read/write goes through IFileStorage.
         services.AddSingleton<IFileStorage, LocalFileStorage>();

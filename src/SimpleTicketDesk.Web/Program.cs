@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.OpenApi;
 using SimpleTicketDesk.Application;
 using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Automation;
@@ -17,9 +19,26 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(options =>
+    {
+        // REST API enums (status, priority, audit action) serialize as readable strings instead of numeric values.
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
+
+// Stage 5 API docs: Swagger/OpenAPI describes the read-only endpoints under /api; the endpoints still require sign-in.
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Simple TicketDesk API",
+        Version = "v1",
+        Description = "Read-only helpdesk endpoints. Sign in through /Account/Login first; API calls reuse that Identity cookie session and return 401 when unauthenticated. Customers only see their own tickets and never receive internal notes."
+    });
+});
 
 // Configuration sections: Stage 3 attachment/storage limits plus Stage 4 email queue and automation schedules.
 builder.Services.Configure<AttachmentOptions>(builder.Configuration.GetSection(AttachmentOptions.SectionName));
@@ -57,6 +76,15 @@ if (!app.Environment.IsDevelopment())
 // ASP.NET Core middleware pipeline is equivalent to the Laravel HTTP kernel/middleware; order matters.
 app.UseRequestLocalization();
 app.UseHttpsRedirection();
+
+// Swagger UI stays public documentation; every /api endpoint enforces Identity authentication itself.
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Simple TicketDesk API v1");
+    options.DocumentTitle = "Simple TicketDesk API docs";
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 

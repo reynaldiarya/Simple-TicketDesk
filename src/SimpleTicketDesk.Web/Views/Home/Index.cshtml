@@ -1,6 +1,9 @@
-@* Role-aware dashboard: shortcuts to the features available to the signed-in user; statistics arrive in Stage 5. *@
+@* Role-aware dashboard: Stage 5 admin statistics plus shortcuts to the features available to the signed-in user. *@
+@model DashboardStatisticsDto?
 @{
     ViewData["Title"] = "Dashboard";
+
+    var statistics = Model;
 
     var fullName = User.FindFirst(AppClaimTypes.FullName)?.Value ?? User.Identity?.Name ?? "there";
     var isAdmin = User.IsInRole(AppRoles.Admin);
@@ -38,6 +41,157 @@
 </header>
 
 <div class="page__body">
+    @if (isAdmin && statistics is not null)
+    {
+        <section class="page__section" aria-labelledby="admin-overview-heading">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 id="admin-overview-heading" class="text-lg font-semibold">Ticket desk overview</h2>
+                    <p class="text-xs text-muted-foreground">Live counts across the helpdesk. Soft-deleted tickets are excluded.</p>
+                </div>
+                <span class="text-xs text-muted-foreground">Generated @statistics.GeneratedAtUtc.ToString("dd MMM yyyy HH:mm:ss") UTC</span>
+            </div>
+
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-12 sm:col-span-6 xl:col-span-3">
+                    <div class="card card--stat">
+                        <div class="card__body">
+                            <span class="stat__label text-muted-foreground">Total tickets</span>
+                            <div class="stat">
+                                <span class="stat__value">@statistics.TotalTickets</span>
+                            </div>
+                            <p class="text-xs text-muted-foreground">@statistics.OpenTickets open &middot; @statistics.InProgressTickets in progress &middot; @statistics.WaitingForCustomerTickets waiting</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-span-12 sm:col-span-6 xl:col-span-3">
+                    <div class="card card--stat">
+                        <div class="card__body">
+                            <span class="stat__label text-muted-foreground">Avg first response</span>
+                            <div class="stat">
+                                <span class="stat__value">@statistics.AverageFirstResponseHours.ToAverageDurationLabel()</span>
+                            </div>
+                            <p class="text-xs text-muted-foreground">Average across tickets that have received a staff response.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-span-12 sm:col-span-6 xl:col-span-3">
+                    <div class="card card--stat">
+                        <div class="card__body">
+                            <span class="stat__label text-muted-foreground">Unassigned tickets</span>
+                            <div class="stat">
+                                <span class="stat__value">@statistics.UnassignedTickets</span>
+                            </div>
+                            <p class="text-xs text-muted-foreground">Waiting for an agent to take or be assigned.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-span-12 sm:col-span-6 xl:col-span-3">
+                    <div class="card card--stat">
+                        <div class="card__body">
+                            <span class="stat__label text-muted-foreground">SLA breached</span>
+                            <div class="stat">
+                                <span class="stat__value">@statistics.SlaBreachedTickets</span>
+                            </div>
+                            <p class="text-xs text-muted-foreground">Tickets flagged by the SLA automation worker.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-4 mt-4">
+                <div class="col-span-12 lg:col-span-4">
+                    <div class="card h-full">
+                        <div class="card__header">
+                            <span class="card__title">Tickets by status</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="flex flex-col gap-2">
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_StatusBadge" model="TicketStatus.Open" />
+                                    <span class="font-medium">@statistics.OpenTickets</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_StatusBadge" model="TicketStatus.InProgress" />
+                                    <span class="font-medium">@statistics.InProgressTickets</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_StatusBadge" model="TicketStatus.WaitingForCustomer" />
+                                    <span class="font-medium">@statistics.WaitingForCustomerTickets</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_StatusBadge" model="TicketStatus.Resolved" />
+                                    <span class="font-medium">@statistics.ResolvedTickets</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_StatusBadge" model="TicketStatus.Closed" />
+                                    <span class="font-medium">@statistics.ClosedTickets</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-12 lg:col-span-4">
+                    <div class="card h-full">
+                        <div class="card__header">
+                            <span class="card__title">Tickets by priority</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="flex flex-col gap-2">
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_PriorityBadge" model="TicketPriority.Urgent" />
+                                    <span class="font-medium">@statistics.UrgentPriorityTickets</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_PriorityBadge" model="TicketPriority.High" />
+                                    <span class="font-medium">@statistics.HighPriorityTickets</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_PriorityBadge" model="TicketPriority.Medium" />
+                                    <span class="font-medium">@statistics.MediumPriorityTickets</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <partial name="_PriorityBadge" model="TicketPriority.Low" />
+                                    <span class="font-medium">@statistics.LowPriorityTickets</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-12 lg:col-span-4">
+                    <div class="card h-full">
+                        <div class="card__header">
+                            <span class="card__title">Team &amp; configuration</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="flex flex-col gap-3">
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-muted-foreground">Registered users</span>
+                                    <span class="font-medium">@statistics.TotalUsers</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground">@statistics.CustomerUsers customers &middot; @statistics.AgentUsers agents &middot; @statistics.AdminUsers admins</p>
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-muted-foreground">Active categories</span>
+                                    <span class="font-medium">@statistics.ActiveCategories of @statistics.TotalCategories</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-muted-foreground">Audit entries recorded</span>
+                                    <span class="font-medium">@statistics.AuditLogCount</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-muted-foreground">SLA breached tickets</span>
+                                    <span class="font-medium">@statistics.SlaBreachedTickets</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
     <section class="page__section">
         <div class="grid grid-cols-12 gap-4">
             <div class="@cardSpan">

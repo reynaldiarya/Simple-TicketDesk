@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using SimpleTicketDesk.Application.Attachments;
+using SimpleTicketDesk.Application.Audit;
 using SimpleTicketDesk.Application.Automation;
 using SimpleTicketDesk.Application.Categories;
+using SimpleTicketDesk.Application.Dashboard;
 using SimpleTicketDesk.Application.Notifications;
 using SimpleTicketDesk.Application.Sla;
 using SimpleTicketDesk.Application.Tickets;
@@ -19,6 +21,10 @@ public static class DependencyInjection
         services.AddScoped<ISlaPolicyService, SlaPolicyService>();
         services.AddScoped<ITicketNotificationService, TicketNotificationService>();
         services.AddScoped<ITicketAutomationService, TicketAutomationService>();
+
+        // Stage 5: admin audit history paging and dashboard aggregate service.
+        services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         return services;
     }

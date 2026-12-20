@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SimpleTicketDesk.Application.Dashboard;
 using SimpleTicketDesk.Web.ViewModels;
 
 namespace SimpleTicketDesk.Web.Controllers;
@@ -9,9 +10,18 @@ namespace SimpleTicketDesk.Web.Controllers;
 [Authorize]
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IDashboardService _dashboardService;
+
+    public HomeController(IDashboardService dashboardService)
     {
-        return View();
+        _dashboardService = dashboardService;
+    }
+
+    // Statistics are loaded only for admins (the service returns null for other roles); shortcuts stay role-aware in the view.
+    public async Task<IActionResult> Index(CancellationToken cancellationToken = default)
+    {
+        var statistics = await _dashboardService.GetStatisticsAsync(cancellationToken);
+        return View(statistics);
     }
 
     [AllowAnonymous]

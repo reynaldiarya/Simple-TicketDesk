@@ -198,6 +198,50 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.ToTable("Attachments", (string)null);
                 });
 
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("ActorUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NewValue")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("OldValue")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("CreatedAt", "Id");
+
+                    b.HasIndex("TicketId", "CreatedAt", "Id");
+
+                    b.ToTable("AuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -544,6 +588,22 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.AuditLog", b =>
+                {
+                    b.HasOne("SimpleTicketDesk.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SimpleTicketDesk.Domain.Entities.Ticket", "Ticket")
+                        .WithMany("AuditLogs")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ticket");
+                });
+
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Ticket", b =>
                 {
                     b.HasOne("SimpleTicketDesk.Infrastructure.Identity.ApplicationUser", null)
@@ -590,6 +650,8 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Ticket", b =>
                 {
                     b.Navigation("Attachments");
+
+                    b.Navigation("AuditLogs");
 
                     b.Navigation("Comments");
                 });

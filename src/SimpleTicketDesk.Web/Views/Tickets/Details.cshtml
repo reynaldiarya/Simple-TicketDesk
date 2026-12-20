@@ -125,6 +125,44 @@
                         </div>
                     </div>
 
+                    @if (Model.IsStaff)
+                    {
+                        <div class="card">
+                            <div class="card__header">
+                                <span class="card__title">Audit trail</span>
+                            </div>
+                            <div class="card__body">
+                                @if (Model.AuditLogs.Count == 0)
+                                {
+                                    <p class="text-muted-foreground">No workflow changes recorded yet.</p>
+                                }
+                                else
+                                {
+                                    <div class="app-timeline">
+                                        @foreach (var entry in Model.AuditLogs)
+                                        {
+                                            <article class="app-timeline__item">
+                                                <div class="flex items-center flex-wrap gap-2">
+                                                    <span class="badge badge--soft @entry.Action.ToBadgeClass()">@entry.Action.ToLabel()</span>
+                                                    <span class="font-medium">@entry.ActorName</span>
+                                                    <span class="text-muted-foreground">
+                                                        <time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("dd MMM yyyy HH:mm:ss")</time>
+                                                    </span>
+                                                </div>
+                                                <p class="app-description">
+                                                    <span class="text-muted-foreground">@entry.OldValue</span>
+                                                    <span aria-hidden="true">&rarr;</span>
+                                                    <span class="sr-only">changed to</span>
+                                                    <span class="font-medium">@entry.NewValue</span>
+                                                </p>
+                                            </article>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
                     <div class="card">
                         <div class="card__header">
                             <span class="card__title">@(Model.CanAddInternalNote ? "Reply or internal note" : "Reply")</span>

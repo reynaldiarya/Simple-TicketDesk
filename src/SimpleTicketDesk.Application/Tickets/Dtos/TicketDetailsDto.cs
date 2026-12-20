@@ -1,3 +1,4 @@
+using SimpleTicketDesk.Application.Audit.Dtos;
 using SimpleTicketDesk.Application.Users.Dtos;
 using SimpleTicketDesk.Domain.Enums;
 
@@ -48,6 +49,9 @@ public sealed class TicketDetailsDto
     public IReadOnlyList<AttachmentDto> Attachments { get; init; } = Array.Empty<AttachmentDto>();
 
     public IReadOnlyList<TicketCommentDto> Comments { get; init; } = Array.Empty<TicketCommentDto>();
+
+    // Workflow history is populated only for staff; customers receive an empty list because audit data is staff-facing.
+    public IReadOnlyList<AuditLogDto> AuditLogs { get; init; } = Array.Empty<AuditLogDto>();
 
     // Status transitions allowed for the current user from the current status; empty when none apply.
     public IReadOnlyList<TicketStatus> AllowedNextStatuses { get; init; } = Array.Empty<TicketStatus>();

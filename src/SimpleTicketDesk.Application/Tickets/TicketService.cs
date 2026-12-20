@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 using SimpleTicketDesk.Application.Attachments;
+using SimpleTicketDesk.Application.Audit;
+using SimpleTicketDesk.Application.Audit.Dtos;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Common;
 using SimpleTicketDesk.Application.Notifications;
@@ -24,6 +26,7 @@ public sealed class TicketService : ITicketService
     private readonly ICategoryRepository _categoryRepository;
     private readonly ITicketCommentRepository _commentRepository;
     private readonly ITicketAttachmentRepository _attachmentRepository;
+    private readonly IAuditLogRepository _auditLogRepository;
     private readonly IUserAdminService _userAdminService;
     private readonly AttachmentPolicy _attachmentPolicy;
     private readonly IFileStorage _fileStorage;
@@ -37,6 +40,7 @@ public sealed class TicketService : ITicketService
         ICategoryRepository categoryRepository,
         ITicketCommentRepository commentRepository,
         ITicketAttachmentRepository attachmentRepository,
+        IAuditLogRepository auditLogRepository,
         IUserAdminService userAdminService,
         AttachmentPolicy attachmentPolicy,
         IFileStorage fileStorage,
@@ -49,6 +53,7 @@ public sealed class TicketService : ITicketService
         _categoryRepository = categoryRepository;
         _commentRepository = commentRepository;
         _attachmentRepository = attachmentRepository;
+        _auditLogRepository = auditLogRepository;
         _userAdminService = userAdminService;
         _attachmentPolicy = attachmentPolicy;
         _fileStorage = fileStorage;
@@ -109,6 +114,9 @@ public sealed class TicketService : ITicketService
         // Internal notes and their attachments are only ever queried for staff; customers never receive them.
         var comments = await _commentRepository.GetByTicketAsync(id, includeInternal: isStaff, cancellationToken);
         var attachments = await _attachmentRepository.GetByTicketAsync(id, includeInternal: isStaff, cancellationToken);
+        IReadOnlyList<AuditLogDto> auditLogs = isStaff
+            ? await _auditLogRepository.GetByTicketAsync(id, cancellationToken)
+            : Array.Empty<AuditLogDto>();
 
         var attachmentsByComment = attachments
             .Where(attachment => attachment.CommentId.HasValue)
@@ -172,6 +180,7 @@ public sealed class TicketService : ITicketService
             AssignedAgentName = ticket.AssignedAgentName,
             Attachments = ticketAttachments,
             Comments = commentsWithAttachments,
+            AuditLogs = auditLogs,
             AllowedNextStatuses = allowedNext,
             CanTakeTicket = isAgent && !isAdmin && ticket.AssignedAgentId is null && ticket.Status != TicketStatus.Closed,
             CanAssign = canAssign,
@@ -324,7 +333,9 @@ public sealed class TicketService : ITicketService
         ticket.Description = request.Description.Trim();
         ticket.CategoryId = category.Id;
 
-        if (ticket.Priority != request.Priority)
+        var now = DateTime.UtcNow;
+        var previousPriority = ticket.Priority;
+        if (previousPriority != request.Priority)
         {
             ticket.Priority = request.Priority;
 
@@ -335,9 +346,20 @@ public sealed class TicketService : ITicketService
                 ticket.FirstResponseDueAt = ticket.CreatedAt.AddHours(slaHours.FirstResponseHours);
                 ticket.ResolutionDueAt = ticket.CreatedAt.AddHours(slaHours.ResolutionHours);
             }
+
+            // PRD 7.7: record the priority change together with the ticket row in the same SaveChanges transaction.
+            _auditLogRepository.Add(new AuditLog
+            {
+                TicketId = ticket.Id,
+                ActorUserId = _currentUser.UserId,
+                Action = AuditAction.PriorityChanged,
+                OldValue = previousPriority.ToString(),
+                NewValue = request.Priority.ToString(),
+                CreatedAt = now
+            });
         }
 
-        ticket.UpdatedAt = DateTime.UtcNow;
+        ticket.UpdatedAt = now;
 
         await _ticketRepository.SaveChangesAsync(cancellationToken);
 
@@ -450,6 +472,17 @@ public sealed class TicketService : ITicketService
             ticket.FirstRespondedAt = now;
         }
 
+        // PRD 7.7: manual and customer-driven transitions both record the acting user and readable old/new status.
+        _auditLogRepository.Add(new AuditLog
+        {
+            TicketId = ticket.Id,
+            ActorUserId = _currentUser.UserId,
+            Action = AuditAction.StatusChanged,
+            OldValue = TicketStatusMachine.GetDisplayName(previousStatus),
+            NewValue = TicketStatusMachine.GetDisplayName(request.NewStatus),
+            CreatedAt = now
+        });
+
         await _ticketRepository.SaveChangesAsync(cancellationToken);
         await TryNotifyAsync(
             "status changed",
@@ -506,7 +539,20 @@ public sealed class TicketService : ITicketService
         }
 
         ticket.AssignedAgentId = _currentUser.UserId;
-        ticket.UpdatedAt = DateTime.UtcNow;
+        var now = DateTime.UtcNow;
+        ticket.UpdatedAt = now;
+
+        // Taking a ticket is an assignment change; the history entry commits in the same SaveChanges call.
+        _auditLogRepository.Add(new AuditLog
+        {
+            TicketId = ticket.Id,
+            ActorUserId = _currentUser.UserId,
+            Action = AuditAction.AssignmentChanged,
+            OldValue = "Unassigned",
+            NewValue = GetCurrentUserDisplayName(),
+            CreatedAt = now
+        });
+
         await _ticketRepository.SaveChangesAsync(cancellationToken);
 
         return ServiceResult.Success();
@@ -566,8 +612,32 @@ public sealed class TicketService : ITicketService
             return ServiceResult.Failure("This ticket is already assigned to that agent.");
         }
 
+        // Snapshot the previous agent's display name before overwriting the foreign key.
+        var previousAgentName = "Unassigned";
+        if (!string.IsNullOrWhiteSpace(ticket.AssignedAgentId))
+        {
+            var previousAgent = await _userAdminService.GetByIdAsync(ticket.AssignedAgentId, cancellationToken);
+            previousAgentName = previousAgent is null
+                ? ticket.AssignedAgentId
+                : string.IsNullOrWhiteSpace(previousAgent.FullName) ? previousAgent.Email : previousAgent.FullName;
+        }
+
+        var newAgentName = string.IsNullOrWhiteSpace(agent.FullName) ? agent.Email : agent.FullName;
+        var now = DateTime.UtcNow;
+
         ticket.AssignedAgentId = trimmedAgentId;
-        ticket.UpdatedAt = DateTime.UtcNow;
+        ticket.UpdatedAt = now;
+
+        _auditLogRepository.Add(new AuditLog
+        {
+            TicketId = ticket.Id,
+            ActorUserId = _currentUser.UserId,
+            Action = AuditAction.AssignmentChanged,
+            OldValue = previousAgentName,
+            NewValue = newAgentName,
+            CreatedAt = now
+        });
+
         await _ticketRepository.SaveChangesAsync(cancellationToken);
 
         return ServiceResult.Success();
@@ -677,6 +747,20 @@ public sealed class TicketService : ITicketService
             if (!request.IsInternal && isStaff && ticket.FirstRespondedAt is null)
             {
                 ticket.FirstRespondedAt = now;
+            }
+
+            // A customer reply that wakes a Waiting for Customer ticket is a system status transition attributed to that customer.
+            if (statusChangedByReply)
+            {
+                _auditLogRepository.Add(new AuditLog
+                {
+                    TicketId = ticket.Id,
+                    ActorUserId = _currentUser.UserId,
+                    Action = AuditAction.StatusChanged,
+                    OldValue = TicketStatusMachine.GetDisplayName(previousStatus),
+                    NewValue = TicketStatusMachine.GetDisplayName(ticket.Status),
+                    CreatedAt = now
+                });
             }
 
             await _commentRepository.AddAsync(comment, cancellationToken);
@@ -790,6 +874,21 @@ public sealed class TicketService : ITicketService
         }
 
         return null;
+    }
+
+    private string GetCurrentUserDisplayName()
+    {
+        if (!string.IsNullOrWhiteSpace(_currentUser.FullName))
+        {
+            return _currentUser.FullName.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(_currentUser.Email))
+        {
+            return _currentUser.Email.Trim();
+        }
+
+        return _currentUser.UserId ?? "Unknown";
     }
 
     private async Task<(double FirstResponseHours, double ResolutionHours)> GetSlaHoursAsync(

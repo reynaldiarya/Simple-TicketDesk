@@ -23,6 +23,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<SlaPolicy> SlaPolicies => Set<SlaPolicy>();
 
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Entity configurations live per class under Configurations so OnModelCreating stays compact.
