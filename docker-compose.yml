@@ -2,7 +2,7 @@ name: simple-ticketdesk
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:16-alpine
     environment:
       POSTGRES_DB: simple_ticketdesk
       POSTGRES_USER: ticketdesk
