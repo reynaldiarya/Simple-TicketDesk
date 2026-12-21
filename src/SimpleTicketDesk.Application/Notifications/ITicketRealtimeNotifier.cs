@@ -32,4 +32,10 @@ public interface ITicketRealtimeNotifier
         IEnumerable<string> userIds,
         TicketRealtimeNotification notification,
         CancellationToken cancellationToken = default);
+
+    // Pushes a refresh trigger to browsers currently open on a ticket detail page; internal changes stay in the staff room.
+    Task NotifyTicketUpdatedAsync(
+        int ticketId,
+        bool staffOnly,
+        CancellationToken cancellationToken = default);
 }

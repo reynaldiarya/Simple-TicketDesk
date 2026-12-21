@@ -44,6 +44,18 @@
   gap: 1rem;
 }
 
+.app-chat-timeline {
+  max-height: 34rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.app-timeline[hidden],
+.app-chat-timeline[hidden],
+.app-chat-hidden[hidden] {
+  display: none;
+}
+
 .app-timeline__item {
   display: flex;
   flex-direction: column;
@@ -51,6 +63,21 @@
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+}
+
+.app-timeline__item--new {
+  animation: app-chat-arrive 1.6s ease-out;
+}
+
+@keyframes app-chat-arrive {
+  0% {
+    background: color-mix(in oklab, var(--color-primary) 16%, transparent);
+    border-color: color-mix(in oklab, var(--color-primary) 55%, var(--color-border));
+  }
+  100% {
+    background: transparent;
+    border-color: var(--color-border);
+  }
 }
 
 /* Internal notes stay visually distinct so staff never mistake them for customer-visible replies. */
@@ -78,15 +105,46 @@
   text-decoration: underline;
 }
 
+/* Shared menu header typography and alignment for navbar popups. */
+.app-notification-menu {
+  width: min(19rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+}
+
+.app-user-menu {
+  min-width: calc(var(--spacing, 0.25rem) * 48);
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+}
+
+.app-menu-title {
+  color: var(--color-foreground);
+  font-size: var(--text-sm);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.app-menu-subtitle {
+  margin: 0;
+  padding: 0 var(--menu-group-label-padding-inline, calc(var(--spacing, 0.25rem) * 3)) var(--spacing, 0.25rem);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal, 1.5);
+  color: var(--color-muted-foreground);
+}
+
 /* Realtime notification bell, dropdown history, and toast stack. */
 .app-notification-button {
   position: relative;
+  /* Meridian .button sets overflow: hidden, which clips the corner badge. */
+  overflow: visible;
 }
 
 .app-notification-badge {
   position: absolute;
-  top: -0.2rem;
-  right: -0.2rem;
+  top: -0.15rem;
+  right: -0.15rem;
+  z-index: 1;
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -95,7 +153,7 @@
   padding: 0 0.25rem;
   border-radius: 999px;
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-danger-foreground, #fff);
   font-size: 0.65rem;
   font-weight: 700;
   line-height: 1;
@@ -142,7 +200,7 @@
   position: fixed;
   right: 1rem;
   bottom: 1rem;
-  z-index: 60;
+  z-index: var(--z-index-toast, 1060);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -154,12 +212,12 @@
   align-items: flex-start;
   gap: 0.5rem;
   padding: 0.75rem;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong, var(--color-border));
   border-left: 4px solid var(--color-primary);
   border-radius: var(--radius-md);
-  background: var(--color-card, #fff);
+  background: var(--color-surface, #fff);
   color: var(--color-foreground);
-  box-shadow: 0 8px 24px color-mix(in oklab, #000 18%, transparent);
+  box-shadow: var(--shadow-lg, 0 8px 24px color-mix(in oklab, #000 18%, transparent));
 }
 
 .app-toast__message {

@@ -22,7 +22,7 @@
         </nav>
         <div class="flex items-center flex-wrap gap-3">
             <h1 class="page__title">@Model.TicketNumber</h1>
-            <partial name="_StatusBadge" model="Model.Status"/>
+            <span class="flex" data-ticket-status-badge><partial name="_StatusBadge" model="Model.Status"/></span>
             <partial name="_PriorityBadge" model="Model.Priority"/>
             @if (Model.IsSlaBreached)
             {
@@ -56,7 +56,7 @@
     </div>
 </header>
 
-<div class="page__body">
+<div class="page__body" id="ticket-live-chat" data-ticket-id="@Model.Id" data-ticket-url="@Url.Content($"~/api/tickets/{Model.Id}")" data-attachment-url="@Url.Content("~/Attachments/Download")">
 <section class="page__section">
 <div class="grid grid-cols-12 gap-4">
 <div class="col-span-12 lg:col-span-8">
@@ -85,47 +85,42 @@
         </div>
 
         <div class="card">
-            <div class="card__header">
+            <div class="card__header flex items-center justify-between gap-2">
                 <span class="card__title">Conversation</span>
+                <span id="live-chat-status" class="badge badge--soft badge--info">Connecting...</span>
             </div>
             <div class="card__body">
-                @if (Model.Comments.Count == 0)
-                {
-                    <p class="text-muted-foreground">No replies or internal notes yet.</p>
-                }
-                else
-                {
-                    <div class="app-timeline">
-                        @foreach (var comment in Model.Comments)
-                        {
-                            <article class="app-timeline__item @(comment.IsInternal ? "app-timeline__item--internal" : string.Empty)">
-                                <div class="flex items-center flex-wrap gap-2">
-                                    <span class="font-medium">@comment.AuthorName</span>
-                                    @if (comment.IsInternal)
-                                    {
-                                        <span class="badge badge--warning badge--soft">Internal note</span>
-                                    }
-                                    <span class="text-muted-foreground">
-                                        <time datetime="@comment.CreatedAt.ToString("O")">@comment.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
-                                    </span>
-                                </div>
-                                <p class="app-description">@comment.Body</p>
-                                @if (comment.Attachments.Count > 0)
+                <p id="conversation-empty" class="text-muted-foreground" hidden="@(Model.Comments.Count > 0)">No replies or internal notes yet.</p>
+                <div id="conversation-timeline" class="app-timeline app-chat-timeline" hidden="@(Model.Comments.Count == 0)">
+                    @foreach (var comment in Model.Comments)
+                    {
+                        <article class="app-timeline__item @(comment.IsInternal ? "app-timeline__item--internal" : string.Empty)" data-comment-id="@comment.Id">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="font-medium">@comment.AuthorName</span>
+                                @if (comment.IsInternal)
                                 {
-                                    <div class="app-attachment-list">
-                                        @foreach (var attachment in comment.Attachments)
-                                        {
-                                            <a class="app-attachment" asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id">
-                                                @attachment.FileName
-                                                <span class="text-muted-foreground">(@DisplayText.ToFileSize(attachment.SizeBytes))</span>
-                                            </a>
-                                        }
-                                    </div>
+                                    <span class="badge badge--warning badge--soft">Internal note</span>
                                 }
-                            </article>
-                        }
-                    </div>
-                }
+                                <span class="text-muted-foreground">
+                                    <time datetime="@comment.CreatedAt.ToString("O")">@comment.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                                </span>
+                            </div>
+                            <p class="app-description">@comment.Body</p>
+                            @if (comment.Attachments.Count > 0)
+                            {
+                                <div class="app-attachment-list">
+                                    @foreach (var attachment in comment.Attachments)
+                                    {
+                                        <a class="app-attachment" asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id">
+                                            @attachment.FileName
+                                            <span class="text-muted-foreground">(@DisplayText.ToFileSize(attachment.SizeBytes))</span>
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </article>
+                    }
+                </div>
             </div>
         </div>
 
@@ -136,33 +131,27 @@
                     <span class="card__title">Audit trail</span>
                 </div>
                 <div class="card__body">
-                    @if (Model.AuditLogs.Count == 0)
-                    {
-                        <p class="text-muted-foreground">No workflow changes recorded yet.</p>
-                    }
-                    else
-                    {
-                        <div class="app-timeline">
-                            @foreach (var entry in Model.AuditLogs)
-                            {
-                                <article class="app-timeline__item">
-                                    <div class="flex items-center flex-wrap gap-2">
-                                        <span class="badge badge--soft @entry.Action.ToBadgeClass()">@entry.Action.ToLabel()</span>
-                                        <span class="font-medium">@entry.ActorName</span>
-                                        <span class="text-muted-foreground">
-                                            <time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("dd MMM yyyy HH:mm:ss")</time>
-                                        </span>
-                                    </div>
-                                    <p class="app-description">
-                                        <span class="text-muted-foreground">@entry.OldValue</span>
-                                        <span aria-hidden="true">&rarr;</span>
-                                        <span class="sr-only">changed to</span>
-                                        <span class="font-medium">@entry.NewValue</span>
-                                    </p>
-                                </article>
-                            }
-                        </div>
-                    }
+                    <p id="audit-empty" class="text-muted-foreground" hidden="@(Model.AuditLogs.Count > 0)">No workflow changes recorded yet.</p>
+                    <div id="audit-timeline" class="app-timeline" hidden="@(Model.AuditLogs.Count == 0)">
+                        @foreach (var entry in Model.AuditLogs)
+                        {
+                            <article class="app-timeline__item">
+                                <div class="flex items-center flex-wrap gap-2">
+                                    <span class="badge badge--soft @entry.Action.ToBadgeClass()">@entry.Action.ToLabel()</span>
+                                    <span class="font-medium">@entry.ActorName</span>
+                                    <span class="text-muted-foreground">
+                                        <time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("dd MMM yyyy HH:mm:ss")</time>
+                                    </span>
+                                </div>
+                                <p class="app-description">
+                                    <span class="text-muted-foreground">@entry.OldValue</span>
+                                    <span aria-hidden="true">&rarr;</span>
+                                    <span class="sr-only">changed to</span>
+                                    <span class="font-medium">@entry.NewValue</span>
+                                </p>
+                            </article>
+                        }
+                    </div>
                 </div>
             </div>
         }
@@ -172,60 +161,67 @@
                 <span class="card__title">@(Model.CanAddInternalNote ? "Reply or internal note" : "Reply")</span>
             </div>
             <div class="card__body">
-                @if (!Model.CanComment)
-                {
-                    <div class="alert alert--info" role="status">
-                        <div>
-                            <p class="alert__title">Ticket is closed</p>
-                            <p class="alert__description">Closed tickets cannot be replied to. Create a new ticket if you need further help.</p>
-                        </div>
+                <div id="comment-closed-alert" class="alert alert--info app-chat-hidden" role="status" hidden="@Model.CanComment">
+                    <div>
+                        <p class="alert__title">Ticket is closed</p>
+                        <p class="alert__description">Closed tickets cannot be replied to. Create a new ticket if you need further help.</p>
                     </div>
-                }
-                else
+                </div>
+                @if (Model.CanComment)
                 {
-                    <form asp-action="AddComment" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
-                        @if (Model.IsStaff && Model.CannedResponses.Count > 0)
-                        {
-                            <div class="field">
-                                <label for="canned-response-select" class="field__label">Canned response</label>
-                                <div class="flex gap-2">
-                                    <select id="canned-response-select" class="select">
-                                        <option value="">-- Choose a template --</option>
-                                        @foreach (var canned in Model.CannedResponses)
-                                        {
-                                            <option value="@canned.Body">@canned.Title</option>
-                                        }
-                                    </select>
-                                    <button type="button" id="insert-canned-response" class="button button--outline button--neutral">Insert</button>
+                    <div id="comment-form-wrapper" class="app-chat-hidden">
+                        <form id="comment-form" asp-action="AddComment" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
+                            <div id="comment-form-error" class="alert alert--danger app-chat-hidden" role="alert" hidden>
+                                <div>
+                                    <p class="alert__title">Error</p>
+                                    <p class="alert__description" id="comment-form-error-text"></p>
                                 </div>
-                                <span class="field__helper">Fills the message box with the selected template; you can edit it before posting.</span>
                             </div>
-                        }
 
-                        <div class="field">
-                            <label for="comment-body" class="field__label">@(Model.CanAddInternalNote ? "Message" : "Reply")</label>
-                            <textarea id="comment-body" name="Body" class="textarea" rows="4" required maxlength="4000" placeholder="Write your message"></textarea>
-                        </div>
+                            @if (Model.IsStaff && Model.CannedResponses.Count > 0)
+                            {
+                                <div class="field">
+                                    <label for="canned-response-select" class="field__label">Canned response</label>
+                                    <div class="flex gap-2">
+                                        <select id="canned-response-select" class="select">
+                                            <option value="">-- Choose a template --</option>
+                                            @foreach (var canned in Model.CannedResponses)
+                                            {
+                                                <option value="@canned.Body">@canned.Title</option>
+                                            }
+                                        </select>
+                                        <button type="button" id="insert-canned-response" class="button button--outline button--neutral">Insert</button>
+                                    </div>
+                                    <span class="field__helper">Fills the message box with the selected template; you can edit it before posting.</span>
+                                </div>
+                            }
 
-                        @if (Model.CanAddInternalNote)
-                        {
-                            <label class="flex items-center gap-2">
-                                <input type="checkbox" name="IsInternal" value="true"/>
-                                <span>Internal note (only visible to agents and admins)</span>
-                            </label>
-                        }
+                            <div class="field">
+                                <label for="comment-body" class="field__label">@(Model.CanAddInternalNote ? "Message" : "Reply")</label>
+                                <textarea id="comment-body" name="Body" class="textarea" rows="4" required maxlength="4000" placeholder="Write your message"></textarea>
+                            </div>
 
-                        <div class="field">
-                            <label for="comment-files" class="field__label">Attachments</label>
-                            <input id="comment-files" type="file" name="Files" class="input" multiple
-                                   accept="@acceptTypes"/>
-                            <span class="field__helper">Up to @attachmentOptions.MaxFilesPerUpload files; each file must be @DisplayText.ToFileSize(attachmentOptions.MaxFileSizeBytes) or smaller. Allowed types: @DisplayText.ToExtensionList(attachmentOptions.AllowedExtensions).</span>
-                        </div>
+                            @if (Model.CanAddInternalNote)
+                            {
+                                <label class="flex items-center gap-2">
+                                    <input id="comment-is-internal" type="checkbox" name="IsInternal" value="true"/>
+                                    <span>Internal note (only visible to agents and admins)</span>
+                                </label>
+                            }
 
-                        <div>
-                            <button type="submit" class="button button--primary">Post</button>
-                        </div>
-                    </form>
+                            <div class="field">
+                                <label for="comment-files" class="field__label">Attachments</label>
+                                <input id="comment-files" type="file" name="Files" class="input" multiple
+                                       accept="@acceptTypes"/>
+                                <span class="field__helper">Up to @attachmentOptions.MaxFilesPerUpload files; each file must be @DisplayText.ToFileSize(attachmentOptions.MaxFileSizeBytes) or smaller. Allowed types: @DisplayText.ToExtensionList(attachmentOptions.AllowedExtensions).</span>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                <button type="submit" id="comment-submit" class="button button--primary">Post</button>
+                                <span class="text-xs text-muted-foreground">Ctrl+Enter to send</span>
+                            </div>
+                        </form>
+                    </div>
                 }
             </div>
         </div>
@@ -241,7 +237,7 @@
             <div class="card__body">
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-muted-foreground">Status</span>
-                    <partial name="_StatusBadge" model="Model.Status"/>
+                    <span class="flex" data-ticket-status-badge><partial name="_StatusBadge" model="Model.Status"/></span>
                 </div>
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-muted-foreground">Priority</span>
@@ -261,7 +257,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-muted-foreground">Assigned agent</span>
-                    <span class="font-medium">@(Model.AssignedAgentName ?? "Unassigned")</span>
+                    <span class="font-medium" data-ticket-assigned-agent>@(Model.AssignedAgentName ?? "Unassigned")</span>
                 </div>
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-muted-foreground">Created (UTC)</span>
@@ -269,7 +265,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-muted-foreground">Updated (UTC)</span>
-                    <time datetime="@Model.UpdatedAt.ToString("O")">@Model.UpdatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                    <time datetime="@Model.UpdatedAt.ToString("O")" data-ticket-updated-at>@Model.UpdatedAt.ToString("dd MMM yyyy HH:mm")</time>
                 </div>
                 @if (Model.FirstResponseDueAt.HasValue)
                 {
@@ -437,6 +433,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/ticket-live-chat.js" asp-append-version="true"></script>
     <script>
         // Insert a canned response into the reply box without submitting the form.
         (function () {

@@ -417,6 +417,10 @@ public sealed class TicketService : ITicketService
 
         await _ticketRepository.SaveChangesAsync(cancellationToken);
 
+        await TryNotifyAsync(
+            "realtime ticket taken",
+            () => _realtimeNotifier.NotifyTicketUpdatedAsync(ticket.Id, staffOnly: false, cancellationToken));
+
         return ServiceResult.Success();
     }
 
@@ -444,6 +448,10 @@ public sealed class TicketService : ITicketService
         ticket.UpdatedAt = DateTime.UtcNow;
 
         await _ticketRepository.SaveChangesAsync(cancellationToken);
+
+        await TryNotifyAsync(
+            "realtime ticket taken",
+            () => _realtimeNotifier.NotifyTicketUpdatedAsync(ticket.Id, staffOnly: false, cancellationToken));
 
         return ServiceResult.Success();
     }
@@ -569,6 +577,10 @@ public sealed class TicketService : ITicketService
                 cancellationToken);
         }
 
+        await TryNotifyAsync(
+            "realtime ticket status updated",
+            () => _realtimeNotifier.NotifyTicketUpdatedAsync(ticket.Id, staffOnly: false, cancellationToken));
+
         return ServiceResult.Success();
     }
 
@@ -630,6 +642,10 @@ public sealed class TicketService : ITicketService
         });
 
         await _ticketRepository.SaveChangesAsync(cancellationToken);
+
+        await TryNotifyAsync(
+            "realtime ticket taken",
+            () => _realtimeNotifier.NotifyTicketUpdatedAsync(ticket.Id, staffOnly: false, cancellationToken));
 
         return ServiceResult.Success();
     }
@@ -730,6 +746,10 @@ public sealed class TicketService : ITicketService
                 $"You were assigned ticket {ticket.TicketNumber}: {ticket.Title}",
                 now),
             cancellationToken);
+
+        await TryNotifyAsync(
+            "realtime ticket assigned updated",
+            () => _realtimeNotifier.NotifyTicketUpdatedAsync(ticket.Id, staffOnly: false, cancellationToken));
 
         return ServiceResult.Success();
     }
@@ -910,6 +930,11 @@ public sealed class TicketService : ITicketService
                     () => _realtimeNotifier.NotifyStaffAsync(commentNotification, ticket.TeamId, cancellationToken));
             }
         }
+
+        // Notify viewers currently open on this ticket page; internal notes stay strictly in the staff room.
+        await TryNotifyAsync(
+            "realtime ticket conversation",
+            () => _realtimeNotifier.NotifyTicketUpdatedAsync(ticket.Id, staffOnly: request.IsInternal, cancellationToken));
 
         return ServiceResult.Success();
     }

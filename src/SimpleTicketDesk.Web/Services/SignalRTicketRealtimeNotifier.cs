@@ -8,6 +8,7 @@ namespace SimpleTicketDesk.Web.Services;
 public sealed class SignalRTicketRealtimeNotifier : ITicketRealtimeNotifier
 {
     private const string ClientEventName = "TicketNotification";
+    private const string TicketUpdatedEventName = "TicketUpdated";
 
     private readonly IHubContext<TicketHub> _hubContext;
 
@@ -46,5 +47,20 @@ public sealed class SignalRTicketRealtimeNotifier : ITicketRealtimeNotifier
         }
 
         return _hubContext.Clients.Groups(groups).SendAsync(ClientEventName, notification, cancellationToken);
+    }
+
+    public Task NotifyTicketUpdatedAsync(
+        int ticketId,
+        bool staffOnly,
+        CancellationToken cancellationToken = default)
+    {
+        var group = staffOnly
+            ? TicketHub.TicketStaffGroup(ticketId)
+            : TicketHub.TicketPublicGroup(ticketId);
+
+        return _hubContext.Clients.Group(group).SendAsync(
+            TicketUpdatedEventName,
+            new { ticketId },
+            cancellationToken);
     }
 }

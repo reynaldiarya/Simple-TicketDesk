@@ -8,6 +8,7 @@ using SimpleTicketDesk.Application.Surveys;
 using SimpleTicketDesk.Application.Tickets;
 using SimpleTicketDesk.Application.Tickets.Dtos;
 using SimpleTicketDesk.Domain.Enums;
+using SimpleTicketDesk.Web.Controllers.Api;
 using SimpleTicketDesk.Web.Helpers;
 using SimpleTicketDesk.Web.ViewModels.Tickets;
 
@@ -274,13 +275,22 @@ public class TicketsController : Controller
     public async Task<IActionResult> AddComment(int id, CommentFormViewModel model,
         CancellationToken cancellationToken = default)
     {
+        var isAjax = string.Equals(Request.Headers.XRequestedWith, "XMLHttpRequest", StringComparison.OrdinalIgnoreCase);
+
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = ModelState.Values
-                                           .SelectMany(entry => entry.Errors)
-                                           .Select(error => error.ErrorMessage)
-                                           .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
-                                       ?? "Comment could not be posted.";
+            var errorMessage = ModelState.Values
+                                   .SelectMany(entry => entry.Errors)
+                                   .Select(error => error.ErrorMessage)
+                                   .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+                               ?? "Comment could not be posted.";
+
+            if (isAjax)
+            {
+                return BadRequest(new { succeeded = false, error = errorMessage });
+            }
+
+            TempData["ErrorMessage"] = errorMessage;
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -297,14 +307,29 @@ public class TicketsController : Controller
 
         if (!result.Succeeded)
         {
-            TempData["ErrorMessage"] = result.Error ?? "Comment could not be posted.";
-        }
-        else
-        {
-            TempData["SuccessMessage"] =
-                model.IsInternal ? "Internal note added successfully." : "Comment added successfully.";
+            var errorMessage = result.Error ?? "Comment could not be posted.";
+            if (isAjax)
+            {
+                return BadRequest(new { succeeded = false, error = errorMessage });
+            }
+
+            TempData["ErrorMessage"] = errorMessage;
+            return RedirectToAction(nameof(Details), new { id });
         }
 
+        var successMessage = model.IsInternal ? "Internal note added successfully." : "Comment added successfully.";
+        if (isAjax)
+        {
+            var updated = await _ticketService.GetDetailsAsync(id, cancellationToken);
+            return Ok(new
+            {
+                succeeded = true,
+                message = successMessage,
+                ticket = updated is null ? null : TicketsApiController.ToApiDetails(updated)
+            });
+        }
+
+        TempData["SuccessMessage"] = successMessage;
         return RedirectToAction(nameof(Details), new { id });
     }
 

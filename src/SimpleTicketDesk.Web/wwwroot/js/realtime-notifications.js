@@ -106,11 +106,81 @@
     .withAutomaticReconnect()
     .build();
 
+  let activeWatcher = null;
+
+  function notifyWatcherState(state) {
+    if (activeWatcher && typeof activeWatcher.onStateChange === "function") {
+      activeWatcher.onStateChange(state);
+    }
+  }
+
+  function joinWatchedTicket() {
+    if (!activeWatcher || connection.state !== window.signalR.HubConnectionState.Connected) {
+      return;
+    }
+
+    connection.invoke("JoinTicket", activeWatcher.ticketId).catch((error) => {
+      console.warn("Unable to join live ticket room.", error);
+    });
+  }
+
   connection.on("TicketNotification", handleNotification);
-  connection.start().catch((error) => {
-    // Realtime updates are an enhancement; pages keep working if the hub cannot be reached.
-    console.warn("Realtime notifications are unavailable.", error);
+  connection.on("TicketUpdated", (payload) => {
+    if (activeWatcher && payload && payload.ticketId === activeWatcher.ticketId && typeof activeWatcher.onUpdated === "function") {
+      activeWatcher.onUpdated(payload);
+    }
   });
+
+  connection.onreconnecting(() => notifyWatcherState("reconnecting"));
+  connection.onreconnected(() => {
+    joinWatchedTicket();
+    notifyWatcherState("connected");
+  });
+  connection.onclose(() => notifyWatcherState("offline"));
+
+  window.TicketDeskRealtime = {
+    watchTicket(ticketId, callbacks) {
+      const numericId = Number(ticketId);
+      if (!Number.isInteger(numericId) || numericId <= 0) {
+        return () => {};
+      }
+
+      activeWatcher = {
+        ticketId: numericId,
+        onUpdated: callbacks && callbacks.onUpdated,
+        onStateChange: callbacks && callbacks.onStateChange
+      };
+
+      if (connection.state === window.signalR.HubConnectionState.Connected) {
+        joinWatchedTicket();
+        notifyWatcherState("connected");
+      } else if (connection.state === window.signalR.HubConnectionState.Reconnecting) {
+        notifyWatcherState("reconnecting");
+      } else {
+        notifyWatcherState("connecting");
+      }
+
+      return () => {
+        if (activeWatcher && activeWatcher.ticketId === numericId) {
+          if (connection.state === window.signalR.HubConnectionState.Connected) {
+            connection.invoke("LeaveTicket", numericId).catch(() => {});
+          }
+          activeWatcher = null;
+        }
+      };
+    }
+  };
+
+  connection.start()
+    .then(() => {
+      joinWatchedTicket();
+      notifyWatcherState("connected");
+    })
+    .catch((error) => {
+      notifyWatcherState("offline");
+      // Realtime updates are an enhancement; pages keep working if the hub cannot be reached.
+      console.warn("Realtime notifications are unavailable.", error);
+    });
 
   const trigger = document.querySelector('[data-stisla-menu-trigger="topbarNotifications"]');
   if (trigger) {

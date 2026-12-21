@@ -59,7 +59,7 @@ public sealed class TicketsApiController : ControllerBase
     }
 
     // Maps the shared read model to an API-only shape that leaves out UI workflow flags and staff-only agent pickers.
-    private static TicketApiDetailsDto ToApiDetails(TicketDetailsDto ticket)
+    internal static TicketApiDetailsDto ToApiDetails(TicketDetailsDto ticket)
     {
         return new TicketApiDetailsDto
         {
