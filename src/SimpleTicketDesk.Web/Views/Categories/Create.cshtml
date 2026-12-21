@@ -8,8 +8,12 @@
     <div class="page__headline">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
-                <li class="breadcrumb__item"><a asp-action="Index">Categories</a></li>
+                <li class="breadcrumb__item">
+                    <a asp-controller="Home" asp-action="Index">Dashboard</a>
+                </li>
+                <li class="breadcrumb__item">
+                    <a asp-action="Index">Categories</a>
+                </li>
                 <li class="breadcrumb__item" aria-current="page">New category</li>
             </ol>
         </nav>
@@ -20,15 +24,15 @@
 
 <div class="page__body">
     <form asp-action="Create" method="post" class="order-form">
-        <partial name="_CategoryForm" model="Model" />
+        <partial name="_CategoryForm" model="Model"/>
 
         <div class="sticky-bar">
             <div class="me-auto">
                 <span class="badge badge--info badge--soft">
                     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                         <g fill="none" stroke="currentColor" stroke-width="1.5">
-                            <circle cx="12" cy="12" r="10" />
-                            <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
+                            <circle cx="12" cy="12" r="10"/>
+                            <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3"/>
                         </g>
                     </svg>
                     New category
@@ -38,8 +42,8 @@
             <button type="submit" class="button button--primary">
                 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                     <g fill="none" stroke="currentColor" stroke-width="1.5">
-                        <circle cx="12" cy="12" r="10" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.5l2 2l5-5" />
+                        <circle cx="12" cy="12" r="10"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.5l2 2l5-5"/>
                     </g>
                 </svg>
                 Save category
@@ -49,5 +53,5 @@
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    <partial name="_ValidationScriptsPartial"/>
 }

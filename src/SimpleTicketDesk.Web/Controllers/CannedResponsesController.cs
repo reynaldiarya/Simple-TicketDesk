@@ -32,14 +32,16 @@ public class CannedResponsesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CannedResponseFormViewModel model, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Create(CannedResponseFormViewModel model,
+        CancellationToken cancellationToken = default)
     {
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        var result = await _cannedResponseService.CreateAsync(model.Title, model.Body, model.IsActive, cancellationToken);
+        var result =
+            await _cannedResponseService.CreateAsync(model.Title, model.Body, model.IsActive, cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Canned response could not be created.");
@@ -70,7 +72,8 @@ public class CannedResponsesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, CannedResponseFormViewModel model, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Edit(int id, CannedResponseFormViewModel model,
+        CancellationToken cancellationToken = default)
     {
         model.Id = id;
 
@@ -79,7 +82,8 @@ public class CannedResponsesController : Controller
             return View(model);
         }
 
-        var result = await _cannedResponseService.UpdateAsync(id, model.Title, model.Body, model.IsActive, cancellationToken);
+        var result =
+            await _cannedResponseService.UpdateAsync(id, model.Title, model.Body, model.IsActive, cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Canned response could not be updated.");

@@ -42,8 +42,8 @@
             <a class="button button--primary" asp-action="Create">
                 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                     <g fill="none" stroke="currentColor" stroke-width="1.5">
-                        <circle cx="12" cy="12" r="10" />
-                        <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
+                        <circle cx="12" cy="12" r="10"/>
+                        <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3"/>
                     </g>
                 </svg>
                 New ticket
@@ -61,12 +61,12 @@
                     <span class="input-group__text">
                         <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                             <g fill="none" stroke="currentColor" stroke-width="1.5">
-                                <circle cx="11.5" cy="11.5" r="9.5" />
-                                <path stroke-linecap="round" d="M18.5 18.5L22 22" />
+                                <circle cx="11.5" cy="11.5" r="9.5"/>
+                                <path stroke-linecap="round" d="M18.5 18.5L22 22"/>
                             </g>
                         </svg>
                     </span>
-                    <input type="search" name="search" value="@Model.Search" class="input" placeholder="Search tickets..." aria-label="Search tickets" />
+                    <input type="search" name="search" value="@Model.Search" class="input" placeholder="Search tickets..." aria-label="Search tickets"/>
                 </form>
             </div>
 
@@ -76,9 +76,9 @@
                     <span class="empty-state__media" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                             <g fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path d="M1.289 2.763a.75.75 0 0 1 .948-.475l.265.089l.04.013c.626.209 1.155.385 1.572.579c.442.206.826.46 1.117.865c.291.403.412.848.467 1.333c.052.456.052 1.014.052 1.674V9.5c0 1.435.002 2.437.103 3.192c.099.734.28 1.122.556 1.399c.277.277.666.457 1.4.556c.755.101 1.756.103 3.191.103h7a.75.75 0 1 1 0 1.5h-7.055c-1.367 0-2.47 0-3.337-.117c-.9-.12-1.658-.38-2.26-.981c-.601-.602-.86-1.36-.981-2.26c-.117-.867-.117-1.97-.117-3.337V6.883c0-.713 0-1.185-.042-1.546c-.04-.342-.107-.507-.194-.626c-.086-.12-.221-.237-.533-.382c-.33-.153-.777-.304-1.453-.53l-.265-.088a.75.75 0 0 1-.474-.948" />
-                                <path d="M5.745 6q.006.39.005.841V9.5c0 1.435.002 2.437.103 3.192q.023.165.05.308h10.12c.959 0 1.438 0 1.814-.248s.565-.688.942-1.57l.43-1c.809-1.89 1.213-2.833.769-3.508S18.506 6 16.45 6z" />
-                                <path d="M7.5 18a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M18 19.5a1.5 1.5 0 1 0-3 0a1.5 1.5 0 0 0 3 0" />
+                                <path d="M1.289 2.763a.75.75 0 0 1 .948-.475l.265.089l.04.013c.626.209 1.155.385 1.572.579c.442.206.826.46 1.117.865c.291.403.412.848.467 1.333c.052.456.052 1.014.052 1.674V9.5c0 1.435.002 2.437.103 3.192c.099.734.28 1.122.556 1.399c.277.277.666.457 1.4.556c.755.101 1.756.103 3.191.103h7a.75.75 0 1 1 0 1.5h-7.055c-1.367 0-2.47 0-3.337-.117c-.9-.12-1.658-.38-2.26-.981c-.601-.602-.86-1.36-.981-2.26c-.117-.867-.117-1.97-.117-3.337V6.883c0-.713 0-1.185-.042-1.546c-.04-.342-.107-.507-.194-.626c-.086-.12-.221-.237-.533-.382c-.33-.153-.777-.304-1.453-.53l-.265-.088a.75.75 0 0 1-.474-.948"/>
+                                <path d="M5.745 6q.006.39.005.841V9.5c0 1.435.002 2.437.103 3.192q.023.165.05.308h10.12c.959 0 1.438 0 1.814-.248s.565-.688.942-1.57l.43-1c.809-1.89 1.213-2.833.769-3.508S18.506 6 16.45 6z"/>
+                                <path d="M7.5 18a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M18 19.5a1.5 1.5 0 1 0-3 0a1.5 1.5 0 0 0 3 0"/>
                             </g>
                         </svg>
                     </span>
@@ -103,59 +103,63 @@
                 <div class="table-responsive">
                     <table class="table table--hover table--align-middle">
                         <thead class="table__head--alt">
-                            <tr>
-                                <th scope="col">Ticket</th>
-                                <th scope="col">Title</th>
-                                <th scope="col">Category</th>
-                                <th scope="col">Priority</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Created (UTC)</th>
-                                <th scope="col" class="text-end"><span class="sr-only">Actions</span></th>
-                            </tr>
+                        <tr>
+                            <th scope="col">Ticket</th>
+                            <th scope="col">Title</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Priority</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Created (UTC)</th>
+                            <th scope="col" class="text-end">
+                                <span class="sr-only">Actions</span>
+                            </th>
+                        </tr>
                         </thead>
                         <tbody>
-                            @foreach (var ticket in result.Items)
-                            {
-                                <tr>
-                                    <th scope="row">
-                                        <a class="link" asp-action="Details" asp-route-id="@ticket.Id"><code>@ticket.TicketNumber</code></a>
-                                    </th>
-                                    <td>
-                                        <div class="font-medium">@ticket.Title</div>
-                                    </td>
-                                    <td>@ticket.CategoryName</td>
-                                    <td>
-                                        <partial name="_PriorityBadge" model="ticket.Priority" />
-                                        @if (ticket.IsSlaBreached)
-                                        {
-                                            <span class="badge badge--soft badge--danger">SLA breached</span>
-                                        }
-                                    </td>
-                                    <td>
-                                        <partial name="_StatusBadge" model="ticket.Status" />
-                                    </td>
-                                    <td>
-                                        <time datetime="@ticket.CreatedAt.ToString("O")">@ticket.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
-                                    </td>
-                                    <td class="text-end">
-                                        <div class="flex justify-end gap-1">
-                                            <a class="button button--ghost button--neutral button--icon-only button--sm" asp-action="Edit" asp-route-id="@ticket.Id" aria-label="Edit @ticket.TicketNumber" title="Edit @ticket.TicketNumber">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path fill="none" stroke="currentColor" stroke-width="1.5" d="m14.36 4.079l.927-.927a3.932 3.932 0 0 1 5.561 5.561l-.927.927m-5.56-5.561s.115 1.97 1.853 3.707C17.952 9.524 19.92 9.64 19.92 9.64m-5.56-5.561l-8.522 8.52c-.577.578-.866.867-1.114 1.185a6.6 6.6 0 0 0-.749 1.211c-.173.364-.302.752-.56 1.526l-1.094 3.281m17.6-10.162L11.4 18.16c-.577.577-.866.866-1.184 1.114a6.6 6.6 0 0 1-1.211.749c-.364.173-.751.302-1.526.56l-3.281 1.094m0 0l-.802.268a1.06 1.06 0 0 1-1.342-1.342l.268-.802m1.876 1.876l-1.876-1.876" />
-                                                </svg>
-                                            </a>
-                                            <a class="button button--ghost button--danger button--icon-only button--sm" asp-action="Delete" asp-route-id="@ticket.Id" aria-label="Delete @ticket.TicketNumber" title="Delete @ticket.TicketNumber">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <g fill="none" stroke="currentColor" stroke-width="1.5">
-                                                        <path stroke-linecap="round" d="M20.5 6h-17m15.333 2.5l-.46 6.9c-.177 2.654-.265 3.981-1.13 4.79s-2.196.81-4.856.81h-.774c-2.66 0-3.991 0-4.856-.81c-.865-.809-.954-2.136-1.13-4.79l-.46-6.9M9.5 11l.5 5m4.5-5l-.5 5" />
-                                                        <path d="M6.5 6h.11a2 2 0 0 0 1.83-1.32l.034-.103l.097-.291c.083-.249.125-.373.18-.479a1.5 1.5 0 0 1 1.094-.788C9.962 3 10.093 3 10.355 3h3.29c.262 0 .393 0 .51.019a1.5 1.5 0 0 1 1.094.788c.055.106.097.23.18.479l.097.291A2 2 0 0 0 17.5 6" />
-                                                    </g>
-                                                </svg>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
+                        @foreach (var ticket in result.Items)
+                        {
+                            <tr>
+                                <th scope="row">
+                                    <a class="link" asp-action="Details" asp-route-id="@ticket.Id">
+                                        <code>@ticket.TicketNumber</code>
+                                    </a>
+                                </th>
+                                <td>
+                                    <div class="font-medium">@ticket.Title</div>
+                                </td>
+                                <td>@ticket.CategoryName</td>
+                                <td>
+                                    <partial name="_PriorityBadge" model="ticket.Priority"/>
+                                    @if (ticket.IsSlaBreached)
+                                    {
+                                        <span class="badge badge--soft badge--danger">SLA breached</span>
+                                    }
+                                </td>
+                                <td>
+                                    <partial name="_StatusBadge" model="ticket.Status"/>
+                                </td>
+                                <td>
+                                    <time datetime="@ticket.CreatedAt.ToString("O")">@ticket.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                                </td>
+                                <td class="text-end">
+                                    <div class="flex justify-end gap-1">
+                                        <a class="button button--ghost button--neutral button--icon-only button--sm" asp-action="Edit" asp-route-id="@ticket.Id" aria-label="Edit @ticket.TicketNumber" title="Edit @ticket.TicketNumber">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path fill="none" stroke="currentColor" stroke-width="1.5" d="m14.36 4.079l.927-.927a3.932 3.932 0 0 1 5.561 5.561l-.927.927m-5.56-5.561s.115 1.97 1.853 3.707C17.952 9.524 19.92 9.64 19.92 9.64m-5.56-5.561l-8.522 8.52c-.577.578-.866.867-1.114 1.185a6.6 6.6 0 0 0-.749 1.211c-.173.364-.302.752-.56 1.526l-1.094 3.281m17.6-10.162L11.4 18.16c-.577.577-.866.866-1.184 1.114a6.6 6.6 0 0 1-1.211.749c-.364.173-.751.302-1.526.56l-3.281 1.094m0 0l-.802.268a1.06 1.06 0 0 1-1.342-1.342l.268-.802m1.876 1.876l-1.876-1.876"/>
+                                            </svg>
+                                        </a>
+                                        <a class="button button--ghost button--danger button--icon-only button--sm" asp-action="Delete" asp-route-id="@ticket.Id" aria-label="Delete @ticket.TicketNumber" title="Delete @ticket.TicketNumber">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                                                <g fill="none" stroke="currentColor" stroke-width="1.5">
+                                                    <path stroke-linecap="round" d="M20.5 6h-17m15.333 2.5l-.46 6.9c-.177 2.654-.265 3.981-1.13 4.79s-2.196.81-4.856.81h-.774c-2.66 0-3.991 0-4.856-.81c-.865-.809-.954-2.136-1.13-4.79l-.46-6.9M9.5 11l.5 5m4.5-5l-.5 5"/>
+                                                    <path d="M6.5 6h.11a2 2 0 0 0 1.83-1.32l.034-.103l.097-.291c.083-.249.125-.373.18-.479a1.5 1.5 0 0 1 1.094-.788C9.962 3 10.093 3 10.355 3h3.29c.262 0 .393 0 .51.019a1.5 1.5 0 0 1 1.094.788c.055.106.097.23.18.479l.097.291A2 2 0 0 0 17.5 6"/>
+                                                </g>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
                         </tbody>
                     </table>
                 </div>
@@ -171,7 +175,7 @@
                                     {
                                         <a class="pagination__button" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(result.Page - 1)" aria-label="Previous">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7" />
+                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7"/>
                                             </svg>
                                         </a>
                                     }
@@ -179,7 +183,7 @@
                                     {
                                         <span class="pagination__button" aria-disabled="true" aria-label="Previous">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7" />
+                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7"/>
                                             </svg>
                                         </span>
                                     }
@@ -204,7 +208,7 @@
                                     {
                                         <a class="pagination__button" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(result.Page + 1)" aria-label="Next">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7" />
+                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7"/>
                                             </svg>
                                         </a>
                                     }
@@ -212,7 +216,7 @@
                                     {
                                         <span class="pagination__button" aria-disabled="true" aria-label="Next">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7" />
+                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7"/>
                                             </svg>
                                         </span>
                                     }

@@ -81,7 +81,8 @@ internal static class HttpTestExtensions
             token);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.EndsWith("/Account/Login", response.Headers.Location?.ToString() ?? string.Empty, StringComparison.Ordinal);
+        Assert.EndsWith("/Account/Login", response.Headers.Location?.ToString() ?? string.Empty,
+            StringComparison.Ordinal);
     }
 
     public static async Task LoginAsync(
@@ -100,7 +101,8 @@ internal static class HttpTestExtensions
             token);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.DoesNotContain("/Account/Login", response.Headers.Location?.ToString() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("/Account/Login", response.Headers.Location?.ToString() ?? string.Empty,
+            StringComparison.OrdinalIgnoreCase);
     }
 
     public static async Task<int> CreateTicketAsync(

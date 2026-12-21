@@ -28,8 +28,8 @@
                     <span class="empty-state__media" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                             <g fill="none" stroke="currentColor" stroke-width="1.5">
-                                <circle cx="12" cy="12" r="10" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5" />
+                                <circle cx="12" cy="12" r="10"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5"/>
                             </g>
                         </svg>
                     </span>
@@ -42,36 +42,38 @@
                 <div class="table-responsive">
                     <table class="table table--hover table--align-middle">
                         <thead class="table__head--alt">
-                            <tr>
-                                <th scope="col">When (UTC)</th>
-                                <th scope="col">Ticket</th>
-                                <th scope="col">Action</th>
-                                <th scope="col">Change</th>
-                                <th scope="col">Actor</th>
-                            </tr>
+                        <tr>
+                            <th scope="col">When (UTC)</th>
+                            <th scope="col">Ticket</th>
+                            <th scope="col">Action</th>
+                            <th scope="col">Change</th>
+                            <th scope="col">Actor</th>
+                        </tr>
                         </thead>
                         <tbody>
-                            @foreach (var entry in result.Items)
-                            {
-                                <tr>
-                                    <td>
-                                        <time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("dd MMM yyyy HH:mm:ss")</time>
-                                    </td>
-                                    <th scope="row">
-                                        <a class="link" asp-controller="Tickets" asp-action="Details" asp-route-id="@entry.TicketId"><code>@entry.TicketNumber</code></a>
-                                    </th>
-                                    <td>
-                                        <span class="badge badge--soft @entry.Action.ToBadgeClass()">@entry.Action.ToLabel()</span>
-                                    </td>
-                                    <td>
-                                        <span class="text-muted-foreground">@entry.OldValue</span>
-                                        <span aria-hidden="true">&rarr;</span>
-                                        <span class="sr-only">changed to</span>
-                                        <span class="font-medium">@entry.NewValue</span>
-                                    </td>
-                                    <td>@entry.ActorName</td>
-                                </tr>
-                            }
+                        @foreach (var entry in result.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("dd MMM yyyy HH:mm:ss")</time>
+                                </td>
+                                <th scope="row">
+                                    <a class="link" asp-controller="Tickets" asp-action="Details" asp-route-id="@entry.TicketId">
+                                        <code>@entry.TicketNumber</code>
+                                    </a>
+                                </th>
+                                <td>
+                                    <span class="badge badge--soft @entry.Action.ToBadgeClass()">@entry.Action.ToLabel()</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted-foreground">@entry.OldValue</span>
+                                    <span aria-hidden="true">&rarr;</span>
+                                    <span class="sr-only">changed to</span>
+                                    <span class="font-medium">@entry.NewValue</span>
+                                </td>
+                                <td>@entry.ActorName</td>
+                            </tr>
+                        }
                         </tbody>
                     </table>
                 </div>
@@ -87,7 +89,7 @@
                                     {
                                         <a class="pagination__button" asp-action="Index" asp-route-page="@(result.Page - 1)" aria-label="Previous">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7" />
+                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7"/>
                                             </svg>
                                         </a>
                                     }
@@ -95,7 +97,7 @@
                                     {
                                         <span class="pagination__button" aria-disabled="true" aria-label="Previous">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7" />
+                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7"/>
                                             </svg>
                                         </span>
                                     }
@@ -120,7 +122,7 @@
                                     {
                                         <a class="pagination__button" asp-action="Index" asp-route-page="@(result.Page + 1)" aria-label="Next">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7" />
+                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7"/>
                                             </svg>
                                         </a>
                                     }
@@ -128,7 +130,7 @@
                                     {
                                         <span class="pagination__button" aria-disabled="true" aria-label="Next">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7" />
+                                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7"/>
                                             </svg>
                                         </span>
                                     }

@@ -44,7 +44,8 @@ public sealed class AttachmentPolicy
             var result = ValidateOne(upload);
             if (!result.Succeeded || result.Value is null)
             {
-                return ServiceResult<IReadOnlyList<ValidatedAttachment>>.Failure(result.Error ?? "Attachment is invalid.");
+                return ServiceResult<IReadOnlyList<ValidatedAttachment>>.Failure(result.Error ??
+                    "Attachment is invalid.");
             }
 
             normalized.Add(result.Value);
@@ -98,7 +99,8 @@ public sealed class AttachmentPolicy
 
         if (extension.Length == 0 || !allowedExtensions.Contains(extension))
         {
-            var allowedText = string.Join(", ", allowedExtensions.OrderBy(value => value, StringComparer.OrdinalIgnoreCase));
+            var allowedText = string.Join(", ",
+                allowedExtensions.OrderBy(value => value, StringComparer.OrdinalIgnoreCase));
             return ServiceResult<ValidatedAttachment>.Failure(
                 $"File type '{extension}' is not allowed for '{safeName}'. Allowed types: {allowedText}.");
         }

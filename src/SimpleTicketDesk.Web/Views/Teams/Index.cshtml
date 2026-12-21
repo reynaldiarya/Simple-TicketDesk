@@ -13,8 +13,8 @@
         <a class="button button--primary" asp-action="Create">
             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
-                    <circle cx="12" cy="12" r="10" />
-                    <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
+                    <circle cx="12" cy="12" r="10"/>
+                    <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3"/>
                 </g>
             </svg>
             New team
@@ -44,41 +44,43 @@
                 <div class="table-responsive">
                     <table class="table table--hover table--align-middle">
                         <thead class="table__head--alt">
-                            <tr>
-                                <th scope="col">Team</th>
-                                <th scope="col">Description</th>
-                                <th scope="col">Status</th>
-                                <th scope="col" class="text-end"><span class="sr-only">Actions</span></th>
-                            </tr>
+                        <tr>
+                            <th scope="col">Team</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">
+                                <span class="sr-only">Actions</span>
+                            </th>
+                        </tr>
                         </thead>
                         <tbody>
-                            @foreach (var team in Model.Teams)
-                            {
-                                <tr>
-                                    <th scope="row">
-                                        <div class="font-medium">@team.Name</div>
-                                    </th>
-                                    <td>
-                                        <span class="text-muted-foreground">@(string.IsNullOrWhiteSpace(team.Description) ? "—" : team.Description)</span>
-                                    </td>
-                                    <td>
-                                        @if (team.IsActive)
-                                        {
-                                            <span class="badge badge--soft badge--success">Active</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge--soft">Inactive</span>
-                                        }
-                                    </td>
-                                    <td class="text-end">
-                                        <div class="flex justify-end gap-1">
-                                            <a class="button button--ghost button--neutral button--sm" asp-action="Edit" asp-route-id="@team.Id">Edit</a>
-                                            <a class="button button--ghost button--danger button--sm" asp-action="Delete" asp-route-id="@team.Id">Delete</a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
+                        @foreach (var team in Model.Teams)
+                        {
+                            <tr>
+                                <th scope="row">
+                                    <div class="font-medium">@team.Name</div>
+                                </th>
+                                <td>
+                                    <span class="text-muted-foreground">@(string.IsNullOrWhiteSpace(team.Description) ? "—" : team.Description)</span>
+                                </td>
+                                <td>
+                                    @if (team.IsActive)
+                                    {
+                                        <span class="badge badge--soft badge--success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge--soft">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="flex justify-end gap-1">
+                                        <a class="button button--ghost button--neutral button--sm" asp-action="Edit" asp-route-id="@team.Id">Edit</a>
+                                        <a class="button button--ghost button--danger button--sm" asp-action="Delete" asp-route-id="@team.Id">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
                         </tbody>
                     </table>
                 </div>

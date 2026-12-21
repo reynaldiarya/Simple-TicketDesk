@@ -19,7 +19,8 @@ public sealed class TicketStatusMachineTests
                         (TicketStatus.Open, TicketStatus.InProgress, TicketTransitionActor.Staff) => true,
                         (TicketStatus.InProgress, TicketStatus.WaitingForCustomer, TicketTransitionActor.Staff) => true,
                         (TicketStatus.InProgress, TicketStatus.Resolved, TicketTransitionActor.Staff) => true,
-                        (TicketStatus.WaitingForCustomer, TicketStatus.InProgress, TicketTransitionActor.System) => true,
+                        (TicketStatus.WaitingForCustomer, TicketStatus.InProgress, TicketTransitionActor.System) =>
+                            true,
                         (TicketStatus.Resolved, TicketStatus.InProgress, TicketTransitionActor.Customer) => true,
                         (TicketStatus.Resolved, TicketStatus.Closed, TicketTransitionActor.Customer) => true,
                         (TicketStatus.Resolved, TicketStatus.Closed, TicketTransitionActor.System) => true,

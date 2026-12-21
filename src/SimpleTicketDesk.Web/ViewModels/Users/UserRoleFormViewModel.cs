@@ -18,8 +18,7 @@ public sealed class UserRoleFormViewModel
 
     public IReadOnlyList<string> Roles { get; set; } = Array.Empty<string>();
 
-    [Display(Name = "Team")]
-    public int? TeamId { get; set; }
+    [Display(Name = "Team")] public int? TeamId { get; set; }
 
     // All teams (including inactive) so an existing inactive assignment can still be displayed.
     public IReadOnlyList<TeamDto> Teams { get; set; } = Array.Empty<TeamDto>();

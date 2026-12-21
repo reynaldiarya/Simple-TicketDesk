@@ -108,7 +108,8 @@ public sealed class UserAdminService : IUserAdminService
             var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
             if (!removeResult.Succeeded)
             {
-                return ServiceResult.Failure(DescribeErrors(removeResult, "The user's current role could not be changed."));
+                return ServiceResult.Failure(DescribeErrors(removeResult,
+                    "The user's current role could not be changed."));
             }
         }
 

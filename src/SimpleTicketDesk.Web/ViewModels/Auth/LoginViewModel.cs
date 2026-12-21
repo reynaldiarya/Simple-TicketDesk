@@ -15,6 +15,5 @@ public sealed class LoginViewModel
     [Display(Name = "Password")]
     public string Password { get; set; } = string.Empty;
 
-    [Display(Name = "Keep me signed in")]
-    public bool RememberMe { get; set; }
+    [Display(Name = "Keep me signed in")] public bool RememberMe { get; set; }
 }

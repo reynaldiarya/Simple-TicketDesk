@@ -24,12 +24,12 @@ public sealed class TicketAutomationRepository : ITicketAutomationRepository
                 && (
                     // Active tickets currently past a pending deadline.
                     ((ticket.Status == TicketStatus.Open
-                            || ticket.Status == TicketStatus.InProgress
-                            || ticket.Status == TicketStatus.WaitingForCustomer)
-                        && ((ticket.FirstRespondedAt == null
-                                && ticket.FirstResponseDueAt != null
-                                && ticket.FirstResponseDueAt <= now)
-                            || (ticket.ResolutionDueAt != null && ticket.ResolutionDueAt <= now)))
+                      || ticket.Status == TicketStatus.InProgress
+                      || ticket.Status == TicketStatus.WaitingForCustomer)
+                     && ((ticket.FirstRespondedAt == null
+                          && ticket.FirstResponseDueAt != null
+                          && ticket.FirstResponseDueAt <= now)
+                         || (ticket.ResolutionDueAt != null && ticket.ResolutionDueAt <= now)))
                     // Late first responses or resolutions made between scanner ticks must still be caught and flagged once.
                     || (ticket.FirstRespondedAt != null
                         && ticket.FirstResponseDueAt != null
@@ -41,7 +41,8 @@ public sealed class TicketAutomationRepository : ITicketAutomationRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Ticket>> GetResolvedPastDeadlineAsync(DateTime cutoff, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Ticket>> GetResolvedPastDeadlineAsync(DateTime cutoff,
+        CancellationToken cancellationToken)
     {
         return await _dbContext.Tickets
             .Where(ticket =>

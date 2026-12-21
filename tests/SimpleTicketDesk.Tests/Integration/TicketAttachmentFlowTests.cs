@@ -29,7 +29,8 @@ public sealed class TicketAttachmentFlowTests
         await owner.LoginAsync(ownerEmail, HttpTestExtensions.DefaultPassword);
 
         var token = await owner.GetAntiforgeryTokenAsync("/Tickets/Create");
-        var ticketId = await PostMultipartTicketAsync(owner, token, "Upload test " + Guid.NewGuid().ToString("N"), "note.txt", fileText);
+        var ticketId = await PostMultipartTicketAsync(owner, token, "Upload test " + Guid.NewGuid().ToString("N"),
+            "note.txt", fileText);
 
         var details = await (await owner.GetAsync($"/api/tickets/{ticketId}")).ReadJsonAsync<TicketApiDetailsDto>();
         var attachment = Assert.Single(details.Attachments);
@@ -64,8 +65,17 @@ public sealed class TicketAttachmentFlowTests
         {
             { new StringContent("Bad upload " + Guid.NewGuid().ToString("N")), "Title" },
             { new StringContent("Attempt to upload an executable."), "Description" },
-            { new StringContent(_fixture.ActiveCategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)), "CategoryId" },
-            { new StringContent(((int)SimpleTicketDesk.Domain.Enums.TicketPriority.Medium).ToString(System.Globalization.CultureInfo.InvariantCulture)), "Priority" },
+            {
+                new StringContent(
+                    _fixture.ActiveCategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                "CategoryId"
+            },
+            {
+                new StringContent(
+                    ((int)SimpleTicketDesk.Domain.Enums.TicketPriority.Medium).ToString(System.Globalization.CultureInfo
+                        .InvariantCulture)),
+                "Priority"
+            },
             { new StringContent(token), "__RequestVerificationToken" }
         };
         var file = new ByteArrayContent(Encoding.UTF8.GetBytes("not really an executable"));
@@ -89,8 +99,17 @@ public sealed class TicketAttachmentFlowTests
         {
             { new StringContent(title), "Title" },
             { new StringContent("Please review the attached note."), "Description" },
-            { new StringContent(_fixture.ActiveCategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)), "CategoryId" },
-            { new StringContent(((int)SimpleTicketDesk.Domain.Enums.TicketPriority.Medium).ToString(System.Globalization.CultureInfo.InvariantCulture)), "Priority" },
+            {
+                new StringContent(
+                    _fixture.ActiveCategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                "CategoryId"
+            },
+            {
+                new StringContent(
+                    ((int)SimpleTicketDesk.Domain.Enums.TicketPriority.Medium).ToString(System.Globalization.CultureInfo
+                        .InvariantCulture)),
+                "Priority"
+            },
             { new StringContent(antiforgeryToken), "__RequestVerificationToken" }
         };
         var file = new ByteArrayContent(Encoding.UTF8.GetBytes(fileText));
@@ -100,7 +119,8 @@ public sealed class TicketAttachmentFlowTests
         var response = await client.PostAsync("/Tickets/Create", form);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var match = Regex.Match(response.Headers.Location?.ToString() ?? string.Empty, @"/Tickets/Details/(\d+)");
-        Assert.True(match.Success, $"Ticket creation redirected to an unexpected location: {response.Headers.Location}");
+        Assert.True(match.Success,
+            $"Ticket creation redirected to an unexpected location: {response.Headers.Location}");
         return int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
     }
 }

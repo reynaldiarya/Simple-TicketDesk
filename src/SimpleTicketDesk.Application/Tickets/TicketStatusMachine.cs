@@ -19,10 +19,12 @@ public static class TicketStatusMachine
         {
             // Staff = Agent or Admin (permission details such as assignment are enforced by TicketService).
             (TicketStatus.Open, TicketTransitionActor.Staff) => new[] { TicketStatus.InProgress },
-            (TicketStatus.InProgress, TicketTransitionActor.Staff) => new[] { TicketStatus.WaitingForCustomer, TicketStatus.Resolved },
+            (TicketStatus.InProgress, TicketTransitionActor.Staff) => new[]
+                { TicketStatus.WaitingForCustomer, TicketStatus.Resolved },
 
             // Customers can only close or reopen their own Resolved tickets.
-            (TicketStatus.Resolved, TicketTransitionActor.Customer) => new[] { TicketStatus.InProgress, TicketStatus.Closed },
+            (TicketStatus.Resolved, TicketTransitionActor.Customer) => new[]
+                { TicketStatus.InProgress, TicketStatus.Closed },
 
             // System transitions: customer reply reopens Waiting for Customer; Stage 4 auto-close handles Resolved -> Closed.
             (TicketStatus.WaitingForCustomer, TicketTransitionActor.System) => new[] { TicketStatus.InProgress },

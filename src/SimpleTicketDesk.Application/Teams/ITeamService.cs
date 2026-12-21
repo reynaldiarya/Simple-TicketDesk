@@ -6,7 +6,8 @@ namespace SimpleTicketDesk.Application.Teams;
 // Team management contract: unique names, validated descriptions, and delete protection while referenced.
 public interface ITeamService
 {
-    Task<IReadOnlyList<TeamDto>> GetAllAsync(bool includeInactive = false, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<TeamDto>> GetAllAsync(bool includeInactive = false,
+        CancellationToken cancellationToken = default);
 
     Task<TeamDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 

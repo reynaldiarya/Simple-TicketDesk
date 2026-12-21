@@ -39,7 +39,7 @@ public sealed class CorrelationIdMiddleware
     {
         // Bounded and character-restricted so a caller cannot inject newlines or huge values into log lines and headers.
         return !string.IsNullOrWhiteSpace(value)
-            && value.Length <= 64
-            && value.All(character => char.IsLetterOrDigit(character) || character is '-' or '_' or '.');
+               && value.Length <= 64
+               && value.All(character => char.IsLetterOrDigit(character) || character is '-' or '_' or '.');
     }
 }

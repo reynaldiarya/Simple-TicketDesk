@@ -13,11 +13,9 @@ public sealed class CategoryFormViewModel
     [Display(Name = "Category name")]
     public string Name { get; set; } = string.Empty;
 
-    [Display(Name = "Team")]
-    public int? TeamId { get; set; }
+    [Display(Name = "Team")] public int? TeamId { get; set; }
 
-    [Display(Name = "Active category")]
-    public bool IsActive { get; set; } = true;
+    [Display(Name = "Active category")] public bool IsActive { get; set; } = true;
 
     // Populated by the controller so the select stays usable when validation fails.
     public IReadOnlyList<TeamDto> Teams { get; set; } = Array.Empty<TeamDto>();

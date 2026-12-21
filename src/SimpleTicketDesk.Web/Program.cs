@@ -39,7 +39,8 @@ builder.Host.UseSerilog((context, services, configuration) =>
     {
         // Readable console lines for local development, still carrying structured properties.
         configuration.WriteTo.Console(
-            outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} CorrelationId={CorrelationId}{NewLine}{Exception}");
+            outputTemplate:
+            "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} CorrelationId={CorrelationId}{NewLine}{Exception}");
     }
     else
     {
@@ -73,7 +74,8 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Simple TicketDesk API",
         Version = "v1",
-        Description = "Read-only helpdesk endpoints. Sign in through /Account/Login first; API calls reuse that Identity cookie session and return 401 when unauthenticated. Customers only see their own tickets and never receive internal notes."
+        Description =
+            "Read-only helpdesk endpoints. Sign in through /Account/Login first; API calls reuse that Identity cookie session and return 401 when unauthenticated. Customers only see their own tickets and never receive internal notes."
     });
 });
 
@@ -81,7 +83,8 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.Configure<AttachmentOptions>(builder.Configuration.GetSection(AttachmentOptions.SectionName));
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.SectionName));
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
-builder.Services.Configure<TicketAutomationOptions>(builder.Configuration.GetSection(TicketAutomationOptions.SectionName));
+builder.Services.Configure<TicketAutomationOptions>(
+    builder.Configuration.GetSection(TicketAutomationOptions.SectionName));
 
 // Model binding and numeric inputs use dot decimals on every machine; this keeps SLA forms stable regardless of OS locale.
 builder.Services.Configure<RequestLocalizationOptions>(options =>

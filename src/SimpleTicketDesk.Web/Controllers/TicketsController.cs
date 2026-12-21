@@ -140,7 +140,8 @@ public class TicketsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, TicketFormViewModel model, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Edit(int id, TicketFormViewModel model,
+        CancellationToken cancellationToken = default)
     {
         model.Id = id;
 
@@ -202,7 +203,8 @@ public class TicketsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ChangeStatus(int id, TicketStatus newStatus, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> ChangeStatus(int id, TicketStatus newStatus,
+        CancellationToken cancellationToken = default)
     {
         if (!ModelState.IsValid)
         {
@@ -251,7 +253,8 @@ public class TicketsController : Controller
     [HttpPost]
     [Authorize(Policy = AppPolicies.AdminOnly)]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AssignAgent(int id, string? agentUserId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> AssignAgent(int id, string? agentUserId,
+        CancellationToken cancellationToken = default)
     {
         var result = await _ticketService.AssignAgentAsync(id, agentUserId ?? string.Empty, cancellationToken);
         if (!result.Succeeded)
@@ -268,15 +271,16 @@ public class TicketsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddComment(int id, CommentFormViewModel model, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> AddComment(int id, CommentFormViewModel model,
+        CancellationToken cancellationToken = default)
     {
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = ModelState.Values
-                .SelectMany(entry => entry.Errors)
-                .Select(error => error.ErrorMessage)
-                .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
-                ?? "Comment could not be posted.";
+                                           .SelectMany(entry => entry.Errors)
+                                           .Select(error => error.ErrorMessage)
+                                           .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+                                       ?? "Comment could not be posted.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -297,7 +301,8 @@ public class TicketsController : Controller
         }
         else
         {
-            TempData["SuccessMessage"] = model.IsInternal ? "Internal note added successfully." : "Comment added successfully.";
+            TempData["SuccessMessage"] =
+                model.IsInternal ? "Internal note added successfully." : "Comment added successfully.";
         }
 
         return RedirectToAction(nameof(Details), new { id });
@@ -306,15 +311,16 @@ public class TicketsController : Controller
     [HttpPost]
     [Authorize(Policy = AppPolicies.CustomerOnly)]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SubmitSurvey(int id, SurveyFormViewModel model, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> SubmitSurvey(int id, SurveyFormViewModel model,
+        CancellationToken cancellationToken = default)
     {
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = ModelState.Values
-                .SelectMany(entry => entry.Errors)
-                .Select(error => error.ErrorMessage)
-                .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
-                ?? "Select a valid rating.";
+                                           .SelectMany(entry => entry.Errors)
+                                           .Select(error => error.ErrorMessage)
+                                           .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+                                       ?? "Select a valid rating.";
             return RedirectToAction(nameof(Details), new { id });
         }
 

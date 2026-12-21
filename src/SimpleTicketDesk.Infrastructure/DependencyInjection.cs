@@ -33,7 +33,8 @@ public static class DependencyInjection
         // Resolve the connection string when DbContext is built so test hosts can override configuration before the first query.
         services.AddDbContext<AppDbContext>((serviceProvider, options) =>
         {
-            var connectionString = serviceProvider.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection");
+            var connectionString = serviceProvider.GetRequiredService<IConfiguration>()
+                .GetConnectionString("DefaultConnection");
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
@@ -89,7 +90,8 @@ public static class DependencyInjection
                 if (context.Request.Path.StartsWithSegments("/api"))
                 {
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                    return context.Response.WriteAsJsonAsync(new { error = "You do not have permission to access this resource." });
+                    return context.Response.WriteAsJsonAsync(new
+                        { error = "You do not have permission to access this resource." });
                 }
 
                 context.Response.Redirect(context.RedirectUri);

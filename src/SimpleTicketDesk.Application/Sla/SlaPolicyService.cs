@@ -31,7 +31,7 @@ public sealed class SlaPolicyService : ISlaPolicyService
         }
 
         var validationError = ValidateHours("First response target", request.FirstResponseHours)
-            ?? ValidateHours("Resolution target", request.ResolutionHours);
+                              ?? ValidateHours("Resolution target", request.ResolutionHours);
 
         if (validationError is not null)
         {

@@ -6,7 +6,8 @@ namespace SimpleTicketDesk.Application.Tickets;
 // Data access for ticket conversation entries; internal notes are filtered in SQL when includeInternal is false.
 public interface ITicketCommentRepository
 {
-    Task<IReadOnlyList<TicketCommentDto>> GetByTicketAsync(int ticketId, bool includeInternal, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TicketCommentDto>> GetByTicketAsync(int ticketId, bool includeInternal,
+        CancellationToken cancellationToken);
 
     Task AddAsync(TicketComment comment, CancellationToken cancellationToken);
 

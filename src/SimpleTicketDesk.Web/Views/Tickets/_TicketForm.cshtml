@@ -9,7 +9,7 @@
 @if (!string.IsNullOrEmpty(Model.TicketNumber))
 {
     @* Stored as a hidden field only to keep showing the number after a failed POST; the service ignores it. *@
-    <input type="hidden" asp-for="TicketNumber" />
+    <input type="hidden" asp-for="TicketNumber"/>
 }
 
 <div asp-validation-summary="ModelOnly" class="app-validation-summary"></div>
@@ -19,8 +19,8 @@
     <div class="alert alert--warning" role="alert">
         <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
             <g fill="none">
-                <path stroke="currentColor" stroke-width="1.5" d="M5.312 10.762C8.23 5.587 9.689 3 12 3s3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022S17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572s.117-3.722 2.542-8.022z" />
-                <path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M12 8v5m0 3h.01" />
+                <path stroke="currentColor" stroke-width="1.5" d="M5.312 10.762C8.23 5.587 9.689 3 12 3s3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022S17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572s.117-3.722 2.542-8.022z"/>
+                <path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M12 8v5m0 3h.01"/>
             </g>
         </svg>
         <div>
@@ -49,7 +49,7 @@
                 <div class="card__body">
                     <div class="field">
                         <label asp-for="Title" class="field__label"></label>
-                        <input asp-for="Title" class="input" autocomplete="off" placeholder="Short summary of the issue" />
+                        <input asp-for="Title" class="input" autocomplete="off" placeholder="Short summary of the issue"/>
                         <span asp-validation-for="Title" class="field__error"></span>
                     </div>
 
@@ -65,7 +65,7 @@
                         <div class="field">
                             <label asp-for="Files" class="field__label">Attachments</label>
                             <input asp-for="Files" type="file" class="input" multiple
-                                   accept="@string.Join(",", attachmentOptions.AllowedExtensions)" />
+                                   accept="@string.Join(",", attachmentOptions.AllowedExtensions)"/>
                             <span class="field__helper">Up to @attachmentOptions.MaxFilesPerUpload files; each file must be @DisplayText.ToFileSize(attachmentOptions.MaxFileSizeBytes) or smaller. Allowed types: @DisplayText.ToExtensionList(attachmentOptions.AllowedExtensions).</span>
                         </div>
                     }

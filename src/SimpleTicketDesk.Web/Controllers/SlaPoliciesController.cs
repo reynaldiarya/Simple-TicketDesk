@@ -29,7 +29,8 @@ public class SlaPoliciesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(UpdateSlaPolicyRequest request, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Update(UpdateSlaPolicyRequest request,
+        CancellationToken cancellationToken = default)
     {
         if (!ModelState.IsValid)
         {

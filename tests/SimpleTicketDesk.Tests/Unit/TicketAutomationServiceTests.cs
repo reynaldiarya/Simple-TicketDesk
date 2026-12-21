@@ -141,7 +141,8 @@ public sealed class TicketAutomationServiceTests
             return Task.FromResult(OverdueTickets);
         }
 
-        public Task<IReadOnlyList<Ticket>> GetResolvedPastDeadlineAsync(DateTime cutoff, CancellationToken cancellationToken)
+        public Task<IReadOnlyList<Ticket>> GetResolvedPastDeadlineAsync(DateTime cutoff,
+            CancellationToken cancellationToken)
         {
             CapturedAutoCloseCutoff = cutoff;
             return Task.FromResult(StaleResolvedTickets);
@@ -176,7 +177,10 @@ public sealed class TicketAutomationServiceTests
 
     private sealed class RecordingNotificationService : ITicketNotificationService
     {
-        public List<(int TicketId, TicketStatus OldStatus, TicketStatus NewStatus, string? ActorUserId)> StatusChanges { get; } = [];
+        public List<(int TicketId, TicketStatus OldStatus, TicketStatus NewStatus, string? ActorUserId)> StatusChanges
+        {
+            get;
+        } = [];
 
         public int? FailForTicketId { get; init; }
 

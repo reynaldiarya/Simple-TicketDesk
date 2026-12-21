@@ -167,7 +167,8 @@ public sealed class ApiAuthenticationAndVisibilityTests
         await customer.RegisterCustomerAsync("Restricted Customer", email);
         await customer.LoginAsync(email, HttpTestExtensions.DefaultPassword);
 
-        foreach (var path in new[] { "/Users", "/AuditLogs", "/Categories", "/SlaPolicies", "/CannedResponses", "/Teams" })
+        foreach (var path in new[]
+                     { "/Users", "/AuditLogs", "/Categories", "/SlaPolicies", "/CannedResponses", "/Teams" })
         {
             var response = await customer.GetAsync(path);
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);

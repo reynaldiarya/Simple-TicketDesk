@@ -62,7 +62,8 @@ public sealed class DashboardRepository : IDashboardRepository
         var roleCounts = await (
                 from userRole in _dbContext.UserRoles.AsNoTracking()
                 join role in _dbContext.Roles.AsNoTracking() on userRole.RoleId equals role.Id
-                group userRole by role.Name into roleGroup
+                group userRole by role.Name
+                into roleGroup
                 select new { RoleName = roleGroup.Key, Count = roleGroup.Count() })
             .ToListAsync(cancellationToken);
 
@@ -90,7 +91,8 @@ public sealed class DashboardRepository : IDashboardRepository
             priorityCounts.FirstOrDefault(row => row.Priority == priority)?.Count ?? 0;
 
         int CountRole(string role) =>
-            roleCounts.FirstOrDefault(row => string.Equals(row.RoleName, role, StringComparison.OrdinalIgnoreCase))?.Count ?? 0;
+            roleCounts.FirstOrDefault(row => string.Equals(row.RoleName, role, StringComparison.OrdinalIgnoreCase))
+                ?.Count ?? 0;
 
         return new DashboardStatisticsDto
         {

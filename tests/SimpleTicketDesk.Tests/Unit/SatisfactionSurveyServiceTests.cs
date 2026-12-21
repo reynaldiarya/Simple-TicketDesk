@@ -117,7 +117,8 @@ public sealed class SatisfactionSurveyServiceTests
             Ticket = new Ticket { Id = 7, CreatedByUserId = OwnerId, Status = TicketStatus.Closed }
         };
         var surveys = new SurveyRepositoryStub();
-        var service = new SatisfactionSurveyService(surveys, tickets, new CurrentUserStub(OtherCustomerId, AppRoles.Customer));
+        var service =
+            new SatisfactionSurveyService(surveys, tickets, new CurrentUserStub(OtherCustomerId, AppRoles.Customer));
 
         var result = await service.SubmitAsync(7, 5, null);
 
@@ -197,7 +198,8 @@ public sealed class SatisfactionSurveyServiceTests
             return Task.FromResult(new PagedResult<TicketListItemDto>());
         }
 
-        public Task<TicketDetailsDto?> GetDetailsAsync(int id, TicketVisibility visibility, CancellationToken cancellationToken)
+        public Task<TicketDetailsDto?> GetDetailsAsync(int id, TicketVisibility visibility,
+            CancellationToken cancellationToken)
         {
             return Task.FromResult<TicketDetailsDto?>(null);
         }

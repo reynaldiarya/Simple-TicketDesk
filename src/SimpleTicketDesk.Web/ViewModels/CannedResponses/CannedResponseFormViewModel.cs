@@ -17,6 +17,5 @@ public sealed class CannedResponseFormViewModel
     [Display(Name = "Body")]
     public string Body { get; set; } = string.Empty;
 
-    [Display(Name = "Active")]
-    public bool IsActive { get; set; } = true;
+    [Display(Name = "Active")] public bool IsActive { get; set; } = true;
 }

@@ -130,7 +130,8 @@ public sealed class CannedResponseServiceTests
 
         public int SaveChangesCalls { get; private set; }
 
-        public Task<IReadOnlyList<CannedResponseDto>> GetAllAsync(bool includeInactive, CancellationToken cancellationToken)
+        public Task<IReadOnlyList<CannedResponseDto>> GetAllAsync(bool includeInactive,
+            CancellationToken cancellationToken)
         {
             IReadOnlyList<CannedResponseDto> result = Responses
                 .Where(response => includeInactive || response.IsActive)

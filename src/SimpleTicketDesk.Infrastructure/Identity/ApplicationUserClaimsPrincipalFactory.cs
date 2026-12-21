@@ -25,7 +25,8 @@ public sealed class ApplicationUserClaimsPrincipalFactory
 
         if (user.TeamId.HasValue)
         {
-            identity.AddClaim(new Claim(AppClaimTypes.TeamId, user.TeamId.Value.ToString(CultureInfo.InvariantCulture)));
+            identity.AddClaim(new Claim(AppClaimTypes.TeamId,
+                user.TeamId.Value.ToString(CultureInfo.InvariantCulture)));
         }
 
         return identity;

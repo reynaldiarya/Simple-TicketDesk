@@ -11,15 +11,19 @@
     <div class="page__headline">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
-                <li class="breadcrumb__item"><a asp-action="Index">Tickets</a></li>
+                <li class="breadcrumb__item">
+                    <a asp-controller="Home" asp-action="Index">Dashboard</a>
+                </li>
+                <li class="breadcrumb__item">
+                    <a asp-action="Index">Tickets</a>
+                </li>
                 <li class="breadcrumb__item" aria-current="page">@Model.TicketNumber</li>
             </ol>
         </nav>
         <div class="flex items-center flex-wrap gap-3">
             <h1 class="page__title">@Model.TicketNumber</h1>
-            <partial name="_StatusBadge" model="Model.Status" />
-            <partial name="_PriorityBadge" model="Model.Priority" />
+            <partial name="_StatusBadge" model="Model.Status"/>
+            <partial name="_PriorityBadge" model="Model.Priority"/>
             @if (Model.IsSlaBreached)
             {
                 <span class="badge badge--soft badge--danger">SLA breached</span>
@@ -30,21 +34,21 @@
     <div class="page__action">
         <a class="button button--ghost button--neutral" asp-action="Index">
             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 12H5m0 0l6 6m-6-6l6-6" />
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 12H5m0 0l6 6m-6-6l6-6"/>
             </svg>
             Back
         </a>
         <a class="button button--outline button--neutral" asp-action="Edit" asp-route-id="@Model.Id">
             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="1.5" d="m14.36 4.079l.927-.927a3.932 3.932 0 0 1 5.561 5.561l-.927.927m-5.56-5.561s.115 1.97 1.853 3.707C17.952 9.524 19.92 9.64 19.92 9.64m-5.56-5.561l-8.522 8.52c-.577.578-.866.867-1.114 1.185a6.6 6.6 0 0 0-.749 1.211c-.173.364-.302.752-.56 1.526l-1.094 3.281m17.6-10.162L11.4 18.16c-.577.577-.866.866-1.184 1.114a6.6 6.6 0 0 1-1.211.749c-.364.173-.751.302-1.526.56l-3.281 1.094m0 0l-.802.268a1.06 1.06 0 0 1-1.342-1.342l.268-.802m1.876 1.876l-1.876-1.876" />
+                <path fill="none" stroke="currentColor" stroke-width="1.5" d="m14.36 4.079l.927-.927a3.932 3.932 0 0 1 5.561 5.561l-.927.927m-5.56-5.561s.115 1.97 1.853 3.707C17.952 9.524 19.92 9.64 19.92 9.64m-5.56-5.561l-8.522 8.52c-.577.578-.866.867-1.114 1.185a6.6 6.6 0 0 0-.749 1.211c-.173.364-.302.752-.56 1.526l-1.094 3.281m17.6-10.162L11.4 18.16c-.577.577-.866.866-1.184 1.114a6.6 6.6 0 0 1-1.211.749c-.364.173-.751.302-1.526.56l-3.281 1.094m0 0l-.802.268a1.06 1.06 0 0 1-1.342-1.342l.268-.802m1.876 1.876l-1.876-1.876"/>
             </svg>
             Edit
         </a>
         <a class="button button--outline button--danger" asp-action="Delete" asp-route-id="@Model.Id">
             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" d="M20.5 6h-17m15.333 2.5l-.46 6.9c-.177 2.654-.265 3.981-1.13 4.79s-2.196.81-4.856.81h-.774c-2.66 0-3.991 0-4.856-.81c-.865-.809-.954-2.136-1.13-4.79l-.46-6.9M9.5 11l.5 5m4.5-5l-.5 5" />
-                    <path d="M6.5 6h.11a2 2 0 0 0 1.83-1.32l.034-.103l.097-.291c.083-.249.125-.373.18-.479a1.5 1.5 0 0 1 1.094-.788C9.962 3 10.093 3 10.355 3h3.29c.262 0 .393 0 .51.019a1.5 1.5 0 0 1 1.094.788c.055.106.097.23.18.479l.097.291A2 2 0 0 0 17.5 6" />
+                    <path stroke-linecap="round" d="M20.5 6h-17m15.333 2.5l-.46 6.9c-.177 2.654-.265 3.981-1.13 4.79s-2.196.81-4.856.81h-.774c-2.66 0-3.991 0-4.856-.81c-.865-.809-.954-2.136-1.13-4.79l-.46-6.9M9.5 11l.5 5m4.5-5l-.5 5"/>
+                    <path d="M6.5 6h.11a2 2 0 0 0 1.83-1.32l.034-.103l.097-.291c.083-.249.125-.373.18-.479a1.5 1.5 0 0 1 1.094-.788C9.962 3 10.093 3 10.355 3h3.29c.262 0 .393 0 .51.019a1.5 1.5 0 0 1 1.094.788c.055.106.097.23.18.479l.097.291A2 2 0 0 0 17.5 6"/>
                 </g>
             </svg>
             Delete
@@ -53,383 +57,383 @@
 </header>
 
 <div class="page__body">
-    <section class="page__section">
-        <div class="grid grid-cols-12 gap-4">
-            <div class="col-span-12 lg:col-span-8">
-                <div class="flex flex-col gap-3">
-                    <div class="card">
-                        <div class="card__header">
-                            <span class="card__title">Description</span>
-                        </div>
-                        <div class="card__body">
-                            <p class="app-description">@Model.Description</p>
+<section class="page__section">
+<div class="grid grid-cols-12 gap-4">
+<div class="col-span-12 lg:col-span-8">
+    <div class="flex flex-col gap-3">
+        <div class="card">
+            <div class="card__header">
+                <span class="card__title">Description</span>
+            </div>
+            <div class="card__body">
+                <p class="app-description">@Model.Description</p>
 
-                            @if (Model.Attachments.Count > 0)
-                            {
-                                <div class="app-attachment-list">
-                                    <span class="text-muted-foreground">Attachments</span>
-                                    @foreach (var attachment in Model.Attachments)
-                                    {
-                                        <a class="app-attachment" asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id">
-                                            @attachment.FileName
-                                            <span class="text-muted-foreground">(@DisplayText.ToFileSize(attachment.SizeBytes))</span>
-                                        </a>
-                                    }
-                                </div>
-                            }
-                        </div>
+                @if (Model.Attachments.Count > 0)
+                {
+                    <div class="app-attachment-list">
+                        <span class="text-muted-foreground">Attachments</span>
+                        @foreach (var attachment in Model.Attachments)
+                        {
+                            <a class="app-attachment" asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id">
+                                @attachment.FileName
+                                <span class="text-muted-foreground">(@DisplayText.ToFileSize(attachment.SizeBytes))</span>
+                            </a>
+                        }
                     </div>
+                }
+            </div>
+        </div>
 
-                    <div class="card">
-                        <div class="card__header">
-                            <span class="card__title">Conversation</span>
-                        </div>
-                        <div class="card__body">
-                            @if (Model.Comments.Count == 0)
-                            {
-                                <p class="text-muted-foreground">No replies or internal notes yet.</p>
-                            }
-                            else
-                            {
-                                <div class="app-timeline">
-                                    @foreach (var comment in Model.Comments)
+        <div class="card">
+            <div class="card__header">
+                <span class="card__title">Conversation</span>
+            </div>
+            <div class="card__body">
+                @if (Model.Comments.Count == 0)
+                {
+                    <p class="text-muted-foreground">No replies or internal notes yet.</p>
+                }
+                else
+                {
+                    <div class="app-timeline">
+                        @foreach (var comment in Model.Comments)
+                        {
+                            <article class="app-timeline__item @(comment.IsInternal ? "app-timeline__item--internal" : string.Empty)">
+                                <div class="flex items-center flex-wrap gap-2">
+                                    <span class="font-medium">@comment.AuthorName</span>
+                                    @if (comment.IsInternal)
                                     {
-                                        <article class="app-timeline__item @(comment.IsInternal ? "app-timeline__item--internal" : string.Empty)">
-                                            <div class="flex items-center flex-wrap gap-2">
-                                                <span class="font-medium">@comment.AuthorName</span>
-                                                @if (comment.IsInternal)
-                                                {
-                                                    <span class="badge badge--warning badge--soft">Internal note</span>
-                                                }
-                                                <span class="text-muted-foreground">
-                                                    <time datetime="@comment.CreatedAt.ToString("O")">@comment.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
-                                                </span>
-                                            </div>
-                                            <p class="app-description">@comment.Body</p>
-                                            @if (comment.Attachments.Count > 0)
-                                            {
-                                                <div class="app-attachment-list">
-                                                    @foreach (var attachment in comment.Attachments)
-                                                    {
-                                                        <a class="app-attachment" asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id">
-                                                            @attachment.FileName
-                                                            <span class="text-muted-foreground">(@DisplayText.ToFileSize(attachment.SizeBytes))</span>
-                                                        </a>
-                                                    }
-                                                </div>
-                                            }
-                                        </article>
+                                        <span class="badge badge--warning badge--soft">Internal note</span>
                                     }
+                                    <span class="text-muted-foreground">
+                                        <time datetime="@comment.CreatedAt.ToString("O")">@comment.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                                    </span>
                                 </div>
-                            }
-                        </div>
-                    </div>
-
-                    @if (Model.IsStaff)
-                    {
-                        <div class="card">
-                            <div class="card__header">
-                                <span class="card__title">Audit trail</span>
-                            </div>
-                            <div class="card__body">
-                                @if (Model.AuditLogs.Count == 0)
+                                <p class="app-description">@comment.Body</p>
+                                @if (comment.Attachments.Count > 0)
                                 {
-                                    <p class="text-muted-foreground">No workflow changes recorded yet.</p>
-                                }
-                                else
-                                {
-                                    <div class="app-timeline">
-                                        @foreach (var entry in Model.AuditLogs)
+                                    <div class="app-attachment-list">
+                                        @foreach (var attachment in comment.Attachments)
                                         {
-                                            <article class="app-timeline__item">
-                                                <div class="flex items-center flex-wrap gap-2">
-                                                    <span class="badge badge--soft @entry.Action.ToBadgeClass()">@entry.Action.ToLabel()</span>
-                                                    <span class="font-medium">@entry.ActorName</span>
-                                                    <span class="text-muted-foreground">
-                                                        <time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("dd MMM yyyy HH:mm:ss")</time>
-                                                    </span>
-                                                </div>
-                                                <p class="app-description">
-                                                    <span class="text-muted-foreground">@entry.OldValue</span>
-                                                    <span aria-hidden="true">&rarr;</span>
-                                                    <span class="sr-only">changed to</span>
-                                                    <span class="font-medium">@entry.NewValue</span>
-                                                </p>
-                                            </article>
+                                            <a class="app-attachment" asp-controller="Attachments" asp-action="Download" asp-route-id="@attachment.Id">
+                                                @attachment.FileName
+                                                <span class="text-muted-foreground">(@DisplayText.ToFileSize(attachment.SizeBytes))</span>
+                                            </a>
                                         }
                                     </div>
                                 }
-                            </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (Model.IsStaff)
+        {
+            <div class="card">
+                <div class="card__header">
+                    <span class="card__title">Audit trail</span>
+                </div>
+                <div class="card__body">
+                    @if (Model.AuditLogs.Count == 0)
+                    {
+                        <p class="text-muted-foreground">No workflow changes recorded yet.</p>
+                    }
+                    else
+                    {
+                        <div class="app-timeline">
+                            @foreach (var entry in Model.AuditLogs)
+                            {
+                                <article class="app-timeline__item">
+                                    <div class="flex items-center flex-wrap gap-2">
+                                        <span class="badge badge--soft @entry.Action.ToBadgeClass()">@entry.Action.ToLabel()</span>
+                                        <span class="font-medium">@entry.ActorName</span>
+                                        <span class="text-muted-foreground">
+                                            <time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("dd MMM yyyy HH:mm:ss")</time>
+                                        </span>
+                                    </div>
+                                    <p class="app-description">
+                                        <span class="text-muted-foreground">@entry.OldValue</span>
+                                        <span aria-hidden="true">&rarr;</span>
+                                        <span class="sr-only">changed to</span>
+                                        <span class="font-medium">@entry.NewValue</span>
+                                    </p>
+                                </article>
+                            }
                         </div>
                     }
-
-                    <div class="card">
-                        <div class="card__header">
-                            <span class="card__title">@(Model.CanAddInternalNote ? "Reply or internal note" : "Reply")</span>
-                        </div>
-                        <div class="card__body">
-                            @if (!Model.CanComment)
-                            {
-                                <div class="alert alert--info" role="status">
-                                    <div>
-                                        <p class="alert__title">Ticket is closed</p>
-                                        <p class="alert__description">Closed tickets cannot be replied to. Create a new ticket if you need further help.</p>
-                                    </div>
-                                </div>
-                            }
-                            else
-                            {
-                                <form asp-action="AddComment" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
-                                    @if (Model.IsStaff && Model.CannedResponses.Count > 0)
-                                    {
-                                        <div class="field">
-                                            <label for="canned-response-select" class="field__label">Canned response</label>
-                                            <div class="flex gap-2">
-                                                <select id="canned-response-select" class="select">
-                                                    <option value="">-- Choose a template --</option>
-                                                    @foreach (var canned in Model.CannedResponses)
-                                                    {
-                                                        <option value="@canned.Body">@canned.Title</option>
-                                                    }
-                                                </select>
-                                                <button type="button" id="insert-canned-response" class="button button--outline button--neutral">Insert</button>
-                                            </div>
-                                            <span class="field__helper">Fills the message box with the selected template; you can edit it before posting.</span>
-                                        </div>
-                                    }
-
-                                    <div class="field">
-                                        <label for="comment-body" class="field__label">@(Model.CanAddInternalNote ? "Message" : "Reply")</label>
-                                        <textarea id="comment-body" name="Body" class="textarea" rows="4" required maxlength="4000" placeholder="Write your message"></textarea>
-                                    </div>
-
-                                    @if (Model.CanAddInternalNote)
-                                    {
-                                        <label class="flex items-center gap-2">
-                                            <input type="checkbox" name="IsInternal" value="true" />
-                                            <span>Internal note (only visible to agents and admins)</span>
-                                        </label>
-                                    }
-
-                                    <div class="field">
-                                        <label for="comment-files" class="field__label">Attachments</label>
-                                        <input id="comment-files" type="file" name="Files" class="input" multiple
-                                               accept="@acceptTypes" />
-                                        <span class="field__helper">Up to @attachmentOptions.MaxFilesPerUpload files; each file must be @DisplayText.ToFileSize(attachmentOptions.MaxFileSizeBytes) or smaller. Allowed types: @DisplayText.ToExtensionList(attachmentOptions.AllowedExtensions).</span>
-                                    </div>
-
-                                    <div>
-                                        <button type="submit" class="button button--primary">Post</button>
-                                    </div>
-                                </form>
-                            }
-                        </div>
-                    </div>
                 </div>
             </div>
+        }
 
-            <div class="col-span-12 lg:col-span-4">
-                <div class="flex flex-col gap-3">
-                    <div class="card">
-                        <div class="card__header">
-                            <span class="card__title">Ticket information</span>
-                        </div>
-                        <div class="card__body">
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">Status</span>
-                                <partial name="_StatusBadge" model="Model.Status" />
-                            </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">Priority</span>
-                                <partial name="_PriorityBadge" model="Model.Priority" />
-                            </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">Category</span>
-                                <span class="font-medium">@Model.CategoryName</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">Team</span>
-                                <span class="font-medium">@(Model.TeamName ?? "General queue")</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">Created by</span>
-                                <span class="font-medium">@Model.CreatedByName</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">Assigned agent</span>
-                                <span class="font-medium">@(Model.AssignedAgentName ?? "Unassigned")</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">Created (UTC)</span>
-                                <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
-                            </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">Updated (UTC)</span>
-                                <time datetime="@Model.UpdatedAt.ToString("O")">@Model.UpdatedAt.ToString("dd MMM yyyy HH:mm")</time>
-                            </div>
-                            @if (Model.FirstResponseDueAt.HasValue)
-                            {
-                                <div class="flex items-center justify-between gap-4">
-                                    <span class="text-muted-foreground">First response due (UTC)</span>
-                                    <time datetime="@Model.FirstResponseDueAt.Value.ToString("O")">@Model.FirstResponseDueAt.Value.ToString("dd MMM yyyy HH:mm")</time>
-                                </div>
-                            }
-                            @if (Model.FirstRespondedAt.HasValue)
-                            {
-                                <div class="flex items-center justify-between gap-4">
-                                    <span class="text-muted-foreground">First responded (UTC)</span>
-                                    <time datetime="@Model.FirstRespondedAt.Value.ToString("O")">@Model.FirstRespondedAt.Value.ToString("dd MMM yyyy HH:mm")</time>
-                                </div>
-                            }
-                            @if (Model.ResolutionDueAt.HasValue)
-                            {
-                                <div class="flex items-center justify-between gap-4">
-                                    <span class="text-muted-foreground">Resolution due (UTC)</span>
-                                    <time datetime="@Model.ResolutionDueAt.Value.ToString("O")">@Model.ResolutionDueAt.Value.ToString("dd MMM yyyy HH:mm")</time>
-                                </div>
-                            }
-                            @if (Model.ResolvedAt.HasValue)
-                            {
-                                <div class="flex items-center justify-between gap-4">
-                                    <span class="text-muted-foreground">Resolved (UTC)</span>
-                                    <time datetime="@Model.ResolvedAt.Value.ToString("O")">@Model.ResolvedAt.Value.ToString("dd MMM yyyy HH:mm")</time>
-                                </div>
-                            }
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-muted-foreground">SLA</span>
-                                @if (Model.IsSlaBreached)
-                                {
-                                    <span class="badge badge--soft badge--danger">Breached @(Model.SlaBreachedAt.HasValue ? Model.SlaBreachedAt.Value.ToString("dd MMM HH:mm") : string.Empty)</span>
-                                }
-                                else
-                                {
-                                    <span class="badge badge--soft badge--success">Within SLA</span>
-                                }
-                            </div>
+        <div class="card">
+            <div class="card__header">
+                <span class="card__title">@(Model.CanAddInternalNote ? "Reply or internal note" : "Reply")</span>
+            </div>
+            <div class="card__body">
+                @if (!Model.CanComment)
+                {
+                    <div class="alert alert--info" role="status">
+                        <div>
+                            <p class="alert__title">Ticket is closed</p>
+                            <p class="alert__description">Closed tickets cannot be replied to. Create a new ticket if you need further help.</p>
                         </div>
                     </div>
-
-                    @if (Model.Survey is not null)
-                    {
-                        <div class="card">
-                            <div class="card__header">
-                                <span class="card__title">Customer satisfaction</span>
-                            </div>
-                            <div class="card__body">
-                                <div class="flex items-center justify-between gap-4">
-                                    <span class="text-muted-foreground">Rating</span>
-                                    <span class="badge badge--soft badge--success">@Model.Survey.Rating / 5</span>
-                                </div>
-                                @if (!string.IsNullOrWhiteSpace(Model.Survey.Comment))
-                                {
-                                    <p class="app-description">@Model.Survey.Comment</p>
-                                }
-                                <p class="text-xs text-muted-foreground">
-                                    Submitted by @Model.Survey.CustomerName on
-                                    <time datetime="@Model.Survey.SubmittedAt.ToString("O")">@Model.Survey.SubmittedAt.ToString("dd MMM yyyy HH:mm")</time> UTC
-                                </p>
-                            </div>
-                        </div>
-                    }
-                    else if (Model.CanSubmitSurvey)
-                    {
-                        <div class="card">
-                            <div class="card__header">
-                                <span class="card__title">Rate your support experience</span>
-                            </div>
-                            <div class="card__body">
-                                <form asp-action="SubmitSurvey" asp-route-id="@Model.Id" method="post" class="flex flex-col gap-3">
-                                    <div class="field">
-                                        <label for="survey-rating" class="field__label">Rating (1 = very dissatisfied, 5 = very satisfied)</label>
-                                        <select id="survey-rating" name="Rating" class="select" required>
-                                            <option value="">-- Select a rating --</option>
-                                            <option value="5">5 - Very satisfied</option>
-                                            <option value="4">4 - Satisfied</option>
-                                            <option value="3">3 - Neutral</option>
-                                            <option value="2">2 - Dissatisfied</option>
-                                            <option value="1">1 - Very dissatisfied</option>
-                                        </select>
-                                    </div>
-                                    <div class="field">
-                                        <label for="survey-comment" class="field__label">Comments (optional)</label>
-                                        <textarea id="survey-comment" name="Comment" class="textarea" rows="3" maxlength="1000" placeholder="Tell us about your experience"></textarea>
-                                    </div>
-                                    <button type="submit" class="button button--primary w-full">Submit feedback</button>
-                                </form>
-                            </div>
-                        </div>
-                    }
-                    else if (Model.IsStaff && Model.Status == TicketStatus.Closed && Model.Survey is null)
-                    {
-                        <div class="card">
-                            <div class="card__header">
-                                <span class="card__title">Customer satisfaction</span>
-                            </div>
-                            <div class="card__body">
-                                <p class="text-muted-foreground">The customer has not submitted feedback for this closed ticket yet.</p>
-                            </div>
-                        </div>
-                    }
-
-                    @if (Model.CanTakeTicket || Model.CanAssign || Model.AllowedNextStatuses.Count > 0)
-                    {
-                        <div class="card">
-                            <div class="card__header">
-                                <span class="card__title">Workflow</span>
-                            </div>
-                            <div class="card__body">
-                                <div class="flex flex-col gap-3">
-                                    @if (Model.CanTakeTicket)
-                                    {
-                                        <form asp-action="Take" asp-route-id="@Model.Id" method="post">
-                                            <button type="submit" class="button button--primary w-full">Take ticket</button>
-                                        </form>
-                                    }
-
-                                    @if (Model.CanAssign)
-                                    {
-                                        <form asp-action="AssignAgent" asp-route-id="@Model.Id" method="post" class="flex flex-col gap-2">
-                                            <label for="assign-agent" class="field__label">Assign to agent</label>
-                                            <select id="assign-agent" name="agentUserId" class="select" required>
-                                                <option value="">-- Select an agent --</option>
-                                                @foreach (var agent in Model.AssignableAgents)
-                                                {
-                                                    <option value="@agent.Id" selected="@(agent.Id == Model.AssignedAgentId)">@agent.FullName</option>
-                                                }
-                                            </select>
-                                            <button type="submit" class="button button--outline button--neutral">Assign</button>
-                                        </form>
-                                    }
-                                    else if (Model.IsAssignedToCurrentUser)
-                                    {
-                                        <p class="text-muted-foreground">You are the assigned agent for this ticket.</p>
-                                    }
-
-                                    @foreach (var nextStatus in Model.AllowedNextStatuses)
-                                    {
-                                        var actionLabel = nextStatus switch
+                }
+                else
+                {
+                    <form asp-action="AddComment" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
+                        @if (Model.IsStaff && Model.CannedResponses.Count > 0)
+                        {
+                            <div class="field">
+                                <label for="canned-response-select" class="field__label">Canned response</label>
+                                <div class="flex gap-2">
+                                    <select id="canned-response-select" class="select">
+                                        <option value="">-- Choose a template --</option>
+                                        @foreach (var canned in Model.CannedResponses)
                                         {
-                                            TicketStatus.InProgress when Model.Status == TicketStatus.Open => "Start progress",
-                                            TicketStatus.InProgress when Model.Status == TicketStatus.Resolved => "Reopen ticket",
-                                            TicketStatus.WaitingForCustomer => "Wait for customer",
-                                            TicketStatus.Resolved => "Resolve ticket",
-                                            TicketStatus.Closed => "Close ticket",
-                                            TicketStatus.InProgress => "Move to In Progress",
-                                            _ => $"Change to {nextStatus.ToLabel()}"
-                                        };
-                                        <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
-                                            <input type="hidden" name="newStatus" value="@((int)nextStatus)" />
-                                            <button type="submit" class="button button--outline button--neutral w-full">@actionLabel</button>
-                                        </form>
-                                    }
+                                            <option value="@canned.Body">@canned.Title</option>
+                                        }
+                                    </select>
+                                    <button type="button" id="insert-canned-response" class="button button--outline button--neutral">Insert</button>
                                 </div>
+                                <span class="field__helper">Fills the message box with the selected template; you can edit it before posting.</span>
                             </div>
+                        }
+
+                        <div class="field">
+                            <label for="comment-body" class="field__label">@(Model.CanAddInternalNote ? "Message" : "Reply")</label>
+                            <textarea id="comment-body" name="Body" class="textarea" rows="4" required maxlength="4000" placeholder="Write your message"></textarea>
                         </div>
+
+                        @if (Model.CanAddInternalNote)
+                        {
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" name="IsInternal" value="true"/>
+                                <span>Internal note (only visible to agents and admins)</span>
+                            </label>
+                        }
+
+                        <div class="field">
+                            <label for="comment-files" class="field__label">Attachments</label>
+                            <input id="comment-files" type="file" name="Files" class="input" multiple
+                                   accept="@acceptTypes"/>
+                            <span class="field__helper">Up to @attachmentOptions.MaxFilesPerUpload files; each file must be @DisplayText.ToFileSize(attachmentOptions.MaxFileSizeBytes) or smaller. Allowed types: @DisplayText.ToExtensionList(attachmentOptions.AllowedExtensions).</span>
+                        </div>
+
+                        <div>
+                            <button type="submit" class="button button--primary">Post</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-span-12 lg:col-span-4">
+    <div class="flex flex-col gap-3">
+        <div class="card">
+            <div class="card__header">
+                <span class="card__title">Ticket information</span>
+            </div>
+            <div class="card__body">
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">Status</span>
+                    <partial name="_StatusBadge" model="Model.Status"/>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">Priority</span>
+                    <partial name="_PriorityBadge" model="Model.Priority"/>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">Category</span>
+                    <span class="font-medium">@Model.CategoryName</span>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">Team</span>
+                    <span class="font-medium">@(Model.TeamName ?? "General queue")</span>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">Created by</span>
+                    <span class="font-medium">@Model.CreatedByName</span>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">Assigned agent</span>
+                    <span class="font-medium">@(Model.AssignedAgentName ?? "Unassigned")</span>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">Created (UTC)</span>
+                    <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">Updated (UTC)</span>
+                    <time datetime="@Model.UpdatedAt.ToString("O")">@Model.UpdatedAt.ToString("dd MMM yyyy HH:mm")</time>
+                </div>
+                @if (Model.FirstResponseDueAt.HasValue)
+                {
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-muted-foreground">First response due (UTC)</span>
+                        <time datetime="@Model.FirstResponseDueAt.Value.ToString("O")">@Model.FirstResponseDueAt.Value.ToString("dd MMM yyyy HH:mm")</time>
+                    </div>
+                }
+                @if (Model.FirstRespondedAt.HasValue)
+                {
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-muted-foreground">First responded (UTC)</span>
+                        <time datetime="@Model.FirstRespondedAt.Value.ToString("O")">@Model.FirstRespondedAt.Value.ToString("dd MMM yyyy HH:mm")</time>
+                    </div>
+                }
+                @if (Model.ResolutionDueAt.HasValue)
+                {
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-muted-foreground">Resolution due (UTC)</span>
+                        <time datetime="@Model.ResolutionDueAt.Value.ToString("O")">@Model.ResolutionDueAt.Value.ToString("dd MMM yyyy HH:mm")</time>
+                    </div>
+                }
+                @if (Model.ResolvedAt.HasValue)
+                {
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-muted-foreground">Resolved (UTC)</span>
+                        <time datetime="@Model.ResolvedAt.Value.ToString("O")">@Model.ResolvedAt.Value.ToString("dd MMM yyyy HH:mm")</time>
+                    </div>
+                }
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-muted-foreground">SLA</span>
+                    @if (Model.IsSlaBreached)
+                    {
+                        <span class="badge badge--soft badge--danger">Breached @(Model.SlaBreachedAt.HasValue ? Model.SlaBreachedAt.Value.ToString("dd MMM HH:mm") : string.Empty)</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge--soft badge--success">Within SLA</span>
                     }
                 </div>
             </div>
         </div>
-    </section>
+
+        @if (Model.Survey is not null)
+        {
+            <div class="card">
+                <div class="card__header">
+                    <span class="card__title">Customer satisfaction</span>
+                </div>
+                <div class="card__body">
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-muted-foreground">Rating</span>
+                        <span class="badge badge--soft badge--success">@Model.Survey.Rating / 5</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Survey.Comment))
+                    {
+                        <p class="app-description">@Model.Survey.Comment</p>
+                    }
+                    <p class="text-xs text-muted-foreground">
+                        Submitted by @Model.Survey.CustomerName on
+                        <time datetime="@Model.Survey.SubmittedAt.ToString("O")">@Model.Survey.SubmittedAt.ToString("dd MMM yyyy HH:mm")</time> UTC
+                    </p>
+                </div>
+            </div>
+        }
+        else if (Model.CanSubmitSurvey)
+        {
+            <div class="card">
+                <div class="card__header">
+                    <span class="card__title">Rate your support experience</span>
+                </div>
+                <div class="card__body">
+                    <form asp-action="SubmitSurvey" asp-route-id="@Model.Id" method="post" class="flex flex-col gap-3">
+                        <div class="field">
+                            <label for="survey-rating" class="field__label">Rating (1 = very dissatisfied, 5 = very satisfied)</label>
+                            <select id="survey-rating" name="Rating" class="select" required>
+                                <option value="">-- Select a rating --</option>
+                                <option value="5">5 - Very satisfied</option>
+                                <option value="4">4 - Satisfied</option>
+                                <option value="3">3 - Neutral</option>
+                                <option value="2">2 - Dissatisfied</option>
+                                <option value="1">1 - Very dissatisfied</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="survey-comment" class="field__label">Comments (optional)</label>
+                            <textarea id="survey-comment" name="Comment" class="textarea" rows="3" maxlength="1000" placeholder="Tell us about your experience"></textarea>
+                        </div>
+                        <button type="submit" class="button button--primary w-full">Submit feedback</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (Model.IsStaff && Model.Status == TicketStatus.Closed && Model.Survey is null)
+        {
+            <div class="card">
+                <div class="card__header">
+                    <span class="card__title">Customer satisfaction</span>
+                </div>
+                <div class="card__body">
+                    <p class="text-muted-foreground">The customer has not submitted feedback for this closed ticket yet.</p>
+                </div>
+            </div>
+        }
+
+        @if (Model.CanTakeTicket || Model.CanAssign || Model.AllowedNextStatuses.Count > 0)
+        {
+            <div class="card">
+                <div class="card__header">
+                    <span class="card__title">Workflow</span>
+                </div>
+                <div class="card__body">
+                    <div class="flex flex-col gap-3">
+                        @if (Model.CanTakeTicket)
+                        {
+                            <form asp-action="Take" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="button button--primary w-full">Take ticket</button>
+                            </form>
+                        }
+
+                        @if (Model.CanAssign)
+                        {
+                            <form asp-action="AssignAgent" asp-route-id="@Model.Id" method="post" class="flex flex-col gap-2">
+                                <label for="assign-agent" class="field__label">Assign to agent</label>
+                                <select id="assign-agent" name="agentUserId" class="select" required>
+                                    <option value="">-- Select an agent --</option>
+                                    @foreach (var agent in Model.AssignableAgents)
+                                    {
+                                        <option value="@agent.Id" selected="@(agent.Id == Model.AssignedAgentId)">@agent.FullName</option>
+                                    }
+                                </select>
+                                <button type="submit" class="button button--outline button--neutral">Assign</button>
+                            </form>
+                        }
+                        else if (Model.IsAssignedToCurrentUser)
+                        {
+                            <p class="text-muted-foreground">You are the assigned agent for this ticket.</p>
+                        }
+
+                        @foreach (var nextStatus in Model.AllowedNextStatuses)
+                        {
+                            var actionLabel = nextStatus switch
+                            {
+                                TicketStatus.InProgress when Model.Status == TicketStatus.Open => "Start progress",
+                                TicketStatus.InProgress when Model.Status == TicketStatus.Resolved => "Reopen ticket",
+                                TicketStatus.WaitingForCustomer => "Wait for customer",
+                                TicketStatus.Resolved => "Resolve ticket",
+                                TicketStatus.Closed => "Close ticket",
+                                TicketStatus.InProgress => "Move to In Progress",
+                                _ => $"Change to {nextStatus.ToLabel()}"
+                            };
+                            <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+                                <input type="hidden" name="newStatus" value="@((int)nextStatus)"/>
+                                <button type="submit" class="button button--outline button--neutral w-full">@actionLabel</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+</div>
+</section>
 </div>
 
 @section Scripts {

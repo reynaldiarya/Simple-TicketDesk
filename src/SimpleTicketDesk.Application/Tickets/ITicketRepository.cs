@@ -7,7 +7,8 @@ namespace SimpleTicketDesk.Application.Tickets;
 // Ticket data-access contract; kept separate so the service has no knowledge of EF Core/PostgreSQL (similar to a Laravel repository).
 public interface ITicketRepository
 {
-    Task<PagedResult<TicketListItemDto>> GetPagedAsync(TicketFilter filter, TicketVisibility visibility, CancellationToken cancellationToken);
+    Task<PagedResult<TicketListItemDto>> GetPagedAsync(TicketFilter filter, TicketVisibility visibility,
+        CancellationToken cancellationToken);
 
     Task<TicketDetailsDto?> GetDetailsAsync(int id, TicketVisibility visibility, CancellationToken cancellationToken);
 

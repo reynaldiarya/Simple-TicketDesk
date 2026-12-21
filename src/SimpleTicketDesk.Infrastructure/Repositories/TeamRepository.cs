@@ -57,7 +57,8 @@ public sealed class TeamRepository : ITeamRepository
 
     public async Task<bool> IsInUseAsync(int teamId, CancellationToken cancellationToken)
     {
-        if (await _dbContext.Categories.AsNoTracking().AnyAsync(category => category.TeamId == teamId, cancellationToken))
+        if (await _dbContext.Categories.AsNoTracking()
+                .AnyAsync(category => category.TeamId == teamId, cancellationToken))
         {
             return true;
         }
@@ -68,7 +69,8 @@ public sealed class TeamRepository : ITeamRepository
         }
 
         // IgnoreQueryFilters is required: soft-deleted tickets still hold the foreign key.
-        return await _dbContext.Tickets.IgnoreQueryFilters().AnyAsync(ticket => ticket.TeamId == teamId, cancellationToken);
+        return await _dbContext.Tickets.IgnoreQueryFilters()
+            .AnyAsync(ticket => ticket.TeamId == teamId, cancellationToken);
     }
 
     public Task AddAsync(Team team, CancellationToken cancellationToken)

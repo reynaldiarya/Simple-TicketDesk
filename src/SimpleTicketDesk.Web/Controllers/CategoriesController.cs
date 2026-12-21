@@ -79,7 +79,8 @@ public class CategoriesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, CategoryFormViewModel model, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Edit(int id, CategoryFormViewModel model,
+        CancellationToken cancellationToken = default)
     {
         model.Id = id;
 
@@ -89,7 +90,8 @@ public class CategoriesController : Controller
             return View(model);
         }
 
-        var result = await _categoryService.UpdateAsync(id, model.Name, model.IsActive, model.TeamId, cancellationToken);
+        var result =
+            await _categoryService.UpdateAsync(id, model.Name, model.IsActive, model.TeamId, cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Category could not be updated.");

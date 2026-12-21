@@ -68,7 +68,8 @@ public sealed class TicketAutomationService : ITicketAutomationService
             escalatedCount++;
         }
 
-        var autoCloseDays = double.IsFinite(_options.ResolvedAutoCloseAfterDays) && _options.ResolvedAutoCloseAfterDays > 0
+        var autoCloseDays = double.IsFinite(_options.ResolvedAutoCloseAfterDays) &&
+                            _options.ResolvedAutoCloseAfterDays > 0
             ? _options.ResolvedAutoCloseAfterDays
             : DefaultAutoCloseDays;
         var cutoff = now.AddDays(-autoCloseDays);

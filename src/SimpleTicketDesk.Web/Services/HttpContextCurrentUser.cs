@@ -24,7 +24,8 @@ public sealed class HttpContextCurrentUser : ICurrentUser
 
     public string? FullName => IsAuthenticated ? Principal?.FindFirstValue(AppClaimTypes.FullName) : null;
 
-    public string? Email => IsAuthenticated ? Principal?.FindFirstValue(ClaimTypes.Email) ?? Principal?.Identity?.Name : null;
+    public string? Email =>
+        IsAuthenticated ? Principal?.FindFirstValue(ClaimTypes.Email) ?? Principal?.Identity?.Name : null;
 
     public int? TeamId
     {

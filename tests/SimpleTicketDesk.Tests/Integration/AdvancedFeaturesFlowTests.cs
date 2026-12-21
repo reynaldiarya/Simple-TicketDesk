@@ -25,7 +25,8 @@ public sealed class AdvancedFeaturesFlowTests
     public async Task CannedResponses_AdminCreates_AgentSeesPicker_CustomerDoesNot()
     {
         var templateTitle = "Request error details " + Guid.NewGuid().ToString("N");
-        var templateBody = "Please reply with the exact error message and when it started. " + Guid.NewGuid().ToString("N");
+        var templateBody = "Please reply with the exact error message and when it started. " +
+                           Guid.NewGuid().ToString("N");
 
         using var admin = _fixture.Factory.CreateHttpClient();
         await admin.LoginAsync(TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
@@ -41,7 +42,8 @@ public sealed class AdvancedFeaturesFlowTests
             },
             createToken);
         Assert.Equal(HttpStatusCode.Redirect, createResponse.StatusCode);
-        Assert.EndsWith("/CannedResponses", createResponse.Headers.Location?.ToString() ?? string.Empty, StringComparison.Ordinal);
+        Assert.EndsWith("/CannedResponses", createResponse.Headers.Location?.ToString() ?? string.Empty,
+            StringComparison.Ordinal);
 
         var customerEmail = HttpTestExtensions.UniqueEmail("canned-customer");
         using var customer = _fixture.Factory.CreateHttpClient();
@@ -55,7 +57,8 @@ public sealed class AdvancedFeaturesFlowTests
             TicketPriority.Medium);
 
         // Customers never receive staff reply templates or the picker.
-        var customerDetails = await (await customer.GetAsync($"/Tickets/Details/{ticketId}")).Content.ReadAsStringAsync();
+        var customerDetails =
+            await (await customer.GetAsync($"/Tickets/Details/{ticketId}")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("Canned response", customerDetails);
         Assert.DoesNotContain(templateTitle, customerDetails);
 
@@ -163,7 +166,8 @@ public sealed class AdvancedFeaturesFlowTests
             var categoryService = scope.ServiceProvider.GetRequiredService<ICategoryService>();
 
             var teamA = await teamService.CreateAsync(teamAName, "Handles network tickets.", isActive: true);
-            var teamB = await teamService.CreateAsync("Billing Team " + suffix, "Handles billing tickets.", isActive: true);
+            var teamB = await teamService.CreateAsync("Billing Team " + suffix, "Handles billing tickets.",
+                isActive: true);
             Assert.True(teamA.Succeeded, teamA.Error);
             Assert.True(teamB.Succeeded, teamB.Error);
             teamAId = teamA.Value;
@@ -171,7 +175,8 @@ public sealed class AdvancedFeaturesFlowTests
 
             var categoryA = await categoryService.CreateAsync("Network Category " + suffix, isActive: true, teamAId);
             var categoryB = await categoryService.CreateAsync("Billing Category " + suffix, isActive: true, teamBId);
-            var categoryGeneral = await categoryService.CreateAsync("General Category " + suffix, isActive: true, teamId: null);
+            var categoryGeneral =
+                await categoryService.CreateAsync("General Category " + suffix, isActive: true, teamId: null);
             Assert.True(categoryA.Succeeded, categoryA.Error);
             Assert.True(categoryB.Succeeded, categoryB.Error);
             Assert.True(categoryGeneral.Succeeded, categoryGeneral.Error);
@@ -218,21 +223,24 @@ public sealed class AdvancedFeaturesFlowTests
 
         using var teamAAgent = _fixture.Factory.CreateHttpClient();
         await teamAAgent.LoginAsync(teamAAgentEmail, HttpTestExtensions.DefaultPassword);
-        var teamAQueue = await (await teamAAgent.GetAsync("/api/tickets?pageSize=100")).ReadJsonAsync<PagedResult<TicketListItemDto>>();
+        var teamAQueue = await (await teamAAgent.GetAsync("/api/tickets?pageSize=100"))
+            .ReadJsonAsync<PagedResult<TicketListItemDto>>();
         Assert.Contains(teamAQueue.Items, item => item.Id == ticketA);
         Assert.DoesNotContain(teamAQueue.Items, item => item.Id == ticketB);
         Assert.DoesNotContain(teamAQueue.Items, item => item.Id == ticketGeneral);
 
         using var teamBAgent = _fixture.Factory.CreateHttpClient();
         await teamBAgent.LoginAsync(teamBAgentEmail, HttpTestExtensions.DefaultPassword);
-        var teamBQueue = await (await teamBAgent.GetAsync("/api/tickets?pageSize=100")).ReadJsonAsync<PagedResult<TicketListItemDto>>();
+        var teamBQueue = await (await teamBAgent.GetAsync("/api/tickets?pageSize=100"))
+            .ReadJsonAsync<PagedResult<TicketListItemDto>>();
         Assert.Contains(teamBQueue.Items, item => item.Id == ticketB);
         Assert.DoesNotContain(teamBQueue.Items, item => item.Id == ticketA);
         Assert.DoesNotContain(teamBQueue.Items, item => item.Id == ticketGeneral);
 
         using var generalAgent = _fixture.Factory.CreateHttpClient();
         await generalAgent.LoginAsync(generalAgentEmail, HttpTestExtensions.DefaultPassword);
-        var generalQueue = await (await generalAgent.GetAsync("/api/tickets?pageSize=100")).ReadJsonAsync<PagedResult<TicketListItemDto>>();
+        var generalQueue = await (await generalAgent.GetAsync("/api/tickets?pageSize=100"))
+            .ReadJsonAsync<PagedResult<TicketListItemDto>>();
         Assert.Contains(generalQueue.Items, item => item.Id == ticketGeneral);
         Assert.DoesNotContain(generalQueue.Items, item => item.Id == ticketA);
         Assert.DoesNotContain(generalQueue.Items, item => item.Id == ticketB);
@@ -243,7 +251,8 @@ public sealed class AdvancedFeaturesFlowTests
 
         using var admin = _fixture.Factory.CreateHttpClient();
         await admin.LoginAsync(TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
-        var adminQueue = await (await admin.GetAsync("/api/tickets?pageSize=100")).ReadJsonAsync<PagedResult<TicketListItemDto>>();
+        var adminQueue = await (await admin.GetAsync("/api/tickets?pageSize=100"))
+            .ReadJsonAsync<PagedResult<TicketListItemDto>>();
         Assert.Contains(adminQueue.Items, item => item.Id == ticketA);
         Assert.Contains(adminQueue.Items, item => item.Id == ticketB);
         Assert.Contains(adminQueue.Items, item => item.Id == ticketGeneral);

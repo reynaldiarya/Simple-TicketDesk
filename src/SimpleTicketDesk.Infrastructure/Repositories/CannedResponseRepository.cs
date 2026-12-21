@@ -16,7 +16,8 @@ public sealed class CannedResponseRepository : ICannedResponseRepository
         _dbContext = dbContext;
     }
 
-    public async Task<IReadOnlyList<CannedResponseDto>> GetAllAsync(bool includeInactive, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<CannedResponseDto>> GetAllAsync(bool includeInactive,
+        CancellationToken cancellationToken)
     {
         var query = _dbContext.CannedResponses.AsNoTracking();
 

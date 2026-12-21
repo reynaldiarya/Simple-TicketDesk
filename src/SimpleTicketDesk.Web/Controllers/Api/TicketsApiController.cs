@@ -46,7 +46,8 @@ public sealed class TicketsApiController : ControllerBase
     [ProducesResponseType(typeof(TicketApiDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<TicketApiDetailsDto>> GetTicket(int id, CancellationToken cancellationToken = default)
+    public async Task<ActionResult<TicketApiDetailsDto>> GetTicket(int id,
+        CancellationToken cancellationToken = default)
     {
         var ticket = await _ticketService.GetDetailsAsync(id, cancellationToken);
         if (ticket is null)

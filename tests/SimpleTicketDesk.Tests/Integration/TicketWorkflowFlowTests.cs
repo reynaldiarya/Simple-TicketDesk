@@ -57,7 +57,8 @@ public sealed class TicketWorkflowFlowTests
         await agent.LoginAsync(agentEmail, HttpTestExtensions.DefaultPassword);
 
         // Agents see unassigned tickets in their queue and the queue-oriented dashboard.
-        var queue = await (await agent.GetAsync("/api/tickets?pageSize=100")).ReadJsonAsync<PagedResult<TicketListItemDto>>();
+        var queue = await (await agent.GetAsync("/api/tickets?pageSize=100"))
+            .ReadJsonAsync<PagedResult<TicketListItemDto>>();
         Assert.Contains(queue.Items, item => item.Id == ticketId);
 
         var agentDashboard = await (await agent.GetAsync("/")).Content.ReadAsStringAsync();
@@ -84,7 +85,8 @@ public sealed class TicketWorkflowFlowTests
         Assert.Contains(resolved.Comments, comment => comment.Body == replyBody && !comment.IsInternal);
 
         // Customer sees the reply and resolves the ticket by closing it.
-        var customerDetailsHtml = await (await customer.GetAsync($"/Tickets/Details/{ticketId}")).Content.ReadAsStringAsync();
+        var customerDetailsHtml =
+            await (await customer.GetAsync($"/Tickets/Details/{ticketId}")).Content.ReadAsStringAsync();
         Assert.Contains(replyBody, customerDetailsHtml);
         Assert.Contains("Close ticket", customerDetailsHtml);
 
@@ -94,7 +96,8 @@ public sealed class TicketWorkflowFlowTests
 
         // Closed is terminal: even a customer-driven transition attempt leaves the status unchanged.
         await customer.ChangeStatusAsync(ticketId, TicketStatus.InProgress);
-        var stillClosed = await (await customer.GetAsync($"/api/tickets/{ticketId}")).ReadJsonAsync<TicketApiDetailsDto>();
+        var stillClosed =
+            await (await customer.GetAsync($"/api/tickets/{ticketId}")).ReadJsonAsync<TicketApiDetailsDto>();
         Assert.Equal(TicketStatus.Closed, stillClosed.Status);
 
         var auditLogs = await (await agent.GetAsync($"/api/tickets/{ticketId}")).ReadJsonAsync<TicketApiDetailsDto>();
@@ -176,7 +179,8 @@ public sealed class TicketWorkflowFlowTests
             token);
         Assert.Equal(HttpStatusCode.Redirect, assignResponse.StatusCode);
 
-        var adminDetails = await (await admin.GetAsync($"/api/tickets/{ticketId}")).ReadJsonAsync<TicketApiDetailsDto>();
+        var adminDetails =
+            await (await admin.GetAsync($"/api/tickets/{ticketId}")).ReadJsonAsync<TicketApiDetailsDto>();
         Assert.Equal(agentId, adminDetails.AssignedAgentId);
         Assert.Equal("Dashboard Agent", adminDetails.AssignedAgentName);
         Assert.Contains(adminDetails.AuditLogs, entry =>
@@ -185,15 +189,18 @@ public sealed class TicketWorkflowFlowTests
             && entry.NewValue == "Dashboard Agent");
 
         // Admin's API list sees every ticket, while the customer still sees only their own.
-        var adminList = await (await admin.GetAsync("/api/tickets?pageSize=100")).ReadJsonAsync<PagedResult<TicketListItemDto>>();
+        var adminList = await (await admin.GetAsync("/api/tickets?pageSize=100"))
+            .ReadJsonAsync<PagedResult<TicketListItemDto>>();
         Assert.Contains(adminList.Items, item => item.Id == ticketId && item.AssignedAgentName == "Dashboard Agent");
 
         using var agent = _fixture.Factory.CreateHttpClient();
         await agent.LoginAsync(agentEmail, HttpTestExtensions.DefaultPassword);
-        var agentList = await (await agent.GetAsync("/api/tickets?pageSize=100")).ReadJsonAsync<PagedResult<TicketListItemDto>>();
+        var agentList = await (await agent.GetAsync("/api/tickets?pageSize=100"))
+            .ReadJsonAsync<PagedResult<TicketListItemDto>>();
         Assert.Contains(agentList.Items, item => item.Id == ticketId);
 
-        var customerList = await (await customer.GetAsync("/api/tickets?pageSize=100")).ReadJsonAsync<PagedResult<TicketListItemDto>>();
+        var customerList = await (await customer.GetAsync("/api/tickets?pageSize=100"))
+            .ReadJsonAsync<PagedResult<TicketListItemDto>>();
         Assert.Contains(customerList.Items, item => item.Id == ticketId);
     }
 }

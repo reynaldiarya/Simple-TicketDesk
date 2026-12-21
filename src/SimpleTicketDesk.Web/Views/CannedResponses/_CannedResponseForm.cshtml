@@ -3,7 +3,7 @@
 
 @if (Model.Id.HasValue)
 {
-    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Id"/>
 }
 
 <div asp-validation-summary="ModelOnly" class="app-validation-summary"></div>
@@ -17,7 +17,7 @@
             <div class="card__body">
                 <div class="field">
                     <label asp-for="Title" class="field__label"></label>
-                    <input asp-for="Title" class="input" autocomplete="off" placeholder="e.g. Request more details" />
+                    <input asp-for="Title" class="input" autocomplete="off" placeholder="e.g. Request more details"/>
                     <span asp-validation-for="Title" class="field__error"></span>
                 </div>
                 <div class="field">
@@ -37,7 +37,7 @@
             <div class="card__body">
                 <div class="field">
                     <div class="field__item">
-                        <input asp-for="IsActive" class="switch" role="switch" />
+                        <input asp-for="IsActive" class="switch" role="switch"/>
                         <label asp-for="IsActive" class="field__label"></label>
                     </div>
                     <p class="field__description">Inactive templates stay listed here but are hidden from the agent reply picker.</p>

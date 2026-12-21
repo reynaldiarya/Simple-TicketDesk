@@ -82,7 +82,8 @@ public class UsersController : Controller
             return View(await BuildFormModelAsync(user, model.Role, model.TeamId, cancellationToken));
         }
 
-        TempData["SuccessMessage"] = $"Role and team for {user.Email} updated successfully. Changes take effect the next time the user signs in.";
+        TempData["SuccessMessage"] =
+            $"Role and team for {user.Email} updated successfully. Changes take effect the next time the user signs in.";
         return RedirectToAction(nameof(Index));
     }
 

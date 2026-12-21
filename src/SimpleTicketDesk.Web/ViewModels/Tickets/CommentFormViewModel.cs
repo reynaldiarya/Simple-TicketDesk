@@ -10,8 +10,7 @@ public sealed class CommentFormViewModel
     [Display(Name = "Comment")]
     public string Body { get; set; } = string.Empty;
 
-    [Display(Name = "Internal note")]
-    public bool IsInternal { get; set; }
+    [Display(Name = "Internal note")] public bool IsInternal { get; set; }
 
     public List<IFormFile> Files { get; set; } = new();
 }

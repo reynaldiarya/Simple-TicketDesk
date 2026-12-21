@@ -34,7 +34,8 @@ public sealed class AuditLogRepository : IAuditLogRepository
         return await Project(query).ToListAsync(cancellationToken);
     }
 
-    public async Task<PagedResult<AuditLogDto>> GetPagedAsync(int page, int pageSize, CancellationToken cancellationToken)
+    public async Task<PagedResult<AuditLogDto>> GetPagedAsync(int page, int pageSize,
+        CancellationToken cancellationToken)
     {
         var query = _dbContext.AuditLogs.AsNoTracking();
         var totalCount = await query.CountAsync(cancellationToken);

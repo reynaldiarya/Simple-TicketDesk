@@ -114,8 +114,8 @@ public sealed class TicketNotificationService : ITicketNotificationService
         var oldLabel = TicketStatusMachine.GetDisplayName(oldStatus);
         var newLabel = TicketStatusMachine.GetDisplayName(newStatus);
         var isAutomaticClose = actorUserId is null
-            && oldStatus == TicketStatus.Resolved
-            && newStatus == TicketStatus.Closed;
+                               && oldStatus == TicketStatus.Resolved
+                               && newStatus == TicketStatus.Closed;
 
         // Notify the customer unless they performed the transition themselves.
         if (!string.Equals(ticket.CreatedByUserId, actorUserId, StringComparison.Ordinal))
@@ -178,7 +178,8 @@ public sealed class TicketNotificationService : ITicketNotificationService
         return allUsers.Where(user => user.Role == AppRoles.Admin).ToList();
     }
 
-    private async Task<IReadOnlyList<UserDto>> GetReplyStaffRecipientsAsync(Ticket ticket, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<UserDto>> GetReplyStaffRecipientsAsync(Ticket ticket,
+        CancellationToken cancellationToken)
     {
         if (!string.IsNullOrWhiteSpace(ticket.AssignedAgentId))
         {

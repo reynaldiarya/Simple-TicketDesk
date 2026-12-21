@@ -11,7 +11,8 @@ public sealed class SlaDefaultsTests
     [InlineData(TicketPriority.Medium, 8d, 48d)]
     [InlineData(TicketPriority.High, 4d, 24d)]
     [InlineData(TicketPriority.Urgent, 1d, 8d)]
-    public void For_ReturnsDefaultTargetsPerPriority(TicketPriority priority, double firstResponseHours, double resolutionHours)
+    public void For_ReturnsDefaultTargetsPerPriority(TicketPriority priority, double firstResponseHours,
+        double resolutionHours)
     {
         var result = SlaDefaults.For(priority);
 

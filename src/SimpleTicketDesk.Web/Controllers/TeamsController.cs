@@ -70,7 +70,8 @@ public class TeamsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, TeamFormViewModel model, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Edit(int id, TeamFormViewModel model,
+        CancellationToken cancellationToken = default)
     {
         model.Id = id;
 
@@ -79,7 +80,8 @@ public class TeamsController : Controller
             return View(model);
         }
 
-        var result = await _teamService.UpdateAsync(id, model.Name, model.Description, model.IsActive, cancellationToken);
+        var result =
+            await _teamService.UpdateAsync(id, model.Name, model.Description, model.IsActive, cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Team could not be updated.");

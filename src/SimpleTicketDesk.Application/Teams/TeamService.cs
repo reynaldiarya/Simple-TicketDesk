@@ -116,7 +116,8 @@ public sealed class TeamService : ITeamService
 
         if (await _teamRepository.IsInUseAsync(id, cancellationToken))
         {
-            return ServiceResult.Failure("Team cannot be deleted because it is still used by categories, tickets, or users.");
+            return ServiceResult.Failure(
+                "Team cannot be deleted because it is still used by categories, tickets, or users.");
         }
 
         _teamRepository.Remove(team);

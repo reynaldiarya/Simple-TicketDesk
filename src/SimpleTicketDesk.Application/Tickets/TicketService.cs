@@ -178,11 +178,11 @@ public sealed class TicketService : ITicketService
         // Survey visibility follows the ticket: creator and staff see submitted feedback; only the creator can submit it.
         var survey = await _surveyService.GetForTicketAsync(ticket.Id, cancellationToken);
         var canSubmitSurvey = _currentUser.IsInRole(AppRoles.Customer)
-            && !isStaff
-            && !string.IsNullOrEmpty(ticket.CreatedByUserId)
-            && ticket.CreatedByUserId == userId
-            && ticket.Status == TicketStatus.Closed
-            && survey is null;
+                              && !isStaff
+                              && !string.IsNullOrEmpty(ticket.CreatedByUserId)
+                              && ticket.CreatedByUserId == userId
+                              && ticket.Status == TicketStatus.Closed
+                              && survey is null;
 
         return new TicketDetailsDto
         {
@@ -212,7 +212,8 @@ public sealed class TicketService : ITicketService
             Comments = commentsWithAttachments,
             AuditLogs = auditLogs,
             AllowedNextStatuses = allowedNext,
-            CanTakeTicket = isAgent && !isAdmin && ticket.AssignedAgentId is null && ticket.Status != TicketStatus.Closed,
+            CanTakeTicket = isAgent && !isAdmin && ticket.AssignedAgentId is null &&
+                            ticket.Status != TicketStatus.Closed,
             CanAssign = canAssign,
             CanComment = canComment,
             CanAddInternalNote = isStaff && ticket.Status != TicketStatus.Closed,
@@ -290,7 +291,8 @@ public sealed class TicketService : ITicketService
             for (var index = 0; index < attachmentResult.Value.Count; index++)
             {
                 var validated = attachmentResult.Value[index];
-                var storedPath = await _fileStorage.SaveAsync(validated.Extension, validated.Content, cancellationToken);
+                var storedPath =
+                    await _fileStorage.SaveAsync(validated.Extension, validated.Content, cancellationToken);
                 savedPaths.Add(storedPath);
 
                 ticket.Attachments.Add(new Attachment
@@ -319,7 +321,8 @@ public sealed class TicketService : ITicketService
         }
 
         // The ticket is committed; notification failures are logged but never turn a successful creation into an error page.
-        await TryNotifyAsync("ticket created", () => _notificationService.NotifyTicketCreatedAsync(ticket, cancellationToken));
+        await TryNotifyAsync("ticket created",
+            () => _notificationService.NotifyTicketCreatedAsync(ticket, cancellationToken));
 
         // Realtime alert to staff working the queue; body text stays out of the payload.
         await TryNotifyAsync(
@@ -479,12 +482,14 @@ public sealed class TicketService : ITicketService
 
         if (ticket.Status == TicketStatus.Closed)
         {
-            return ServiceResult.Failure("Closed tickets cannot be changed. Create a new ticket if you need further help.");
+            return ServiceResult.Failure(
+                "Closed tickets cannot be changed. Create a new ticket if you need further help.");
         }
 
         if (ticket.Status == request.NewStatus)
         {
-            return ServiceResult.Failure($"The ticket is already {TicketStatusMachine.GetDisplayName(request.NewStatus)}.");
+            return ServiceResult.Failure(
+                $"The ticket is already {TicketStatusMachine.GetDisplayName(request.NewStatus)}.");
         }
 
         // Agents must take (or be assigned) a ticket before driving its workflow; Admins can manage any ticket.
@@ -560,7 +565,8 @@ public sealed class TicketService : ITicketService
         }
         else
         {
-            await TryNotifyUsersAsync("realtime status changed", new[] { ticket.CreatedByUserId }, statusNotification, cancellationToken);
+            await TryNotifyUsersAsync("realtime status changed", new[] { ticket.CreatedByUserId }, statusNotification,
+                cancellationToken);
         }
 
         return ServiceResult.Success();
@@ -689,7 +695,9 @@ public sealed class TicketService : ITicketService
             var previousAgent = await _userAdminService.GetByIdAsync(ticket.AssignedAgentId, cancellationToken);
             previousAgentName = previousAgent is null
                 ? ticket.AssignedAgentId
-                : string.IsNullOrWhiteSpace(previousAgent.FullName) ? previousAgent.Email : previousAgent.FullName;
+                : string.IsNullOrWhiteSpace(previousAgent.FullName)
+                    ? previousAgent.Email
+                    : previousAgent.FullName;
         }
 
         var newAgentName = string.IsNullOrWhiteSpace(agent.FullName) ? agent.Email : agent.FullName;
@@ -800,7 +808,8 @@ public sealed class TicketService : ITicketService
             for (var index = 0; index < attachmentResult.Value.Count; index++)
             {
                 var validated = attachmentResult.Value[index];
-                var storedPath = await _fileStorage.SaveAsync(validated.Extension, validated.Content, cancellationToken);
+                var storedPath =
+                    await _fileStorage.SaveAsync(validated.Extension, validated.Content, cancellationToken);
                 savedPaths.Add(storedPath);
 
                 comment.Attachments.Add(new Attachment
@@ -819,7 +828,8 @@ public sealed class TicketService : ITicketService
             if (!request.IsInternal
                 && isCustomer
                 && ticket.Status == TicketStatus.WaitingForCustomer
-                && TicketStatusMachine.CanTransition(ticket.Status, TicketStatus.InProgress, TicketTransitionActor.System))
+                && TicketStatusMachine.CanTransition(ticket.Status, TicketStatus.InProgress,
+                    TicketTransitionActor.System))
             {
                 ticket.Status = TicketStatus.InProgress;
                 statusChangedByReply = true;
@@ -885,11 +895,13 @@ public sealed class TicketService : ITicketService
                 now);
             if (isStaff)
             {
-                await TryNotifyUsersAsync("realtime comment added", new[] { ticket.CreatedByUserId }, commentNotification, cancellationToken);
+                await TryNotifyUsersAsync("realtime comment added", new[] { ticket.CreatedByUserId },
+                    commentNotification, cancellationToken);
             }
             else if (!string.IsNullOrWhiteSpace(ticket.AssignedAgentId))
             {
-                await TryNotifyUsersAsync("realtime comment added", new[] { ticket.AssignedAgentId }, commentNotification, cancellationToken);
+                await TryNotifyUsersAsync("realtime comment added", new[] { ticket.AssignedAgentId },
+                    commentNotification, cancellationToken);
             }
             else
             {
@@ -1038,7 +1050,8 @@ public sealed class TicketService : ITicketService
         CancellationToken cancellationToken)
     {
         var recipients = userIds
-            .Where(userId => !string.IsNullOrWhiteSpace(userId) && !string.Equals(userId, _currentUser.UserId, StringComparison.Ordinal))
+            .Where(userId => !string.IsNullOrWhiteSpace(userId) &&
+                             !string.Equals(userId, _currentUser.UserId, StringComparison.Ordinal))
             .Select(userId => userId!)
             .Distinct(StringComparer.Ordinal)
             .ToList();

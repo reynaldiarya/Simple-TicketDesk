@@ -16,6 +16,5 @@ public sealed class TeamFormViewModel
     [Display(Name = "Description")]
     public string? Description { get; set; }
 
-    [Display(Name = "Active team")]
-    public bool IsActive { get; set; } = true;
+    [Display(Name = "Active team")] public bool IsActive { get; set; } = true;
 }
