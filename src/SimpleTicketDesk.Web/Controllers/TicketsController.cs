@@ -275,7 +275,8 @@ public class TicketsController : Controller
     public async Task<IActionResult> AddComment(int id, CommentFormViewModel model,
         CancellationToken cancellationToken = default)
     {
-        var isAjax = string.Equals(Request.Headers.XRequestedWith, "XMLHttpRequest", StringComparison.OrdinalIgnoreCase);
+        var isAjax = string.Equals(Request.Headers.XRequestedWith, "XMLHttpRequest",
+            StringComparison.OrdinalIgnoreCase);
 
         if (!ModelState.IsValid)
         {

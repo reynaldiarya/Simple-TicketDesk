@@ -22,7 +22,9 @@
         </nav>
         <div class="flex items-center flex-wrap gap-3">
             <h1 class="page__title">@Model.TicketNumber</h1>
-            <span class="flex" data-ticket-status-badge><partial name="_StatusBadge" model="Model.Status"/></span>
+            <span class="flex" data-ticket-status-badge>
+                <partial name="_StatusBadge" model="Model.Status"/>
+            </span>
             <partial name="_PriorityBadge" model="Model.Priority"/>
             @if (Model.IsSlaBreached)
             {
@@ -237,7 +239,9 @@
             <div class="card__body">
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-muted-foreground">Status</span>
-                    <span class="flex" data-ticket-status-badge><partial name="_StatusBadge" model="Model.Status"/></span>
+                    <span class="flex" data-ticket-status-badge>
+                        <partial name="_StatusBadge" model="Model.Status"/>
+                    </span>
                 </div>
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-muted-foreground">Priority</span>

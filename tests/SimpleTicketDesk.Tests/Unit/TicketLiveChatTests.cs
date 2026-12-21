@@ -48,7 +48,8 @@ public sealed class TicketLiveChatTests
     [Fact]
     public async Task JoinTicket_AddsAuthorizedCustomerOnlyToPublicGroup()
     {
-        var repository = new StubTicketRepository { TicketToReturn = new Ticket { Id = 7, CreatedByUserId = "cust-1" } };
+        var repository = new StubTicketRepository
+            { TicketToReturn = new Ticket { Id = 7, CreatedByUserId = "cust-1" } };
         var groups = new RecordingGroupManager();
         var hub = CreateHub(
             repository,
@@ -154,7 +155,8 @@ public sealed class TicketLiveChatTests
         var controller = CreateController(
             new StubTicketService
             {
-                AddCommentResult = ServiceResult.Failure("Closed tickets cannot be replied to. Create a new ticket instead.")
+                AddCommentResult =
+                    ServiceResult.Failure("Closed tickets cannot be replied to. Create a new ticket instead.")
             },
             isAjax: true);
 
@@ -283,13 +285,15 @@ public sealed class TicketLiveChatTests
         public List<string> AddedGroups { get; } = [];
         public List<string> RemovedGroups { get; } = [];
 
-        public Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
+        public Task AddToGroupAsync(string connectionId, string groupName,
+            CancellationToken cancellationToken = default)
         {
             AddedGroups.Add(groupName);
             return Task.CompletedTask;
         }
 
-        public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
+        public Task RemoveFromGroupAsync(string connectionId, string groupName,
+            CancellationToken cancellationToken = default)
         {
             RemovedGroups.Add(groupName);
             return Task.CompletedTask;
@@ -302,10 +306,15 @@ public sealed class TicketLiveChatTests
         public override string? UserIdentifier => user.FindFirstValue(ClaimTypes.NameIdentifier);
         public override ClaimsPrincipal? User => user;
         public override IDictionary<object, object?> Items { get; } = new Dictionary<object, object?>();
+
         public override Microsoft.AspNetCore.Http.Features.IFeatureCollection Features { get; } =
             new Microsoft.AspNetCore.Http.Features.FeatureCollection();
+
         public override CancellationToken ConnectionAborted => CancellationToken.None;
-        public override void Abort() { }
+
+        public override void Abort()
+        {
+        }
     }
 
     private sealed class StubCurrentUser : ICurrentUser
@@ -344,34 +353,41 @@ public sealed class TicketLiveChatTests
         public ServiceResult AddCommentResult { get; init; } = ServiceResult.Success();
         public TicketDetailsDto? DetailsToReturn { get; init; }
 
-        public Task<PagedResult<TicketListItemDto>> GetPagedAsync(TicketFilter filter, CancellationToken cancellationToken = default) =>
+        public Task<PagedResult<TicketListItemDto>> GetPagedAsync(TicketFilter filter,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<TicketDetailsDto?> GetDetailsAsync(int id, CancellationToken cancellationToken = default) =>
             Task.FromResult(DetailsToReturn);
 
-        public Task<ServiceResult<int>> CreateAsync(CreateTicketRequest request, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult<int>> CreateAsync(CreateTicketRequest request,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult> UpdateAsync(UpdateTicketRequest request, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult> UpdateAsync(UpdateTicketRequest request,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<ServiceResult> DeleteAsync(int id, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult> ChangeStatusAsync(ChangeTicketStatusRequest request, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult> ChangeStatusAsync(ChangeTicketStatusRequest request,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<ServiceResult> TakeAsync(int ticketId, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult> AssignAgentAsync(int ticketId, string agentUserId, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult> AssignAgentAsync(int ticketId, string agentUserId,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult> AddCommentAsync(AddCommentRequest request, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult> AddCommentAsync(AddCommentRequest request,
+            CancellationToken cancellationToken = default) =>
             Task.FromResult(AddCommentResult);
 
-        public Task<AttachmentDownloadDto?> GetAttachmentAsync(int attachmentId, CancellationToken cancellationToken = default) =>
+        public Task<AttachmentDownloadDto?> GetAttachmentAsync(int attachmentId,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
     }
 
@@ -383,16 +399,20 @@ public sealed class TicketLiveChatTests
         public Task<CategoryDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult<int>> CreateAsync(string name, bool isActive, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult<int>> CreateAsync(string name, bool isActive,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult<int>> CreateAsync(string name, bool isActive, int? teamId, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult<int>> CreateAsync(string name, bool isActive, int? teamId,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult> UpdateAsync(int id, string name, bool isActive, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult> UpdateAsync(int id, string name, bool isActive,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult> UpdateAsync(int id, string name, bool isActive, int? teamId, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult> UpdateAsync(int id, string name, bool isActive, int? teamId,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<ServiceResult> DeleteAsync(int id, CancellationToken cancellationToken = default) =>
@@ -401,16 +421,21 @@ public sealed class TicketLiveChatTests
 
     private sealed class StubSatisfactionSurveyService : ISatisfactionSurveyService
     {
-        public Task<SatisfactionSurveyDto?> GetForTicketAsync(int ticketId, CancellationToken cancellationToken = default) =>
+        public Task<SatisfactionSurveyDto?> GetForTicketAsync(int ticketId,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ServiceResult> SubmitAsync(int ticketId, int rating, string? comment, CancellationToken cancellationToken = default) =>
+        public Task<ServiceResult> SubmitAsync(int ticketId, int rating, string? comment,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
     }
 
     private sealed class StubTempDataProvider : ITempDataProvider
     {
         public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();
-        public void SaveTempData(HttpContext context, IDictionary<string, object> values) { }
+
+        public void SaveTempData(HttpContext context, IDictionary<string, object> values)
+        {
+        }
     }
 }

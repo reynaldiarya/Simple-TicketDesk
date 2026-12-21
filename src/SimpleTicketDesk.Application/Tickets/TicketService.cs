@@ -934,7 +934,8 @@ public sealed class TicketService : ITicketService
         // Notify viewers currently open on this ticket page; internal notes stay strictly in the staff room.
         await TryNotifyAsync(
             "realtime ticket conversation",
-            () => _realtimeNotifier.NotifyTicketUpdatedAsync(ticket.Id, staffOnly: request.IsInternal, cancellationToken));
+            () => _realtimeNotifier.NotifyTicketUpdatedAsync(ticket.Id, staffOnly: request.IsInternal,
+                cancellationToken));
 
         return ServiceResult.Success();
     }
