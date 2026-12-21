@@ -16,6 +16,7 @@ using SimpleTicketDesk.Infrastructure;
 using SimpleTicketDesk.Infrastructure.Identity;
 using SimpleTicketDesk.Infrastructure.Persistence;
 using SimpleTicketDesk.Infrastructure.Storage;
+using SimpleTicketDesk.Web.Hubs;
 using SimpleTicketDesk.Web.Middleware;
 using SimpleTicketDesk.Web.Services;
 
@@ -55,6 +56,14 @@ builder.Services.AddControllersWithViews()
     });
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
+
+// SignalR pushes live ticket notifications; camelCase payloads match the browser client's property names.
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options =>
+    {
+        options.PayloadSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+    });
+builder.Services.AddScoped<ITicketRealtimeNotifier, SignalRTicketRealtimeNotifier>();
 
 // API docs: Swagger/OpenAPI describes the read-only endpoints under /api; the endpoints still require sign-in.
 builder.Services.AddEndpointsApiExplorer();
@@ -146,6 +155,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.MapStaticAssets();
+app.MapHub<TicketHub>("/hubs/tickets");
 app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")

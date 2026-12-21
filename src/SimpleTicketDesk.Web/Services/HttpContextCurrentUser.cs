@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using SimpleTicketDesk.Application.Common;
@@ -24,6 +25,22 @@ public sealed class HttpContextCurrentUser : ICurrentUser
     public string? FullName => IsAuthenticated ? Principal?.FindFirstValue(AppClaimTypes.FullName) : null;
 
     public string? Email => IsAuthenticated ? Principal?.FindFirstValue(ClaimTypes.Email) ?? Principal?.Identity?.Name : null;
+
+    public int? TeamId
+    {
+        get
+        {
+            if (!IsAuthenticated)
+            {
+                return null;
+            }
+
+            var value = Principal?.FindFirstValue(AppClaimTypes.TeamId);
+            return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var teamId)
+                ? teamId
+                : null;
+        }
+    }
 
     public bool IsInRole(string role)
     {

@@ -7,10 +7,13 @@ using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Audit;
 using SimpleTicketDesk.Application.Auth;
 using SimpleTicketDesk.Application.Automation;
+using SimpleTicketDesk.Application.CannedResponses;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Dashboard;
 using SimpleTicketDesk.Application.Notifications;
 using SimpleTicketDesk.Application.Sla;
+using SimpleTicketDesk.Application.Surveys;
+using SimpleTicketDesk.Application.Teams;
 using SimpleTicketDesk.Application.Tickets;
 using SimpleTicketDesk.Application.Users;
 using SimpleTicketDesk.Infrastructure.Automation;
@@ -106,6 +109,9 @@ public static class DependencyInjection
         // Stage 5 audit history and admin dashboard aggregates reuse the scoped EF Core DbContext/unit of work.
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         services.AddScoped<IDashboardRepository, DashboardRepository>();
+        services.AddScoped<ICannedResponseRepository, CannedResponseRepository>();
+        services.AddScoped<ISatisfactionSurveyRepository, SatisfactionSurveyRepository>();
+        services.AddScoped<ITeamRepository, TeamRepository>();
 
         // Local disk storage for attachments outside wwwroot; read/write goes through IFileStorage.
         services.AddSingleton<IFileStorage, LocalFileStorage>();

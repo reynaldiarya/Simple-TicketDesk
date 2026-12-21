@@ -13,8 +13,8 @@
                 <li class="breadcrumb__item" aria-current="page">Edit role</li>
             </ol>
         </nav>
-        <h1 class="page__title">Edit user role</h1>
-        <p class="page__description">Choose the role assigned to this account.</p>
+        <h1 class="page__title">Edit user access</h1>
+        <p class="page__description">Choose the role and team assigned to this account.</p>
     </div>
 </header>
 
@@ -58,6 +58,20 @@
                             </p>
                             <span asp-validation-for="Role" class="field__error"></span>
                         </div>
+                        <div class="field">
+                            <label asp-for="TeamId" class="field__label"></label>
+                            <select asp-for="TeamId" class="select">
+                                <option value="">-- No team (general queue) --</option>
+                                @foreach (var team in Model.Teams)
+                                {
+                                    <option value="@team.Id" selected="@(Model.TeamId == team.Id)">@team.Name@(team.IsActive ? string.Empty : " (inactive)")</option>
+                                }
+                            </select>
+                            <p class="field__description">
+                                Agents only see unassigned tickets in their team's queue plus tickets assigned to them. Agents without a team work the general queue.
+                            </p>
+                            <span asp-validation-for="TeamId" class="field__error"></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -75,7 +89,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12.5l2 2l5-5" />
                     </g>
                 </svg>
-                Save role
+                Save changes
             </button>
         </div>
     </form>

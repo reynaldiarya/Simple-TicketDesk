@@ -72,6 +72,17 @@ public sealed class DashboardRepository : IDashboardRepository
             .Select(group => new { IsActive = group.Key, Count = group.Count() })
             .ToListAsync(cancellationToken);
 
+        // One aggregate row: survey count plus average rating across tickets that are not soft-deleted.
+        var surveyStats = await _dbContext.SatisfactionSurveys
+            .AsNoTracking()
+            .GroupBy(_ => 1)
+            .Select(group => new
+            {
+                Count = group.Count(),
+                AverageRating = group.Average(survey => (double)survey.Rating)
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
         int CountStatus(TicketStatus status) =>
             statusCounts.FirstOrDefault(row => row.Status == status)?.Count ?? 0;
 
@@ -103,6 +114,8 @@ public sealed class DashboardRepository : IDashboardRepository
             TotalCategories = categoryCounts.Sum(row => row.Count),
             ActiveCategories = categoryCounts.Where(row => row.IsActive).Sum(row => row.Count),
             AuditLogCount = auditLogCount,
+            AverageSatisfactionRating = surveyStats?.AverageRating,
+            SurveyCount = surveyStats?.Count ?? 0,
             GeneratedAtUtc = DateTime.UtcNow
         };
     }

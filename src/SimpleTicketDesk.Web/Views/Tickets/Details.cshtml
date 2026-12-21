@@ -180,6 +180,24 @@
                             else
                             {
                                 <form asp-action="AddComment" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
+                                    @if (Model.IsStaff && Model.CannedResponses.Count > 0)
+                                    {
+                                        <div class="field">
+                                            <label for="canned-response-select" class="field__label">Canned response</label>
+                                            <div class="flex gap-2">
+                                                <select id="canned-response-select" class="select">
+                                                    <option value="">-- Choose a template --</option>
+                                                    @foreach (var canned in Model.CannedResponses)
+                                                    {
+                                                        <option value="@canned.Body">@canned.Title</option>
+                                                    }
+                                                </select>
+                                                <button type="button" id="insert-canned-response" class="button button--outline button--neutral">Insert</button>
+                                            </div>
+                                            <span class="field__helper">Fills the message box with the selected template; you can edit it before posting.</span>
+                                        </div>
+                                    }
+
                                     <div class="field">
                                         <label for="comment-body" class="field__label">@(Model.CanAddInternalNote ? "Message" : "Reply")</label>
                                         <textarea id="comment-body" name="Body" class="textarea" rows="4" required maxlength="4000" placeholder="Write your message"></textarea>
@@ -228,6 +246,10 @@
                             <div class="flex items-center justify-between gap-4">
                                 <span class="text-muted-foreground">Category</span>
                                 <span class="font-medium">@Model.CategoryName</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-muted-foreground">Team</span>
+                                <span class="font-medium">@(Model.TeamName ?? "General queue")</span>
                             </div>
                             <div class="flex items-center justify-between gap-4">
                                 <span class="text-muted-foreground">Created by</span>
@@ -286,6 +308,68 @@
                             </div>
                         </div>
                     </div>
+
+                    @if (Model.Survey is not null)
+                    {
+                        <div class="card">
+                            <div class="card__header">
+                                <span class="card__title">Customer satisfaction</span>
+                            </div>
+                            <div class="card__body">
+                                <div class="flex items-center justify-between gap-4">
+                                    <span class="text-muted-foreground">Rating</span>
+                                    <span class="badge badge--soft badge--success">@Model.Survey.Rating / 5</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(Model.Survey.Comment))
+                                {
+                                    <p class="app-description">@Model.Survey.Comment</p>
+                                }
+                                <p class="text-xs text-muted-foreground">
+                                    Submitted by @Model.Survey.CustomerName on
+                                    <time datetime="@Model.Survey.SubmittedAt.ToString("O")">@Model.Survey.SubmittedAt.ToString("dd MMM yyyy HH:mm")</time> UTC
+                                </p>
+                            </div>
+                        </div>
+                    }
+                    else if (Model.CanSubmitSurvey)
+                    {
+                        <div class="card">
+                            <div class="card__header">
+                                <span class="card__title">Rate your support experience</span>
+                            </div>
+                            <div class="card__body">
+                                <form asp-action="SubmitSurvey" asp-route-id="@Model.Id" method="post" class="flex flex-col gap-3">
+                                    <div class="field">
+                                        <label for="survey-rating" class="field__label">Rating (1 = very dissatisfied, 5 = very satisfied)</label>
+                                        <select id="survey-rating" name="Rating" class="select" required>
+                                            <option value="">-- Select a rating --</option>
+                                            <option value="5">5 - Very satisfied</option>
+                                            <option value="4">4 - Satisfied</option>
+                                            <option value="3">3 - Neutral</option>
+                                            <option value="2">2 - Dissatisfied</option>
+                                            <option value="1">1 - Very dissatisfied</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="survey-comment" class="field__label">Comments (optional)</label>
+                                        <textarea id="survey-comment" name="Comment" class="textarea" rows="3" maxlength="1000" placeholder="Tell us about your experience"></textarea>
+                                    </div>
+                                    <button type="submit" class="button button--primary w-full">Submit feedback</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                    else if (Model.IsStaff && Model.Status == TicketStatus.Closed && Model.Survey is null)
+                    {
+                        <div class="card">
+                            <div class="card__header">
+                                <span class="card__title">Customer satisfaction</span>
+                            </div>
+                            <div class="card__body">
+                                <p class="text-muted-foreground">The customer has not submitted feedback for this closed ticket yet.</p>
+                            </div>
+                        </div>
+                    }
 
                     @if (Model.CanTakeTicket || Model.CanAssign || Model.AllowedNextStatuses.Count > 0)
                     {
@@ -347,3 +431,27 @@
         </div>
     </section>
 </div>
+
+@section Scripts {
+    <script>
+        // Insert a canned response into the reply box without submitting the form.
+        (function () {
+            var select = document.getElementById("canned-response-select");
+            var insert = document.getElementById("insert-canned-response");
+            var body = document.getElementById("comment-body");
+            if (!select || !insert || !body) {
+                return;
+            }
+
+            insert.addEventListener("click", function () {
+                var chosen = select.selectedOptions[0];
+                if (!chosen || !chosen.value) {
+                    return;
+                }
+
+                body.value = chosen.value;
+                body.focus();
+            });
+        })();
+    </script>
+}

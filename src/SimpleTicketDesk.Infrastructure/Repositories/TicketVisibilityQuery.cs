@@ -14,10 +14,24 @@ internal static class TicketVisibilityQuery
         }
         else if (!string.IsNullOrEmpty(visibility.AgentQueueForUserId))
         {
-            // Agents see the unassigned queue plus tickets assigned to themselves.
-            query = query.Where(ticket =>
-                ticket.AssignedAgentId == null ||
-                ticket.AssignedAgentId == visibility.AgentQueueForUserId);
+            var agentId = visibility.AgentQueueForUserId;
+
+            if (visibility.AgentTeamId.HasValue)
+            {
+                var teamId = visibility.AgentTeamId.Value;
+
+                // Team queues are separate: an agent sees their own assignments plus unassigned tickets for their team only.
+                query = query.Where(ticket =>
+                    ticket.AssignedAgentId == agentId ||
+                    (ticket.AssignedAgentId == null && ticket.TeamId == teamId));
+            }
+            else
+            {
+                // Agents without a team work the shared general queue (tickets not routed to any team) plus their own assignments.
+                query = query.Where(ticket =>
+                    ticket.AssignedAgentId == agentId ||
+                    (ticket.AssignedAgentId == null && ticket.TeamId == null));
+            }
         }
 
         return query;

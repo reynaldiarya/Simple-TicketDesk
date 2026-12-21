@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Security;
+using SimpleTicketDesk.Application.Surveys;
 using SimpleTicketDesk.Application.Tickets;
 using SimpleTicketDesk.Application.Tickets.Dtos;
 using SimpleTicketDesk.Domain.Enums;
@@ -20,15 +21,18 @@ public class TicketsController : Controller
 
     private readonly ITicketService _ticketService;
     private readonly ICategoryService _categoryService;
+    private readonly ISatisfactionSurveyService _surveyService;
     private readonly AttachmentOptions _attachmentOptions;
 
     public TicketsController(
         ITicketService ticketService,
         ICategoryService categoryService,
+        ISatisfactionSurveyService surveyService,
         IOptions<AttachmentOptions> attachmentOptions)
     {
         _ticketService = ticketService;
         _categoryService = categoryService;
+        _surveyService = surveyService;
         _attachmentOptions = attachmentOptions.Value;
     }
 
@@ -294,6 +298,34 @@ public class TicketsController : Controller
         else
         {
             TempData["SuccessMessage"] = model.IsInternal ? "Internal note added successfully." : "Comment added successfully.";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [Authorize(Policy = AppPolicies.CustomerOnly)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SubmitSurvey(int id, SurveyFormViewModel model, CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = ModelState.Values
+                .SelectMany(entry => entry.Errors)
+                .Select(error => error.ErrorMessage)
+                .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+                ?? "Select a valid rating.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var result = await _surveyService.SubmitAsync(id, model.Rating, model.Comment, cancellationToken);
+        if (result.Succeeded)
+        {
+            TempData["SuccessMessage"] = "Thank you for your feedback.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = result.Error ?? "Feedback could not be submitted.";
         }
 
         return RedirectToAction(nameof(Details), new { id });

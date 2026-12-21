@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimpleTicketDesk.Application.Common;
 using SimpleTicketDesk.Application.Security;
+using SimpleTicketDesk.Application.Teams;
 using SimpleTicketDesk.Application.Users;
 using SimpleTicketDesk.Application.Users.Dtos;
 using SimpleTicketDesk.Web.ViewModels.Users;
@@ -13,11 +14,16 @@ namespace SimpleTicketDesk.Web.Controllers;
 public class UsersController : Controller
 {
     private readonly IUserAdminService _userAdminService;
+    private readonly ITeamService _teamService;
     private readonly ICurrentUser _currentUser;
 
-    public UsersController(IUserAdminService userAdminService, ICurrentUser currentUser)
+    public UsersController(
+        IUserAdminService userAdminService,
+        ITeamService teamService,
+        ICurrentUser currentUser)
     {
         _userAdminService = userAdminService;
+        _teamService = teamService;
         _currentUser = currentUser;
     }
 
@@ -37,7 +43,7 @@ public class UsersController : Controller
             return NotFound();
         }
 
-        return View(BuildFormModel(user, user.Role));
+        return View(await BuildFormModelAsync(user, user.Role, user.TeamId, cancellationToken));
     }
 
     [HttpPost]
@@ -55,26 +61,36 @@ public class UsersController : Controller
 
         if (!ModelState.IsValid)
         {
-            return View(BuildFormModel(user, model.Role));
+            return View(await BuildFormModelAsync(user, model.Role, model.TeamId, cancellationToken));
         }
 
-        var result = await _userAdminService.UpdateRoleAsync(
+        var roleResult = await _userAdminService.UpdateRoleAsync(
             id,
             model.Role,
             _currentUser.UserId ?? string.Empty,
             cancellationToken);
-
-        if (!result.Succeeded)
+        if (!roleResult.Succeeded)
         {
-            ModelState.AddModelError(string.Empty, result.Error ?? "Role could not be updated.");
-            return View(BuildFormModel(user, model.Role));
+            ModelState.AddModelError(string.Empty, roleResult.Error ?? "Role could not be updated.");
+            return View(await BuildFormModelAsync(user, model.Role, model.TeamId, cancellationToken));
         }
 
-        TempData["SuccessMessage"] = $"Role for {user.Email} updated successfully. It takes effect the next time the user signs in.";
+        var teamResult = await _userAdminService.UpdateTeamAsync(id, model.TeamId, cancellationToken);
+        if (!teamResult.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, teamResult.Error ?? "Team could not be updated.");
+            return View(await BuildFormModelAsync(user, model.Role, model.TeamId, cancellationToken));
+        }
+
+        TempData["SuccessMessage"] = $"Role and team for {user.Email} updated successfully. Changes take effect the next time the user signs in.";
         return RedirectToAction(nameof(Index));
     }
 
-    private static UserRoleFormViewModel BuildFormModel(UserDto user, string selectedRole)
+    private async Task<UserRoleFormViewModel> BuildFormModelAsync(
+        UserDto user,
+        string selectedRole,
+        int? selectedTeamId,
+        CancellationToken cancellationToken)
     {
         return new UserRoleFormViewModel
         {
@@ -82,7 +98,9 @@ public class UsersController : Controller
             FullName = user.FullName,
             Email = user.Email,
             Role = selectedRole,
-            Roles = AppRoles.All
+            Roles = AppRoles.All,
+            TeamId = selectedTeamId,
+            Teams = await _teamService.GetAllAsync(includeInactive: true, cancellationToken)
         };
     }
 }

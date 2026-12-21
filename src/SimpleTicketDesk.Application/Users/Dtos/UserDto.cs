@@ -10,4 +10,9 @@ public sealed class UserDto
     public string Email { get; init; } = string.Empty;
 
     public string Role { get; init; } = string.Empty;
+
+    // Optional team membership; drives the agent's scoped ticket queue after the next sign-in.
+    public int? TeamId { get; init; }
+
+    public string? TeamName { get; init; }
 }

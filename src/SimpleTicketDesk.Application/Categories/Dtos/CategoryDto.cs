@@ -7,5 +7,10 @@ public sealed class CategoryDto
 
     public string Name { get; init; } = string.Empty;
 
+    // Optional owning team; tickets created under this category are routed to the team's queue.
+    public int? TeamId { get; init; }
+
+    public string? TeamName { get; init; }
+
     public bool IsActive { get; init; }
 }

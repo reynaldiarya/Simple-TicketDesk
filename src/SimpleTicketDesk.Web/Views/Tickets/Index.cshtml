@@ -9,12 +9,16 @@
 
     var isCustomer = User.IsInRole(AppRoles.Customer);
     var isAdmin = User.IsInRole(AppRoles.Admin);
-    var pageTitle = isCustomer ? "My tickets" : isAdmin ? "All tickets" : "Ticket queue";
+    // Team claims are issued at sign-in, matching the queue scope enforced in the repository.
+    var isTeamAgent = !isAdmin && !string.IsNullOrEmpty(User.FindFirst(AppClaimTypes.TeamId)?.Value);
+    var pageTitle = isCustomer ? "My tickets" : isAdmin ? "All tickets" : isTeamAgent ? "Team queue" : "Ticket queue";
     var pageDescription = isCustomer
         ? "Tickets you have submitted. Search by title or ticket number."
         : isAdmin
             ? "Every ticket in the helpdesk. Search by title or ticket number."
-            : "Unassigned tickets and tickets assigned to you. Search by title or ticket number.";
+            : isTeamAgent
+                ? "Unassigned tickets in your team's queue and tickets assigned to you. Search by title or ticket number."
+                : "Unassigned tickets in the general queue and tickets assigned to you. Search by title or ticket number.";
     var emptyTitle = string.IsNullOrWhiteSpace(Model.Search)
         ? (isCustomer ? "No tickets yet" : isAdmin ? "No tickets yet" : "Your queue is clear")
         : "No tickets found";

@@ -44,5 +44,10 @@ public sealed class DashboardStatisticsDto
 
     public int AuditLogCount { get; init; }
 
+    // Average of submitted 1-5 survey ratings; null until the first survey is received.
+    public double? AverageSatisfactionRating { get; init; }
+
+    public int SurveyCount { get; init; }
+
     public DateTime GeneratedAtUtc { get; init; }
 }

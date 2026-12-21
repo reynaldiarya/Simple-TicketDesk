@@ -12,7 +12,11 @@ public interface ICategoryService
 
     Task<ServiceResult<int>> CreateAsync(string name, bool isActive, CancellationToken cancellationToken = default);
 
+    Task<ServiceResult<int>> CreateAsync(string name, bool isActive, int? teamId, CancellationToken cancellationToken = default);
+
     Task<ServiceResult> UpdateAsync(int id, string name, bool isActive, CancellationToken cancellationToken = default);
+
+    Task<ServiceResult> UpdateAsync(int id, string name, bool isActive, int? teamId, CancellationToken cancellationToken = default);
 
     Task<ServiceResult> DeleteAsync(int id, CancellationToken cancellationToken = default);
 }

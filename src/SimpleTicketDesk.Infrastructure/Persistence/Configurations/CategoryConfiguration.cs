@@ -22,5 +22,12 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.Property(category => category.IsActive)
             .IsRequired();
+
+        builder.HasOne(category => category.Team)
+            .WithMany(team => team.Categories)
+            .HasForeignKey(category => category.TeamId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(category => category.TeamId);
     }
 }

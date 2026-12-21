@@ -1,0 +1,49 @@
+@* Team form fields shared by the Create and Edit pages. *@
+@model TeamFormViewModel
+
+@if (Model.Id.HasValue)
+{
+    <input type="hidden" asp-for="Id" />
+}
+
+<div asp-validation-summary="ModelOnly" class="app-validation-summary"></div>
+
+<div class="grid grid-cols-12 gap-4">
+    <div class="col-span-12 lg:col-span-8">
+        <div class="card">
+            <div class="card__header">
+                <span class="card__title">Team details</span>
+            </div>
+            <div class="card__body">
+                <div class="field">
+                    <label asp-for="Name" class="field__label"></label>
+                    <input asp-for="Name" class="input" autocomplete="off" placeholder="e.g. Network Operations" />
+                    <span asp-validation-for="Name" class="field__error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Description" class="field__label"></label>
+                    <textarea asp-for="Description" class="textarea" rows="3" maxlength="500" placeholder="Optional description of what this team handles"></textarea>
+                    <span asp-validation-for="Description" class="field__error"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-span-12 lg:col-span-4">
+        <div class="card">
+            <div class="card__header">
+                <span class="card__title">Status</span>
+            </div>
+            <div class="card__body">
+                <div class="field">
+                    <div class="field__item">
+                        <input asp-for="IsActive" class="switch" role="switch" />
+                        <label asp-for="IsActive" class="field__label"></label>
+                    </div>
+                    <p class="field__description">Inactive teams stay on existing categories, tickets, and users but cannot be newly assigned.</p>
+                    <span asp-validation-for="IsActive" class="field__error"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

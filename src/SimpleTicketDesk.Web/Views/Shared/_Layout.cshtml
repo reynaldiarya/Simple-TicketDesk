@@ -67,9 +67,13 @@
         </main>
     </div>
 
+    <div id="realtime-toasts" class="app-toasts" aria-live="polite" aria-atomic="false"></div>
+
     <script type="module" src="https://cdn.jsdelivr.net/npm/@@stisla/vanilla@3/dist/stisla.js"></script>
     <script src="~/lib/meridian/js/app-shell.js" asp-append-version="true"></script>
     <script src="~/lib/meridian/js/theme.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="~/js/realtime-notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

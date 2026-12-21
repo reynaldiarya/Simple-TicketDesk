@@ -94,6 +94,9 @@ public sealed class TicketRepository : ITicketRepository
                 Description = ticket.Description,
                 CategoryId = ticket.CategoryId,
                 CategoryName = ticket.Category!.Name,
+                CreatedByUserId = ticket.CreatedByUserId,
+                TeamId = ticket.TeamId,
+                TeamName = ticket.Team != null ? ticket.Team.Name : null,
                 CreatedByName = _dbContext.Users
                     .Where(user => user.Id == ticket.CreatedByUserId)
                     .Select(user => user.FullName)

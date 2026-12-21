@@ -242,6 +242,41 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.CannedResponse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Title")
+                        .IsUnique();
+
+                    b.ToTable("CannedResponses", (string)null);
+                });
+
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -258,12 +293,53 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
                         .IsUnique();
 
+                    b.HasIndex("TeamId");
+
                     b.ToTable("Categories", (string)null);
+                });
+
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.SatisfactionSurvey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("CustomerUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerUserId");
+
+                    b.HasIndex("TicketId")
+                        .IsUnique();
+
+                    b.ToTable("SatisfactionSurveys", (string)null);
                 });
 
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.SlaPolicy", b =>
@@ -321,6 +397,34 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                             Priority = "Urgent",
                             ResolutionHours = 8.0
                         });
+                });
+
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Team", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Teams", (string)null);
                 });
 
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Ticket", b =>
@@ -382,6 +486,9 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TicketNumber")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -402,6 +509,8 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("TeamId");
 
                     b.HasIndex("TicketNumber")
                         .IsUnique();
@@ -500,6 +609,9 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
 
@@ -515,6 +627,8 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("TeamId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -604,6 +718,33 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Category", b =>
+                {
+                    b.HasOne("SimpleTicketDesk.Domain.Entities.Team", "Team")
+                        .WithMany("Categories")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.SatisfactionSurvey", b =>
+                {
+                    b.HasOne("SimpleTicketDesk.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SimpleTicketDesk.Domain.Entities.Ticket", "Ticket")
+                        .WithMany()
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ticket");
+                });
+
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Ticket", b =>
                 {
                     b.HasOne("SimpleTicketDesk.Infrastructure.Identity.ApplicationUser", null)
@@ -622,7 +763,14 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("SimpleTicketDesk.Domain.Entities.Team", "Team")
+                        .WithMany("Tickets")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Category");
+
+                    b.Navigation("Team");
                 });
 
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.TicketComment", b =>
@@ -642,8 +790,23 @@ namespace SimpleTicketDesk.Infrastructure.Persistence.Migrations
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("SimpleTicketDesk.Infrastructure.Identity.ApplicationUser", b =>
+                {
+                    b.HasOne("SimpleTicketDesk.Domain.Entities.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Category", b =>
                 {
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("SimpleTicketDesk.Domain.Entities.Team", b =>
+                {
+                    b.Navigation("Categories");
+
                     b.Navigation("Tickets");
                 });
 

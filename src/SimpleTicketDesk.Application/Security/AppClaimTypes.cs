@@ -4,4 +4,7 @@ namespace SimpleTicketDesk.Application.Security;
 public static class AppClaimTypes
 {
     public const string FullName = "full_name";
+
+    // Team membership is copied into the auth cookie like role claims so queue filtering needs no per-request user lookup.
+    public const string TeamId = "team_id";
 }

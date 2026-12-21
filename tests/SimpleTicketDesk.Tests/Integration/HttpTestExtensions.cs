@@ -187,6 +187,16 @@ internal static class HttpTestExtensions
 
     public static async Task PromoteToAgentAsync(this TestAppFactory factory, string email)
     {
+        await factory.SetRoleAndTeamAsync(email, AppRoles.Agent);
+    }
+
+    // Exercises the admin user edit form so role and optional team membership are stored together like the UI does.
+    public static async Task SetRoleAndTeamAsync(
+        this TestAppFactory factory,
+        string email,
+        string role,
+        int? teamId = null)
+    {
         using var adminClient = factory.CreateHttpClient();
         await adminClient.LoginAsync(TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
 
@@ -200,14 +210,18 @@ internal static class HttpTestExtensions
 
         Assert.False(string.IsNullOrWhiteSpace(userId), $"Registered user '{email}' was not found.");
 
+        var fields = new Dictionary<string, string>
+        {
+            ["Role"] = role
+        };
+
+        if (teamId.HasValue)
+        {
+            fields["TeamId"] = teamId.Value.ToString(CultureInfo.InvariantCulture);
+        }
+
         var token = await adminClient.GetAntiforgeryTokenAsync($"/Users/Edit/{userId}");
-        var response = await adminClient.PostFormAsync(
-            $"/Users/Edit/{userId}",
-            new Dictionary<string, string>
-            {
-                ["Role"] = AppRoles.Agent
-            },
-            token);
+        var response = await adminClient.PostFormAsync($"/Users/Edit/{userId}", fields, token);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.EndsWith("/Users", response.Headers.Location?.ToString() ?? string.Empty, StringComparison.Ordinal);

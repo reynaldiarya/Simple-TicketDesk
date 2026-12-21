@@ -54,6 +54,7 @@
                         <thead class="table__head--alt">
                             <tr>
                                 <th scope="col">Category</th>
+                                <th scope="col">Team</th>
                                 <th scope="col">Status</th>
                                 <th scope="col" class="text-end"><span class="sr-only">Actions</span></th>
                             </tr>
@@ -65,6 +66,9 @@
                                     <th scope="row">
                                         <div class="font-medium">@category.Name</div>
                                     </th>
+                                    <td>
+                                        <span class="text-muted-foreground">@(category.TeamName ?? "General queue")</span>
+                                    </td>
                                     <td>
                                         @if (category.IsActive)
                                         {

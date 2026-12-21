@@ -64,6 +64,13 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
             .HasForeignKey(ticket => ticket.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(ticket => ticket.Team)
+            .WithMany(team => team.Tickets)
+            .HasForeignKey(ticket => ticket.TeamId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(ticket => ticket.TeamId);
+
         builder.Property(ticket => ticket.CreatedByUserId)
             .HasMaxLength(450);
 

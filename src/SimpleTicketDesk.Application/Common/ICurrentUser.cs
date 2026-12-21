@@ -11,5 +11,8 @@ public interface ICurrentUser
 
     string? Email { get; }
 
+    // Team stored in the auth cookie; null means the user has no team (agents then see the general unassigned queue).
+    int? TeamId { get; }
+
     bool IsInRole(string role);
 }

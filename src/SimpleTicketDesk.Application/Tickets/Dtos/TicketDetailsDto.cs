@@ -1,4 +1,6 @@
 using SimpleTicketDesk.Application.Audit.Dtos;
+using SimpleTicketDesk.Application.CannedResponses.Dtos;
+using SimpleTicketDesk.Application.Surveys.Dtos;
 using SimpleTicketDesk.Application.Users.Dtos;
 using SimpleTicketDesk.Domain.Enums;
 
@@ -20,6 +22,14 @@ public sealed class TicketDetailsDto
     public string CategoryName { get; init; } = string.Empty;
 
     public string CreatedByName { get; init; } = string.Empty;
+
+    // Owner id is used to decide whether the signed-in user may submit the post-closure satisfaction survey.
+    public string? CreatedByUserId { get; init; }
+
+    // Team snapshot that routes the ticket to a team queue; null means the shared general queue.
+    public int? TeamId { get; init; }
+
+    public string? TeamName { get; init; }
 
     public TicketPriority Priority { get; init; }
 
@@ -70,4 +80,12 @@ public sealed class TicketDetailsDto
 
     // Populated only for admins so the assignment picker can list current Agent-role users.
     public IReadOnlyList<UserDto> AssignableAgents { get; init; } = Array.Empty<UserDto>();
+
+    // Active canned responses offered to staff when replying to an open ticket.
+    public IReadOnlyList<CannedResponseDto> CannedResponses { get; init; } = Array.Empty<CannedResponseDto>();
+
+    // Post-closure satisfaction survey, if the customer has already submitted one.
+    public SatisfactionSurveyDto? Survey { get; init; }
+
+    public bool CanSubmitSurvey { get; init; }
 }

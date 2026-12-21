@@ -21,6 +21,11 @@ public class Ticket
 
     public Category? Category { get; set; }
 
+    // Snapshot of the category's team at creation/edit time; routes the ticket to the owning team's queue.
+    public int? TeamId { get; set; }
+
+    public Team? Team { get; set; }
+
     // Nullable for tickets that existed before Stage 2 added ownership; all new tickets always store the creator's user id.
     public string? CreatedByUserId { get; set; }
 

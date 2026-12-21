@@ -2,11 +2,14 @@ using Microsoft.Extensions.Logging;
 using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Audit;
 using SimpleTicketDesk.Application.Audit.Dtos;
+using SimpleTicketDesk.Application.CannedResponses;
+using SimpleTicketDesk.Application.CannedResponses.Dtos;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Common;
 using SimpleTicketDesk.Application.Notifications;
 using SimpleTicketDesk.Application.Security;
 using SimpleTicketDesk.Application.Sla;
+using SimpleTicketDesk.Application.Surveys;
 using SimpleTicketDesk.Application.Tickets.Dtos;
 using SimpleTicketDesk.Application.Users;
 using SimpleTicketDesk.Application.Users.Dtos;
@@ -32,6 +35,9 @@ public sealed class TicketService : ITicketService
     private readonly IFileStorage _fileStorage;
     private readonly ISlaPolicyRepository _slaPolicyRepository;
     private readonly ITicketNotificationService _notificationService;
+    private readonly ITicketRealtimeNotifier _realtimeNotifier;
+    private readonly ICannedResponseRepository _cannedResponseRepository;
+    private readonly ISatisfactionSurveyService _surveyService;
     private readonly ICurrentUser _currentUser;
     private readonly ILogger<TicketService> _logger;
 
@@ -46,6 +52,9 @@ public sealed class TicketService : ITicketService
         IFileStorage fileStorage,
         ISlaPolicyRepository slaPolicyRepository,
         ITicketNotificationService notificationService,
+        ITicketRealtimeNotifier realtimeNotifier,
+        ICannedResponseRepository cannedResponseRepository,
+        ISatisfactionSurveyService surveyService,
         ICurrentUser currentUser,
         ILogger<TicketService> logger)
     {
@@ -59,6 +68,9 @@ public sealed class TicketService : ITicketService
         _fileStorage = fileStorage;
         _slaPolicyRepository = slaPolicyRepository;
         _notificationService = notificationService;
+        _realtimeNotifier = realtimeNotifier;
+        _cannedResponseRepository = cannedResponseRepository;
+        _surveyService = surveyService;
         _currentUser = currentUser;
         _logger = logger;
     }
@@ -157,6 +169,21 @@ public sealed class TicketService : ITicketService
             ? await _userAdminService.GetAgentsAsync(cancellationToken)
             : Array.Empty<UserDto>();
 
+        // Staff receive active reply templates only while the ticket can still be commented on.
+        var canComment = ticket.Status != TicketStatus.Closed;
+        var cannedResponses = isStaff && canComment
+            ? await _cannedResponseRepository.GetAllAsync(includeInactive: false, cancellationToken)
+            : Array.Empty<CannedResponseDto>();
+
+        // Survey visibility follows the ticket: creator and staff see submitted feedback; only the creator can submit it.
+        var survey = await _surveyService.GetForTicketAsync(ticket.Id, cancellationToken);
+        var canSubmitSurvey = _currentUser.IsInRole(AppRoles.Customer)
+            && !isStaff
+            && !string.IsNullOrEmpty(ticket.CreatedByUserId)
+            && ticket.CreatedByUserId == userId
+            && ticket.Status == TicketStatus.Closed
+            && survey is null;
+
         return new TicketDetailsDto
         {
             Id = ticket.Id,
@@ -166,6 +193,9 @@ public sealed class TicketService : ITicketService
             CategoryId = ticket.CategoryId,
             CategoryName = ticket.CategoryName,
             CreatedByName = ticket.CreatedByName,
+            CreatedByUserId = ticket.CreatedByUserId,
+            TeamId = ticket.TeamId,
+            TeamName = ticket.TeamName,
             Priority = ticket.Priority,
             Status = ticket.Status,
             CreatedAt = ticket.CreatedAt,
@@ -184,11 +214,14 @@ public sealed class TicketService : ITicketService
             AllowedNextStatuses = allowedNext,
             CanTakeTicket = isAgent && !isAdmin && ticket.AssignedAgentId is null && ticket.Status != TicketStatus.Closed,
             CanAssign = canAssign,
-            CanComment = ticket.Status != TicketStatus.Closed,
+            CanComment = canComment,
             CanAddInternalNote = isStaff && ticket.Status != TicketStatus.Closed,
             IsAssignedToCurrentUser = isAssignedToCurrentUser,
             IsStaff = isStaff,
-            AssignableAgents = assignableAgents
+            AssignableAgents = assignableAgents,
+            CannedResponses = cannedResponses,
+            Survey = survey,
+            CanSubmitSurvey = canSubmitSurvey
         };
     }
 
@@ -240,6 +273,8 @@ public sealed class TicketService : ITicketService
             Title = request.Title.Trim(),
             Description = request.Description.Trim(),
             CategoryId = category.Id,
+            // Snapshot the category's team so later category edits do not move existing tickets between queues.
+            TeamId = category.TeamId,
             Priority = request.Priority,
             Status = TicketStatus.Open,
             CreatedByUserId = _currentUser.UserId,
@@ -285,6 +320,20 @@ public sealed class TicketService : ITicketService
 
         // The ticket is committed; notification failures are logged but never turn a successful creation into an error page.
         await TryNotifyAsync("ticket created", () => _notificationService.NotifyTicketCreatedAsync(ticket, cancellationToken));
+
+        // Realtime alert to staff working the queue; body text stays out of the payload.
+        await TryNotifyAsync(
+            "realtime ticket created",
+            () => _realtimeNotifier.NotifyStaffAsync(
+                new TicketRealtimeNotification(
+                    TicketRealtimeNotification.TicketCreated,
+                    ticket.Id,
+                    ticket.TicketNumber,
+                    ticket.Title,
+                    $"New ticket {ticket.TicketNumber}: {ticket.Title}",
+                    now),
+                ticket.TeamId,
+                cancellationToken));
 
         return ServiceResult<int>.Success(ticket.Id);
     }
@@ -332,6 +381,8 @@ public sealed class TicketService : ITicketService
         ticket.Title = request.Title.Trim();
         ticket.Description = request.Description.Trim();
         ticket.CategoryId = category.Id;
+        // Moving a ticket to another category also moves it to that category's team queue.
+        ticket.TeamId = category.TeamId;
 
         var now = DateTime.UtcNow;
         var previousPriority = ticket.Priority;
@@ -493,6 +544,25 @@ public sealed class TicketService : ITicketService
                 _currentUser.UserId,
                 cancellationToken));
 
+        // Customers watching their ticket are told when staff move it; the staff feed hears about customer actions instead.
+        var statusNotification = new TicketRealtimeNotification(
+            TicketRealtimeNotification.TicketStatusChanged,
+            ticket.Id,
+            ticket.TicketNumber,
+            ticket.Title,
+            $"{ticket.TicketNumber} moved to {TicketStatusMachine.GetDisplayName(request.NewStatus)} by {GetCurrentUserDisplayName()}.",
+            now);
+        if (actor == TicketTransitionActor.Customer)
+        {
+            await TryNotifyAsync(
+                "realtime status changed",
+                () => _realtimeNotifier.NotifyStaffAsync(statusNotification, ticket.TeamId, cancellationToken));
+        }
+        else
+        {
+            await TryNotifyUsersAsync("realtime status changed", new[] { ticket.CreatedByUserId }, statusNotification, cancellationToken);
+        }
+
         return ServiceResult.Success();
     }
 
@@ -639,6 +709,19 @@ public sealed class TicketService : ITicketService
         });
 
         await _ticketRepository.SaveChangesAsync(cancellationToken);
+
+        // Tell the newly assigned agent right away when someone else assigned the ticket.
+        await TryNotifyUsersAsync(
+            "realtime ticket assigned",
+            new[] { trimmedAgentId },
+            new TicketRealtimeNotification(
+                TicketRealtimeNotification.TicketAssigned,
+                ticket.Id,
+                ticket.TicketNumber,
+                ticket.Title,
+                $"You were assigned ticket {ticket.TicketNumber}: {ticket.Title}",
+                now),
+            cancellationToken);
 
         return ServiceResult.Success();
     }
@@ -789,6 +872,31 @@ public sealed class TicketService : ITicketService
             await TryNotifyAsync(
                 "comment added",
                 () => _notificationService.NotifyCommentAddedAsync(ticket, comment, isStaff, cancellationToken));
+
+            // Realtime alert without the comment body: staff replies reach the creator, customer replies reach the assigned agent or queue.
+            var commentNotification = new TicketRealtimeNotification(
+                TicketRealtimeNotification.TicketCommentAdded,
+                ticket.Id,
+                ticket.TicketNumber,
+                ticket.Title,
+                isStaff
+                    ? $"Staff replied to {ticket.TicketNumber}: {ticket.Title}"
+                    : $"Customer replied to {ticket.TicketNumber}: {ticket.Title}",
+                now);
+            if (isStaff)
+            {
+                await TryNotifyUsersAsync("realtime comment added", new[] { ticket.CreatedByUserId }, commentNotification, cancellationToken);
+            }
+            else if (!string.IsNullOrWhiteSpace(ticket.AssignedAgentId))
+            {
+                await TryNotifyUsersAsync("realtime comment added", new[] { ticket.AssignedAgentId }, commentNotification, cancellationToken);
+            }
+            else
+            {
+                await TryNotifyAsync(
+                    "realtime comment added",
+                    () => _realtimeNotifier.NotifyStaffAsync(commentNotification, ticket.TeamId, cancellationToken));
+            }
         }
 
         return ServiceResult.Success();
@@ -834,7 +942,7 @@ public sealed class TicketService : ITicketService
         };
     }
 
-    // Maps the signed-in user to a row-level visibility scope: Admin sees all, Agent sees unassigned queue plus own assignments, Customer sees own tickets only.
+    // Maps the signed-in user to a row-level visibility scope: Admin sees all, Agent sees their team/general queue plus own assignments, Customer sees own tickets only.
     private TicketVisibility? GetVisibility()
     {
         if (!_currentUser.IsAuthenticated || string.IsNullOrEmpty(_currentUser.UserId))
@@ -849,7 +957,8 @@ public sealed class TicketService : ITicketService
 
         if (_currentUser.IsInRole(AppRoles.Agent))
         {
-            return TicketVisibility.ForAgent(_currentUser.UserId);
+            // The team claim is written at sign-in; agents with a team work a scoped queue, others work the general queue.
+            return TicketVisibility.ForAgent(_currentUser.UserId, _currentUser.TeamId);
         }
 
         return TicketVisibility.OwnedBy(_currentUser.UserId);
@@ -920,6 +1029,28 @@ public sealed class TicketService : ITicketService
             // Notifications are best-effort after the database commit; failures never block the user's request.
             _logger.LogError(ex, "Failed to queue notification for {NotificationEvent}.", notificationEvent);
         }
+    }
+
+    private async Task TryNotifyUsersAsync(
+        string notificationEvent,
+        IEnumerable<string?> userIds,
+        TicketRealtimeNotification notification,
+        CancellationToken cancellationToken)
+    {
+        var recipients = userIds
+            .Where(userId => !string.IsNullOrWhiteSpace(userId) && !string.Equals(userId, _currentUser.UserId, StringComparison.Ordinal))
+            .Select(userId => userId!)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (recipients.Count == 0)
+        {
+            return;
+        }
+
+        await TryNotifyAsync(
+            notificationEvent,
+            () => _realtimeNotifier.NotifyUsersAsync(recipients, notification, cancellationToken));
     }
 
     private async Task DeleteStoredFilesAsync(IEnumerable<string> storedPaths)

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Security;
+using SimpleTicketDesk.Application.Teams;
 using SimpleTicketDesk.Web.ViewModels.Categories;
 
 namespace SimpleTicketDesk.Web.Controllers;
@@ -11,10 +12,12 @@ namespace SimpleTicketDesk.Web.Controllers;
 public class CategoriesController : Controller
 {
     private readonly ICategoryService _categoryService;
+    private readonly ITeamService _teamService;
 
-    public CategoriesController(ICategoryService categoryService)
+    public CategoriesController(ICategoryService categoryService, ITeamService teamService)
     {
         _categoryService = categoryService;
+        _teamService = teamService;
     }
 
     [HttpGet]
@@ -25,9 +28,11 @@ public class CategoriesController : Controller
     }
 
     [HttpGet]
-    public IActionResult Create()
+    public async Task<IActionResult> Create(CancellationToken cancellationToken = default)
     {
-        return View(new CategoryFormViewModel());
+        var model = new CategoryFormViewModel();
+        await PopulateTeamsAsync(model, cancellationToken);
+        return View(model);
     }
 
     [HttpPost]
@@ -36,13 +41,15 @@ public class CategoriesController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await PopulateTeamsAsync(model, cancellationToken);
             return View(model);
         }
 
-        var result = await _categoryService.CreateAsync(model.Name, model.IsActive, cancellationToken);
+        var result = await _categoryService.CreateAsync(model.Name, model.IsActive, model.TeamId, cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Category could not be created.");
+            await PopulateTeamsAsync(model, cancellationToken);
             return View(model);
         }
 
@@ -59,12 +66,15 @@ public class CategoriesController : Controller
             return NotFound();
         }
 
-        return View(new CategoryFormViewModel
+        var model = new CategoryFormViewModel
         {
             Id = category.Id,
             Name = category.Name,
+            TeamId = category.TeamId,
             IsActive = category.IsActive
-        });
+        };
+        await PopulateTeamsAsync(model, cancellationToken);
+        return View(model);
     }
 
     [HttpPost]
@@ -75,13 +85,15 @@ public class CategoriesController : Controller
 
         if (!ModelState.IsValid)
         {
+            await PopulateTeamsAsync(model, cancellationToken);
             return View(model);
         }
 
-        var result = await _categoryService.UpdateAsync(id, model.Name, model.IsActive, cancellationToken);
+        var result = await _categoryService.UpdateAsync(id, model.Name, model.IsActive, model.TeamId, cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Category could not be updated.");
+            await PopulateTeamsAsync(model, cancellationToken);
             return View(model);
         }
 
@@ -115,5 +127,11 @@ public class CategoriesController : Controller
 
         TempData["SuccessMessage"] = "Category deleted successfully.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task PopulateTeamsAsync(CategoryFormViewModel model, CancellationToken cancellationToken)
+    {
+        // Inactive teams stay visible so an existing assignment can be recognized and kept.
+        model.Teams = await _teamService.GetAllAsync(includeInactive: true, cancellationToken);
     }
 }

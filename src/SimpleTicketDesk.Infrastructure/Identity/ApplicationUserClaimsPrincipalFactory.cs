@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
@@ -21,6 +22,12 @@ public sealed class ApplicationUserClaimsPrincipalFactory
     {
         var identity = await base.GenerateClaimsAsync(user);
         identity.AddClaim(new Claim(AppClaimTypes.FullName, user.FullName ?? string.Empty));
+
+        if (user.TeamId.HasValue)
+        {
+            identity.AddClaim(new Claim(AppClaimTypes.TeamId, user.TeamId.Value.ToString(CultureInfo.InvariantCulture)));
+        }
+
         return identity;
     }
 }

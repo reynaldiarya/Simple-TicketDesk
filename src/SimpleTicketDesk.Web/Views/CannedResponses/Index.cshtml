@@ -1,0 +1,93 @@
+@* Canned responses list; admins manage the templates agents can insert on the ticket detail page. *@
+@model CannedResponseListViewModel
+@{
+    ViewData["Title"] = "Canned Responses";
+}
+
+<header class="page__header">
+    <div class="page__headline">
+        <h1 class="page__title">Canned responses</h1>
+        <p class="page__description">Reusable reply templates that agents and admins can insert when replying to tickets.</p>
+    </div>
+    <div class="page__action">
+        <a class="button button--primary" asp-action="Create">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10" />
+                    <path stroke-linecap="round" d="M15 12h-3m0 0H9m3 0V9m0 3v3" />
+                </g>
+            </svg>
+            New template
+        </a>
+    </div>
+</header>
+
+<div class="page__body">
+    <section class="page__section">
+        <div class="card">
+            <div class="card__header">
+                <span class="card__title">All templates</span>
+            </div>
+
+            @if (Model.Responses.Count == 0)
+            {
+                <div class="empty-state">
+                    <h3 class="empty-state__title">No canned responses yet</h3>
+                    <p class="empty-state__text">Create a template so agents can reply faster with consistent wording.</p>
+                    <div class="empty-state__action">
+                        <a class="button button--primary" asp-action="Create">New template</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table--hover table--align-middle">
+                        <thead class="table__head--alt">
+                            <tr>
+                                <th scope="col">Template</th>
+                                <th scope="col">Preview</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-end"><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var response in Model.Responses)
+                            {
+                                var preview = response.Body.Length > 120 ? response.Body[..120] + "..." : response.Body;
+                                <tr>
+                                    <th scope="row">
+                                        <div class="font-medium">@response.Title</div>
+                                    </th>
+                                    <td>
+                                        <span class="text-muted-foreground">@preview</span>
+                                    </td>
+                                    <td>
+                                        @if (response.IsActive)
+                                        {
+                                            <span class="badge badge--soft badge--success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge--soft">Inactive</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="flex justify-end gap-1">
+                                            <a class="button button--ghost button--neutral button--sm" asp-action="Edit" asp-route-id="@response.Id">Edit</a>
+                                            <a class="button button--ghost button--danger button--sm" asp-action="Delete" asp-route-id="@response.Id">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card__footer">
+                    <span class="text-xs text-muted-foreground">Showing @Model.Responses.Count templates</span>
+                </div>
+            }
+        </div>
+    </section>
+</div>

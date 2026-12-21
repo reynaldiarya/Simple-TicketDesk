@@ -7,7 +7,7 @@
 <header class="page__header">
     <div class="page__headline">
         <h1 class="page__title">Users</h1>
-        <p class="page__description">Manage account roles. Role changes take effect the next time the user signs in.</p>
+        <p class="page__description">Manage account roles and team membership. Changes take effect the next time the user signs in.</p>
     </div>
 </header>
 
@@ -42,6 +42,7 @@
                                 <th scope="col">Name</th>
                                 <th scope="col">Email</th>
                                 <th scope="col">Role</th>
+                                <th scope="col">Team</th>
                                 <th scope="col" class="text-end"><span class="sr-only">Actions</span></th>
                             </tr>
                         </thead>
@@ -66,6 +67,9 @@
                                         {
                                             <span class="badge badge--soft">@user.Role</span>
                                         }
+                                    </td>
+                                    <td>
+                                        <span class="text-muted-foreground">@(user.TeamName ?? "General queue")</span>
                                     </td>
                                     <td class="text-end">
                                         <a class="button button--ghost button--neutral button--icon-only button--sm" asp-action="Edit" asp-route-id="@user.Id" aria-label="Edit role for @user.Email" title="Edit role for @user.Email">

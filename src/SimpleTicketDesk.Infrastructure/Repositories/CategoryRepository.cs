@@ -25,6 +25,8 @@ public sealed class CategoryRepository : ICategoryRepository
             {
                 Id = category.Id,
                 Name = category.Name,
+                TeamId = category.TeamId,
+                TeamName = category.Team != null ? category.Team.Name : null,
                 IsActive = category.IsActive
             })
             .ToListAsync(cancellationToken);

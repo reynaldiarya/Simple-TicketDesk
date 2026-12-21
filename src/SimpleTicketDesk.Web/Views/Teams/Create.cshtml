@@ -1,0 +1,37 @@
+@* Create team page; validation and duplicate-name checks live in ITeamService. *@
+@model TeamFormViewModel
+@{
+    ViewData["Title"] = "New Team";
+}
+
+<header class="page__header">
+    <div class="page__headline">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb__item"><a asp-action="Index">Teams</a></li>
+                <li class="breadcrumb__item" aria-current="page">New team</li>
+            </ol>
+        </nav>
+        <h1 class="page__title">New team</h1>
+        <p class="page__description">Create a team or department for a separate ticket queue.</p>
+    </div>
+</header>
+
+<div class="page__body">
+    <form asp-action="Create" method="post" class="order-form">
+        <partial name="_TeamForm" model="Model" />
+
+        <div class="sticky-bar">
+            <div class="me-auto">
+                <span class="badge badge--info badge--soft">New team</span>
+            </div>
+            <a class="button button--ghost button--neutral" asp-action="Index">Cancel</a>
+            <button type="submit" class="button button--primary">Save team</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

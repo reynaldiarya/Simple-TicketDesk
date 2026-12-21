@@ -2,10 +2,13 @@ using Microsoft.Extensions.DependencyInjection;
 using SimpleTicketDesk.Application.Attachments;
 using SimpleTicketDesk.Application.Audit;
 using SimpleTicketDesk.Application.Automation;
+using SimpleTicketDesk.Application.CannedResponses;
 using SimpleTicketDesk.Application.Categories;
 using SimpleTicketDesk.Application.Dashboard;
 using SimpleTicketDesk.Application.Notifications;
 using SimpleTicketDesk.Application.Sla;
+using SimpleTicketDesk.Application.Surveys;
+using SimpleTicketDesk.Application.Teams;
 using SimpleTicketDesk.Application.Tickets;
 
 namespace SimpleTicketDesk.Application;
@@ -18,6 +21,9 @@ public static class DependencyInjection
         services.AddScoped<AttachmentPolicy>();
         services.AddScoped<ITicketService, TicketService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<ICannedResponseService, CannedResponseService>();
+        services.AddScoped<ISatisfactionSurveyService, SatisfactionSurveyService>();
+        services.AddScoped<ITeamService, TeamService>();
         services.AddScoped<ISlaPolicyService, SlaPolicyService>();
         services.AddScoped<ITicketNotificationService, TicketNotificationService>();
         services.AddScoped<ITicketAutomationService, TicketAutomationService>();

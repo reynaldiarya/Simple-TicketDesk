@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using SimpleTicketDesk.Application.Teams.Dtos;
 
 namespace SimpleTicketDesk.Web.ViewModels.Users;
 
@@ -16,4 +17,10 @@ public sealed class UserRoleFormViewModel
     public string Role { get; set; } = string.Empty;
 
     public IReadOnlyList<string> Roles { get; set; } = Array.Empty<string>();
+
+    [Display(Name = "Team")]
+    public int? TeamId { get; set; }
+
+    // All teams (including inactive) so an existing inactive assignment can still be displayed.
+    public IReadOnlyList<TeamDto> Teams { get; set; } = Array.Empty<TeamDto>();
 }

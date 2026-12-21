@@ -79,6 +79,16 @@ public static class DisplayText
             : string.Format(CultureInfo.InvariantCulture, "{0}h {1}m", (int)duration.TotalHours, duration.Minutes);
     }
 
+    public static string ToAverageRatingLabel(this double? rating)
+    {
+        if (rating is not { } value || double.IsNaN(value) || double.IsInfinity(value) || value < 1)
+        {
+            return "No data";
+        }
+
+        return string.Format(CultureInfo.InvariantCulture, "{0:0.0} / 5", value);
+    }
+
     public static string ToFileSize(long bytes)
     {
         if (bytes < 1024)

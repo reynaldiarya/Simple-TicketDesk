@@ -21,6 +21,18 @@
                         <input asp-for="Name" class="input" autocomplete="off" placeholder="e.g. Hardware" />
                         <span asp-validation-for="Name" class="field__error"></span>
                     </div>
+                    <div class="field">
+                        <label asp-for="TeamId" class="field__label"></label>
+                        <select asp-for="TeamId" class="select">
+                            <option value="">-- No team (general queue) --</option>
+                            @foreach (var team in Model.Teams)
+                            {
+                                <option value="@team.Id" selected="@(Model.TeamId == team.Id)">@team.Name@(team.IsActive ? string.Empty : " (inactive)")</option>
+                            }
+                        </select>
+                        <p class="field__description">Tickets created under this category are routed to the selected team's queue.</p>
+                        <span asp-validation-for="TeamId" class="field__error"></span>
+                    </div>
                 </div>
             </div>
         </div>

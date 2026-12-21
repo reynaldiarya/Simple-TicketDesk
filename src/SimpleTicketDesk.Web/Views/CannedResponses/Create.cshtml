@@ -1,0 +1,37 @@
+@* Create canned response page; validation and duplicate-title checks live in ICannedResponseService. *@
+@model CannedResponseFormViewModel
+@{
+    ViewData["Title"] = "New Canned Response";
+}
+
+<header class="page__header">
+    <div class="page__headline">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb__item"><a asp-action="Index">Canned responses</a></li>
+                <li class="breadcrumb__item" aria-current="page">New template</li>
+            </ol>
+        </nav>
+        <h1 class="page__title">New canned response</h1>
+        <p class="page__description">Write a reusable reply template for common questions.</p>
+    </div>
+</header>
+
+<div class="page__body">
+    <form asp-action="Create" method="post" class="order-form">
+        <partial name="_CannedResponseForm" model="Model" />
+
+        <div class="sticky-bar">
+            <div class="me-auto">
+                <span class="badge badge--info badge--soft">New template</span>
+            </div>
+            <a class="button button--ghost button--neutral" asp-action="Index">Cancel</a>
+            <button type="submit" class="button button--primary">Save template</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

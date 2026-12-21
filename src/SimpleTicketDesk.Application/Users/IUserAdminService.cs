@@ -18,4 +18,10 @@ public interface IUserAdminService
         string role,
         string currentUserId,
         CancellationToken cancellationToken = default);
+
+    // Assigns or clears the user's team; null moves the user back to the general queue.
+    Task<ServiceResult> UpdateTeamAsync(
+        string userId,
+        int? teamId,
+        CancellationToken cancellationToken = default);
 }

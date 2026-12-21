@@ -6,4 +6,7 @@ namespace SimpleTicketDesk.Infrastructure.Identity;
 public class ApplicationUser : IdentityUser
 {
     public string FullName { get; set; } = string.Empty;
+
+    // Optional team membership; agents with a team see only their team's unassigned queue plus their own assignments.
+    public int? TeamId { get; set; }
 }

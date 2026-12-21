@@ -1,0 +1,37 @@
+@* Edit team page; deactivating keeps existing category, ticket, and user links intact. *@
+@model TeamFormViewModel
+@{
+    ViewData["Title"] = "Edit Team";
+}
+
+<header class="page__header">
+    <div class="page__headline">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb__item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb__item"><a asp-action="Index">Teams</a></li>
+                <li class="breadcrumb__item" aria-current="page">Edit</li>
+            </ol>
+        </nav>
+        <h1 class="page__title">Edit team</h1>
+        <p class="page__description">Update the team name, description, or active status.</p>
+    </div>
+</header>
+
+<div class="page__body">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="order-form">
+        <partial name="_TeamForm" model="Model" />
+
+        <div class="sticky-bar">
+            <div class="me-auto">
+                <span class="badge badge--info badge--soft">Edit team</span>
+            </div>
+            <a class="button button--ghost button--neutral" asp-action="Index">Cancel</a>
+            <button type="submit" class="button button--primary">Save changes</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
