@@ -51,7 +51,7 @@ public sealed class AdvancedFeaturesFlowTests
         await customer.LoginAsync(customerEmail, HttpTestExtensions.DefaultPassword);
 
         var ticketId = await customer.CreateTicketAsync(
-            "Canned response check " + Guid.NewGuid().ToString("N"),
+            "Reply shortcuts check " + Guid.NewGuid().ToString("N"),
             "Customer needs help with expected reply shortcuts.",
             _fixture.ActiveCategoryId,
             TicketPriority.Medium);
@@ -59,7 +59,7 @@ public sealed class AdvancedFeaturesFlowTests
         // Customers never receive staff reply templates or the picker.
         var customerDetails =
             await (await customer.GetAsync($"/Tickets/Details/{ticketId}")).Content.ReadAsStringAsync();
-        Assert.DoesNotContain("Canned response", customerDetails);
+        Assert.DoesNotContain("for=\"canned-response-select\"", customerDetails);
         Assert.DoesNotContain(templateTitle, customerDetails);
 
         var agentEmail = HttpTestExtensions.UniqueEmail("canned-agent");
@@ -71,6 +71,7 @@ public sealed class AdvancedFeaturesFlowTests
         await agent.LoginAsync(agentEmail, HttpTestExtensions.DefaultPassword);
 
         var agentDetails = await (await agent.GetAsync($"/Tickets/Details/{ticketId}")).Content.ReadAsStringAsync();
+        Assert.Contains("for=\"canned-response-select\"", agentDetails);
         Assert.Contains("Canned response", agentDetails);
         Assert.Contains(templateTitle, agentDetails);
         Assert.Contains(templateBody, agentDetails);
