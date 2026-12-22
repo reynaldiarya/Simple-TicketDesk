@@ -55,6 +55,7 @@
                             <label asp-for="Role" class="field__label"></label>
                             <select asp-for="Role"
                                     class="select"
+                                    data-stisla-select
                                     asp-items="@(new SelectList(Model.Roles, Model.Role))">
                             </select>
                             <p class="field__description">
@@ -64,7 +65,10 @@
                         </div>
                         <div class="field">
                             <label asp-for="TeamId" class="field__label"></label>
-                            <select asp-for="TeamId" class="select">
+                            <select asp-for="TeamId"
+                                    class="select"
+                                    data-stisla-select
+                                    data-placeholder="No team (general queue)">
                                 <option value="">-- No team (general queue) --</option>
                                 @foreach (var team in Model.Teams)
                                 {

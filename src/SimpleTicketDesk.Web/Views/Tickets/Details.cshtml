@@ -185,7 +185,10 @@
                                 <div class="field">
                                     <label for="canned-response-select" class="field__label">Canned response</label>
                                     <div class="flex gap-2">
-                                        <select id="canned-response-select" class="select">
+                                        <select id="canned-response-select"
+                                                class="select"
+                                                data-stisla-select
+                                                data-placeholder="Choose a template">
                                             <option value="">-- Choose a template --</option>
                                             @foreach (var canned in Model.CannedResponses)
                                             {
@@ -345,7 +348,12 @@
                     <form asp-action="SubmitSurvey" asp-route-id="@Model.Id" method="post" class="flex flex-col gap-3">
                         <div class="field">
                             <label for="survey-rating" class="field__label">Rating (1 = very dissatisfied, 5 = very satisfied)</label>
-                            <select id="survey-rating" name="Rating" class="select" required>
+                            <select id="survey-rating"
+                                    name="Rating"
+                                    class="select"
+                                    data-stisla-select
+                                    data-placeholder="Select a rating"
+                                    required>
                                 <option value="">-- Select a rating --</option>
                                 <option value="5">5 - Very satisfied</option>
                                 <option value="4">4 - Satisfied</option>
@@ -394,7 +402,12 @@
                         {
                             <form asp-action="AssignAgent" asp-route-id="@Model.Id" method="post" class="flex flex-col gap-2">
                                 <label for="assign-agent" class="field__label">Assign to agent</label>
-                                <select id="assign-agent" name="agentUserId" class="select" required>
+                                <select id="assign-agent"
+                                        name="agentUserId"
+                                        class="select"
+                                        data-stisla-select
+                                        data-placeholder="Select an agent"
+                                        required>
                                     <option value="">-- Select an agent --</option>
                                     @foreach (var agent in Model.AssignableAgents)
                                     {

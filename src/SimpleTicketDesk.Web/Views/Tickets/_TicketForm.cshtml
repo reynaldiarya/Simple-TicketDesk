@@ -85,6 +85,8 @@
                         <label asp-for="CategoryId" class="field__label"></label>
                         <select asp-for="CategoryId"
                                 class="select"
+                                data-stisla-select
+                                data-placeholder="Select a category"
                                 asp-items="@(new SelectList(Model.Categories, nameof(CategoryDto.Id), nameof(CategoryDto.Name), Model.CategoryId))">
                             <option value="">-- Select a category --</option>
                         </select>
@@ -95,6 +97,7 @@
                         <label asp-for="Priority" class="field__label"></label>
                         <select asp-for="Priority"
                                 class="select"
+                                data-stisla-select
                                 asp-items="Html.GetEnumSelectList<TicketPriority>()">
                         </select>
                         <span asp-validation-for="Priority" class="field__error"></span>
